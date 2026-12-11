@@ -221,6 +221,36 @@ export interface TrophyUndoReport {
   configs: number;
 }
 
+// Stadium & City packs (core/src/media_packs.rs)
+
+export type MediaKind = "stadium" | "city";
+export type MediaPackState = "missing" | "empty" | "ready";
+
+export interface MediaPackStatus {
+  kind: MediaKind;
+  defaultDir: string | null;
+  state: MediaPackState;
+  linked: number;
+  skippedCollisions: number;
+  detectedInGraphics: number;
+  canUndo: boolean;
+}
+
+export interface MediaPackReport {
+  kind: MediaKind;
+  path: string;
+  linked: number;
+  copied: number;
+  skippedCollisions: number;
+  skippedCloud: number;
+}
+
+export interface MediaPackUndoReport {
+  kind: MediaKind;
+  path: string;
+  removedFiles: number;
+}
+
 export type FolderKind = "logs" | "backups" | "game" | "user" | "skin" | "competitions";
 
 export interface AppUpdate {

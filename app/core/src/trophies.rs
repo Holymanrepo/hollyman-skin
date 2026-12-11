@@ -50,9 +50,16 @@ fn graphics_dir(user_dir: &Path) -> PathBuf {
     user_dir.join("graphics")
 }
 
-/// The key Hollyman Skin looks a competition's trophy up by.
+/// The key Hollyman Skin looks a competition's trophy up by (legacy CTRL key).
 fn trophy_key(id: &str) -> String {
     format!("graphics/pictures/comp/trophy{id}/logo")
+}
+
+/// The Club Overview Trophy Showcase key (`ResourceType::Continent = 11`).
+/// Continent IDs 1..=7 are reserved for real continents and never overridden.
+fn showcase_trophy_key(id: &str) -> Option<String> {
+    let n: u64 = id.parse().ok()?;
+    (n > 7).then(|| format!("graphics/pictures/continent/{id}/logo"))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -185,7 +192,9 @@ pub fn inspect(ctx: &Context<'_>, path: &Path) -> TrophyFolder {
 /// up. Files already there are kept unless the pack has one of the same name.
 pub fn install(ctx: &Context<'_>, source: &Path) -> Result<TrophyReport> {
     let user_dir = State::load(&ctx.dirs).user_dir.ok_or(Error::NoUserDir)?;
-    install_into(ctx, source, &default_dir(&user_dir))
+    let report = install_into(ctx, source, &default_dir(&user_dir))?;
+    let _ = crate::media_packs::sync_trophy_placeholders(&user_dir);
+    Ok(report)
 }
 
 /// Sets up a folder that is already inside the user's `graphics` folder.
@@ -204,6 +213,7 @@ pub fn setup(ctx: &Context<'_>, path: &Path) -> Result<TrophyReport> {
         state.trophy_dirs.push(path.to_path_buf());
         state.save(&ctx.dirs)?;
     }
+    let _ = crate::media_packs::sync_trophy_placeholders(&user_dir);
     Ok(report)
 }
 
@@ -332,19 +342,34 @@ fn normalise_id(digits: &str) -> Option<String> {
     Some(if trimmed.is_empty() { "0" } else { trimmed }.to_string())
 }
 
-/// The competition ID in a trophy mapping. Understands the usual
-/// `.../comp/<id>/trophy` and the skin's own `.../comp/trophy<id>/logo`.
+/// The competition ID in a trophy mapping. Understands `.../comp/<id>/trophy`,
+/// `.../comp/trophy<id>/logo`, and the Club Overview `.../continent/<id>/logo`.
 fn id_from_target(to: &str) -> Option<String> {
     let lower = to.to_ascii_lowercase().replace('\\', "/");
-    let rest = &lower[lower.find("pictures/comp/")? + "pictures/comp/".len()..];
-    let mut parts = rest.split('/');
-    let first = parts.next()?;
-    let second = parts.next().unwrap_or("");
-    match first.strip_prefix("trophy") {
-        Some(digits) => normalise_id(digits),
-        None if second.starts_with("trophy") => normalise_id(first),
-        None => None,
+    if let Some(pos) = lower.find("pictures/comp/") {
+        let rest = &lower[pos + "pictures/comp/".len()..];
+        let mut parts = rest.split('/');
+        let first = parts.next()?;
+        let second = parts.next().unwrap_or("");
+        return match first.strip_prefix("trophy") {
+            Some(digits) => normalise_id(digits),
+            None if second.starts_with("trophy") => normalise_id(first),
+            None => None,
+        };
     }
+    if let Some(pos) = lower.find("pictures/continent/") {
+        let rest = &lower[pos + "pictures/continent/".len()..];
+        let mut parts = rest.split('/');
+        let first = parts.next()?;
+        let second = parts.next().unwrap_or("");
+        if second == "logo" {
+            let id = normalise_id(first)?;
+            if id.parse::<u64>().unwrap_or(0) > 7 {
+                return Some(id);
+            }
+        }
+    }
+    None
 }
 
 /// Which competition an image is for. The pack's own config decides when it
@@ -410,10 +435,15 @@ fn scan_dir(dir: &Path) -> DirScan {
     }
 
     let have: BTreeSet<(&str, &str)> = records.iter().map(|(from, to)| (from.as_str(), to.as_str())).collect();
-    scan.config_ok = scan
-        .ids()
-        .iter()
-        .all(|id| have.contains(&(format!("{id}{SUFFIX}").as_str(), trophy_key(id).as_str())));
+    scan.config_ok = scan.ids().iter().all(|id| {
+        let from = format!("{id}{SUFFIX}");
+        let has_legacy = have.contains(&(from.as_str(), trophy_key(id).as_str()));
+        let has_showcase = match showcase_trophy_key(id) {
+            Some(key) => have.contains(&(from.as_str(), key.as_str())),
+            None => true,
+        };
+        has_legacy && has_showcase
+    });
     let mut seen = BTreeSet::new();
     for (from, to) in &records {
         if scan.unmatched.contains(from) && seen.insert((from, to)) {
@@ -568,9 +598,12 @@ fn render_config(scan: &DirScan) -> String {
     ));
     text.push_str("  <boolean id=\"preload\" value=\"false\" />\n  <boolean id=\"amap\" value=\"false\" />\n  <list id=\"maps\">\n");
     for id in scan.ids() {
-        // Map both vanilla FM27 trophy path and custom skin trophy lookup key.
+        // Map vanilla trophy path, legacy trophy key, and Club Overview Showcase key.
         text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"graphics/pictures/comp/{id}/trophy\" />\n"));
         text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"{}\" />\n", trophy_key(id)));
+        if let Some(showcase) = showcase_trophy_key(id) {
+            text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"{showcase}\" />\n"));
+        }
     }
     for (from, to) in &scan.kept {
         text.push_str(&format!("    <record from=\"{}\" to=\"{}\" />\n", escape(from), escape(to)));

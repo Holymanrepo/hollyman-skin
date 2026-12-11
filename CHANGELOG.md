@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.2.0] - 2026-12-11
+
+### Added
+- **Kulüp → Genel Bakış: Stadyum, Şehir & Koyu Modern Kupa Vitrini (BepInEx Yok!):** Kulüp üst şeridine ve diğer ekranlara dokunmadan, yalnızca 2 oyun bundle'ındaki 5 nesneyi güncelleyen minimal nesne-bazlı yama (`patches/club-overview.hmpatch`, ~33 KB) ile 3 sütunlu Genel Bakış eklendi: Sol sütunda gerçek **Stadyum fotoğrafı + Antrenman/Altyapı puanları** ve **Şehir fotoğrafı**, orta sütunda tüm 17 Hollyman tema varyantının renklerine otomatik uyum sağlayan koyu modern **Kupa Vitrini** (+ Kulüp Hedefleri & Finans), sağ sütunda Kadro / Lig Tablosu / Fikstürler.
+- **Companion → Ekstralar: Stadyumlar & Şehirler Paket Yöneticisi:** Mevcut Kupalar sekmesinin yanına **Stadyumlar** ve **Şehirler** sekmeleri eklendi — ZIP yükleme, klasör seçme, mevcut `graphics/` paketlerini hardlink ile tek tıkla **Tara ve bağla** (lig ve ülke logoları çakışma korumalı) ve **Geri al (Undo)** hem Windows hem macOS'ta çalışır.
+
 ## [1.1.5] - 2026-12-11
 
 ### Updated

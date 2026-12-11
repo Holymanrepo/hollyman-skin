@@ -489,6 +489,69 @@ const tr: Strings = {
     openFolder: "Lig görselleri klasörünü aç",
     customHint: "İsteğe bağlı: assets/competitions klasörüne turnuva ID'si ile (örn. Süper Lig için 130286.jpg) özel JPG/PNG görseller ekleyebilirsiniz.",
   },
+  mediaPacks: {
+    cardTitle: "Kulüp Genel Bakış Görsel Paketleri",
+    tabs: {
+      trophies: "Kupalar",
+      stadiums: "Stadyumlar",
+      cities: "Şehirler",
+    },
+    stadium: {
+      title: "Stadyumlar",
+      intro: "Kulüp → Genel Bakış ekranında her kulübün gerçek stadyum fotoğrafını gösterir. Paket yoksa Hollyman Skin koyu modern stadyum arka planı gösterir.",
+      yourPack: "Stadyum paketiniz",
+      openFolder: "Stadyum klasörünü aç",
+      noPack: "Henüz stadyum paketi bağlanmadı. Mevcut graphics klasörünüzü tarayın ya da aşağıdan bir paket kurun.",
+      downloadTitle: "sortitoutsi sitesinden Stadyum Megapack indir",
+      downloadBody: "Hem stadyum ID'li paketler (kulüplere otomatik eşlenir) hem kulüp ID'li paketler desteklenir.",
+      installZipBody: "Görseller graphics/hollyman-stadiums klasörüne kurulur ve lig logolarıyla çakışmadan güvenle eşlenir.",
+      ownFolder: "Paketi kendiniz mi çıkardınız, yoksa diskinizde hazır bir stadyum klasörü mü var?",
+      scanTitle: "graphics klasörünüzde zaten stadyum paketi var mı?",
+      scanBody: (detected: number) =>
+        detected > 0
+          ? `graphics klasörünüzde ${n(detected)} stadyum kaydı algılandı. Ekstra disk alanı harcamadan tek tıkla bağlayın (orijinal paketinize dokunulmaz).`
+          : "graphics klasörünüzdeki mevcut stadyum paketlerini tarar ve orijinal paketlerinize dokunmadan güvenle bağlar.",
+      scanButton: "Tara ve bağla",
+      linkedCount: (count: number) => `${n(count)} kulüp bağlı`,
+      skippedCount: (count: number) => `${n(count)} lig ID'si korundu`,
+      pickerZip: "Bir stadyum paketi ZIP dosyası seçin",
+      pickerFolder: "Bir stadyum paketi klasörü seçin",
+      doneTitle: (count: number) => `${n(count)} kulübün stadyumu bağlandı`,
+      undoTitle: "Stadyum bağlantıları kaldırılsın mı?",
+      undoBody: "Yalnızca graphics/hollyman-stadiums klasörü kaldırılır. Kendi indirdiğiniz orijinal stadyum paketleri asla silinmez.",
+      undoDoneTitle: "Stadyum bağlantıları kaldırıldı",
+    },
+    city: {
+      title: "Şehirler",
+      intro: "Kulüp → Genel Bakış ekranında stadyum kartının hemen altında her kulübün gerçek şehir fotoğrafını gösterir.",
+      yourPack: "Şehir paketiniz",
+      openFolder: "Şehir klasörünü aç",
+      noPack: "Henüz şehir paketi bağlanmadı. Mevcut graphics klasörünüzü tarayın ya da aşağıdan bir paket kurun.",
+      downloadTitle: "sortitoutsi sitesinden Team City Backgrounds indir",
+      downloadBody: "Team City Backgrounds (club/<id>/background), Vitrex/Flut şehir paketleri veya <kulup_id>.jpg/png dosyaları desteklenir.",
+      installZipBody: "Görseller graphics/hollyman-cities klasörüne kurulur ve ülke/federasyon logolarıyla çakışmadan güvenle eşlenir.",
+      ownFolder: "Paketi kendiniz mi çıkardınız, yoksa diskinizde hazır bir şehir klasörü mü var?",
+      scanTitle: "graphics klasörünüzde zaten şehir paketi var mı?",
+      scanBody: (detected: number) =>
+        detected > 0
+          ? `graphics klasörünüzde ${n(detected)} şehir kaydı algılandı. Ekstra disk alanı harcamadan tek tıkla bağlayın (orijinal paketinize dokunulmaz).`
+          : "graphics klasörünüzdeki mevcut şehir paketlerini tarar ve orijinal paketlerinize dokunmadan güvenle bağlar.",
+      scanButton: "Tara ve bağla",
+      linkedCount: (count: number) => `${n(count)} kulüp bağlı`,
+      skippedCount: (count: number) => `${n(count)} ülke ID'si korundu`,
+      pickerZip: "Bir şehir paketi ZIP dosyası seçin",
+      pickerFolder: "Bir şehir paketi klasörü seçin",
+      doneTitle: (count: number) => `${n(count)} kulübün şehri bağlandı`,
+      undoTitle: "Şehir bağlantıları kaldırılsın mı?",
+      undoBody: "Yalnızca graphics/hollyman-cities klasörü kaldırılır. Kendi indirdiğiniz orijinal şehir paketleri asla silinmez.",
+      undoDoneTitle: "Şehir bağlantıları kaldırıldı",
+    },
+    reloadNote: "Yeni görselleri Kulüp Genel Bakış ekranında görmek için FM27 Tercihler'den Temayı Yeniden Yükle yapın veya oyunu yeniden başlatın.",
+    protectedNote: (count: number) => `Logolarınızın bozulmaması için çakışan ${n(count)} lig/ülke ID'si otomatik olarak atlandı.`,
+    cloudNote: (count: number) => `OneDrive üzerinde yalnızca bulutta duran ${n(count)} dosya atlandı. Bunları dahil etmek için graphics klasörünü 'Bu cihazda her zaman tut' yapın.`,
+    undoDoneBody: (count: number) => `${n(count)} bağlantı dosyası kaldırıldı. Orijinal grafik paketlerinize dokunulmadı.`,
+    failedTitle: "Paket ayarlanamadı",
+  },
 };
 
 export default tr;

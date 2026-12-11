@@ -5,12 +5,14 @@
 //! lives here so it can be tested against temporary folders.
 
 pub mod apply;
+pub mod club_patch;
 pub mod discover;
 pub mod error;
 pub mod fixture_art;
 pub mod gamever;
 pub mod journal;
 pub mod manifest;
+pub mod media_packs;
 pub mod net;
 pub mod paths;
 pub mod plan;

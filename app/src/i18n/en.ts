@@ -489,6 +489,69 @@ const en = {
     openFolder: "Open competitions folder",
     customHint: "Optional: drop custom JPG/PNG banners named by competition ID (e.g. 130286.jpg for Turkish Super Lig) into assets/competitions.",
   },
+  mediaPacks: {
+    cardTitle: "Club Overview Graphics Packs",
+    tabs: {
+      trophies: "Trophies",
+      stadiums: "Stadiums",
+      cities: "Cities",
+    },
+    stadium: {
+      title: "Stadiums",
+      intro: "Shows each club's real stadium photo on the Club Overview screen. Without a pack, Hollyman Skin shows a dark modern stadium backdrop.",
+      yourPack: "Your stadium pack",
+      openFolder: "Open stadium folder",
+      noPack: "No stadium pack linked yet. Scan your existing graphics folder or install a pack below.",
+      downloadTitle: "Download a Stadiums Megapack from sortitoutsi",
+      downloadBody: "Works with stadium-ID packs (mapped automatically to clubs) and club-ID packs.",
+      installZipBody: "Images are extracted into graphics/hollyman-stadiums and safely mapped without clashing with league logos.",
+      ownFolder: "Already extracted a stadium pack or have one on disk?",
+      scanTitle: "Already have a stadium pack in graphics?",
+      scanBody: (detected: number) =>
+        detected > 0
+          ? `Found ${n(detected)} stadium entries in your graphics folder. Link them with zero extra disk space (your original pack is never modified).`
+          : "Scans your graphics folder for existing stadium packs and links them safely without modifying your original packs.",
+      scanButton: "Scan & link",
+      linkedCount: (count: number) => `${n(count)} clubs linked`,
+      skippedCount: (count: number) => `${n(count)} league IDs protected`,
+      pickerZip: "Choose a stadium pack ZIP",
+      pickerFolder: "Choose a stadium pack folder",
+      doneTitle: (count: number) => `${n(count)} club stadiums linked`,
+      undoTitle: "Remove linked stadium folder?",
+      undoBody: "Removes only graphics/hollyman-stadiums. Your original downloaded stadium packs are never deleted.",
+      undoDoneTitle: "Stadium links removed",
+    },
+    city: {
+      title: "Cities",
+      intro: "Shows each club's real city photo below the stadium card on the Club Overview screen.",
+      yourPack: "Your city pack",
+      openFolder: "Open city folder",
+      noPack: "No city pack linked yet. Scan your existing graphics folder or install a pack below.",
+      downloadTitle: "Download Team City Backgrounds from sortitoutsi",
+      downloadBody: "Works with Team City Backgrounds (club/<id>/background), Vitrex/Flut city packs, or numeric <club_id>.jpg/png files.",
+      installZipBody: "Images are extracted into graphics/hollyman-cities and safely mapped without clashing with nation/FA logos.",
+      ownFolder: "Already extracted a city pack or have one on disk?",
+      scanTitle: "Already have a city pack in graphics?",
+      scanBody: (detected: number) =>
+        detected > 0
+          ? `Found ${n(detected)} city entries in your graphics folder. Link them with zero extra disk space (your original pack is never modified).`
+          : "Scans your graphics folder for existing city packs and links them safely without modifying your original packs.",
+      scanButton: "Scan & link",
+      linkedCount: (count: number) => `${n(count)} clubs linked`,
+      skippedCount: (count: number) => `${n(count)} nation IDs protected`,
+      pickerZip: "Choose a city pack ZIP",
+      pickerFolder: "Choose a city pack folder",
+      doneTitle: (count: number) => `${n(count)} club cities linked`,
+      undoTitle: "Remove linked city folder?",
+      undoBody: "Removes only graphics/hollyman-cities. Your original downloaded city packs are never deleted.",
+      undoDoneTitle: "City links removed",
+    },
+    reloadNote: "Reload Skin in Football Manager 27 Preferences (or restart the game) to see the new images on Club Overview.",
+    protectedNote: (count: number) => `${n(count)} conflicting league/nation ID(s) were automatically skipped so your logos stay intact.`,
+    cloudNote: (count: number) => `${n(count)} OneDrive online-only file(s) were skipped. Set your graphics folder to 'Always keep on this device' to include them.`,
+    undoDoneBody: (count: number) => `Removed ${n(count)} generated link file(s). Your original graphics packs were untouched.`,
+    failedTitle: "Pack setup failed",
+  },
 };
 
 export type Strings = typeof en;

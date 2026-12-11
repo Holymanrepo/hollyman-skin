@@ -7,6 +7,10 @@ import type {
   FixtureArtStatus,
   FolderKind,
   InstallReport,
+  MediaKind,
+  MediaPackReport,
+  MediaPackStatus,
+  MediaPackUndoReport,
   Progress,
   RestoreReport,
   Snapshot,
@@ -39,6 +43,11 @@ export interface Api {
   setupTrophies(path: string): Promise<TrophyReport>;
   undoTrophies(path: string): Promise<TrophyUndoReport>;
   openTrophyFolder(path: string): Promise<void>;
+  mediaPackStatus(kind: MediaKind): Promise<MediaPackStatus>;
+  installMediaPack(kind: MediaKind, source: string): Promise<MediaPackReport>;
+  scanMediaPack(kind: MediaKind): Promise<MediaPackReport>;
+  undoMediaPack(kind: MediaKind): Promise<MediaPackUndoReport>;
+  openMediaPackFolder(kind: MediaKind): Promise<void>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
@@ -108,6 +117,11 @@ async function tauriApi(): Promise<Api> {
     setupTrophies: (path) => invoke<TrophyReport>("setup_trophies", { path }),
     undoTrophies: (path) => invoke<TrophyUndoReport>("undo_trophies", { path }),
     openTrophyFolder: (path) => invoke("open_trophy_folder", { path }),
+    mediaPackStatus: (kind) => invoke<MediaPackStatus>("media_pack_status", { kind }),
+    installMediaPack: (kind, source) => invoke<MediaPackReport>("install_media_pack", { kind, source }),
+    scanMediaPack: (kind) => invoke<MediaPackReport>("scan_media_pack", { kind }),
+    undoMediaPack: (kind) => invoke<MediaPackUndoReport>("undo_media_pack", { kind }),
+    openMediaPackFolder: (kind) => invoke("open_media_pack_folder", { kind }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

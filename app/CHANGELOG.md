@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-11
+
+### Updated
+- **Bundled `v1.1.5` Clean Full-Bleed Stadium Wallpapers:** Ships the new Galatasaray (RAMS Park / ultrAslan), Beşiktaş (Çarşı), Trabzonspor (Papara Park), Fenerbahçe 120. Yıl, Frankenstein — Fenerbahçe, and Hollyman Crown Gold wallpapers directly inside the Windows `.exe` & macOS `.dmg` installers, with the bottom-left X/Discord box removed from all in-game menus.
+- **Always Latest on GitHub Releases:** Companion `.exe` / `.dmg` releases now publish directly as the **Latest** GitHub release so users find the installer in one click.
+
 ## [1.1.4] - 2026-12-11
 
 ### Added & Fixed

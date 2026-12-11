@@ -1,31 +1,31 @@
 {
-  "version": "1.2.0",
-  "notes": "### Added\n- **Club Overview: Stadium, City & Theme-Adaptive Dark Modern Trophy Showcase (Zero BepInEx):** Built a clean-room cross-platform Rust object-level UnityFS patcher (`club_patch.rs`) that patches only 5 Club Overview body objects across 2 bundles (~33 KB embedded patch, leaving the Club Header and all other screens untouched) with full backup & one-click Restore/Uninstall on both Windows & macOS.\n- **Extras: Stadiums & Cities Pack Managers:** Upgraded the Companion Extras screen with a 3-tab graphics manager (**Trophies | Stadiums | Cities**) supporting ZIP install, folder selection, one-click **Scan & link** from existing `graphics/` packs via hard links (supporting sortitoutsi, RR-Skin `stadium_*`/`rrc_*`, and Vitrex/Flut formats), automatic league/nation ID collision protection, trophy silhouettes, and clean Undo.\n\n**Windows:** download `setup.exe` or `-portable.exe`. **macOS:** download `_universal.dmg` (Intel & Apple Silicon). If macOS warns the app is unsigned, run `xattr -cr \"/Applications/Hollyman Skin Companion.app\"` in Terminal and open it again. Checksums are in `SHA256SUMS.txt`.",
-  "pub_date": "2026-12-11T21:06:38.406Z",
+  "version": "1.2.1",
+  "notes": "### Updated\n- **Extras → Cities Download Link:** Updated the sortitoutsi City Pack download button to point directly to the City Pictures Mega Pack (`https://sortitoutsi.net/content/44650/city-pictures-mega-pack`).\n\n**Windows:** download `setup.exe` or `-portable.exe`. **macOS:** download `_universal.dmg` (Intel & Apple Silicon). If macOS warns the app is unsigned, run `xattr -cr \"/Applications/Hollyman Skin Companion.app\"` in Terminal and open it again. Checksums are in `SHA256SUMS.txt`.",
+  "pub_date": "2026-12-11T22:54:46.473Z",
   "platforms": {
-    "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5Um13Tk50VGtscDhmSWFnTXU2STdnOEt0VGlzalErUUhkNWhJM09TZUcvaXlpLzhTVFhKbnFGcDlLZXZKRk9HZFNGbzlJU1JQdmIxMWl0WW8vTDVVbGdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMDI4CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb25fMS4yLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4wCndYZ2dLMitXdVJmNGZ1RnNqNzAzMnBNeTdIV3VzeEYrNmFVUnJhemVZUVBIWVpqc3JjZS9PUUJxVlhwc0JMMGVLNDVTVEZ6VU9xckJxM09XK2dMcURRPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_1.2.0_x64-setup.exe"
-    },
-    "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5Um13Tk50VGtscDhmSWFnTXU2STdnOEt0VGlzalErUUhkNWhJM09TZUcvaXlpLzhTVFhKbnFGcDlLZXZKRk9HZFNGbzlJU1JQdmIxMWl0WW8vTDVVbGdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMDI4CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb25fMS4yLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4wCndYZ2dLMitXdVJmNGZ1RnNqNzAzMnBNeTdIV3VzeEYrNmFVUnJhemVZUVBIWVpqc3JjZS9PUUJxVlhwc0JMMGVLNDVTVEZ6VU9xckJxM09XK2dMcURRPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_1.2.0_x64-setup.exe"
-    },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnJOYzV4TWR3cHlVdDJXaGE4bjV3czRmMnhmU1pYN3BQckVjS2xvWmpBemlUcnEvOVF2Uk1KUCs3Um4yejdNbXRxY09KRnJYTXNTUkQyN0hRc0tZb2dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTkxCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4wCjdYRFo5NloyTktxcGF5NEhhbWRmUExoZkQ1SWV3WW9DVFZCZUhIUkJBc09yd01hMGF4R1JIdWk5YlpSemtXbUN1Vmo4S2t6WmpiczMvaUhmb2JvQkFBPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnBlSXBPVTdwOFRBUHZoZndIZEhialdlM25FaUVRTkJvSFB5QVp3ZS9MSEpFdVU5d3ZBeGl4cWlyTnlzYUxWL2NXSlIrSlMyYzJ0d1ZPNFRUNkhMbmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjY5CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4xCmtndGVZeGxDelRnbVZtdXFTYWZyRHluVlJpZ1hadEM4SGs0Um1wOUN2bzR4bFdhQXBsUnRFSmdLMlBSMlVuZ3U4aW5wTUQ4TlNiVW9sdXpBaHQwK0JRPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnJOYzV4TWR3cHlVdDJXaGE4bjV3czRmMnhmU1pYN3BQckVjS2xvWmpBemlUcnEvOVF2Uk1KUCs3Um4yejdNbXRxY09KRnJYTXNTUkQyN0hRc0tZb2dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTkxCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4wCjdYRFo5NloyTktxcGF5NEhhbWRmUExoZkQ1SWV3WW9DVFZCZUhIUkJBc09yd01hMGF4R1JIdWk5YlpSemtXbUN1Vmo4S2t6WmpiczMvaUhmb2JvQkFBPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnBlSXBPVTdwOFRBUHZoZndIZEhialdlM25FaUVRTkJvSFB5QVp3ZS9MSEpFdVU5d3ZBeGl4cWlyTnlzYUxWL2NXSlIrSlMyYzJ0d1ZPNFRUNkhMbmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjY5CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4xCmtndGVZeGxDelRnbVZtdXFTYWZyRHluVlJpZ1hadEM4SGs0Um1wOUN2bzR4bFdhQXBsUnRFSmdLMlBSMlVuZ3U4aW5wTUQ4TlNiVW9sdXpBaHQwK0JRPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnJOYzV4TWR3cHlVdDJXaGE4bjV3czRmMnhmU1pYN3BQckVjS2xvWmpBemlUcnEvOVF2Uk1KUCs3Um4yejdNbXRxY09KRnJYTXNTUkQyN0hRc0tZb2dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTkxCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4wCjdYRFo5NloyTktxcGF5NEhhbWRmUExoZkQ1SWV3WW9DVFZCZUhIUkJBc09yd01hMGF4R1JIdWk5YlpSemtXbUN1Vmo4S2t6WmpiczMvaUhmb2JvQkFBPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnBlSXBPVTdwOFRBUHZoZndIZEhialdlM25FaUVRTkJvSFB5QVp3ZS9MSEpFdVU5d3ZBeGl4cWlyTnlzYUxWL2NXSlIrSlMyYzJ0d1ZPNFRUNkhMbmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjY5CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4xCmtndGVZeGxDelRnbVZtdXFTYWZyRHluVlJpZ1hadEM4SGs0Um1wOUN2bzR4bFdhQXBsUnRFSmdLMlBSMlVuZ3U4aW5wTUQ4TlNiVW9sdXpBaHQwK0JRPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnJOYzV4TWR3cHlVdDJXaGE4bjV3czRmMnhmU1pYN3BQckVjS2xvWmpBemlUcnEvOVF2Uk1KUCs3Um4yejdNbXRxY09KRnJYTXNTUkQyN0hRc0tZb2dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTkxCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4wCjdYRFo5NloyTktxcGF5NEhhbWRmUExoZkQ1SWV3WW9DVFZCZUhIUkJBc09yd01hMGF4R1JIdWk5YlpSemtXbUN1Vmo4S2t6WmpiczMvaUhmb2JvQkFBPT0K",
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.0/Hollyman.Skin.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnBlSXBPVTdwOFRBUHZoZndIZEhialdlM25FaUVRTkJvSFB5QVp3ZS9MSEpFdVU5d3ZBeGl4cWlyTnlzYUxWL2NXSlIrSlMyYzJ0d1ZPNFRUNkhMbmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjY5CWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjEuMi4xCmtndGVZeGxDelRnbVZtdXFTYWZyRHluVlJpZ1hadEM4SGs0Um1wOUN2bzR4bFdhQXBsUnRFSmdLMlBSMlVuZ3U4aW5wTUQ4TlNiVW9sdXpBaHQwK0JRPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_universal.app.tar.gz"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnA1alBlNVR2THJxWTJNWnE2M0VJczNSSXc5a0F4TnI3ano5Y0lvbkhQVDh0am5oWjNSN0FXbjI5cVI0cjhxc1ovWm85MEVydkp4SUJaL0lIYXFsOVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjgzCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb25fMS4yLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xCjhIL2d4Wmd0Q2RjbW9jcnkwVHU4Vm1GdXZOeTkvVVRTMlQ3SFFlMWpiVDA2SGcwVC9teUhkZlR0RWpVdEZLSUVQaEZtNlR4a01sU0VvVGpzcWtxdERnPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_1.2.1_x64-setup.exe"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSlVDSmpNdTA5UnA1alBlNVR2THJxWTJNWnE2M0VJczNSSXc5a0F4TnI3ano5Y0lvbkhQVDh0am5oWjNSN0FXbjI5cVI0cjhxc1ovWm85MEVydkp4SUJaL0lIYXFsOVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI5NjgzCWZpbGU6SG9sbHltYW4gU2tpbiBDb21wYW5pb25fMS4yLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xCjhIL2d4Wmd0Q2RjbW9jcnkwVHU4Vm1GdXZOeTkvVVRTMlQ3SFFlMWpiVDA2SGcwVC9teUhkZlR0RWpVdEZLSUVQaEZtNlR4a01sU0VvVGpzcWtxdERnPT0K",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/app-v1.2.1/Hollyman.Skin.Companion_1.2.1_x64-setup.exe"
     }
   }
 }

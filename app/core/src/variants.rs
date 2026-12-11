@@ -446,15 +446,54 @@ pub fn render_theme_uss(v: &ThemeVariant) -> String {
   --colours-alpha-light-4: rgba(220, 232, 245, 0.025);
 
   /* Mirror native FM27 double-alpha aliases so zero tokens fall back to default purple */
-  --colours-alpha-light-alpha-14: var(--colours-alpha-light-14);
-  --colours-alpha-light-alpha-8: var(--colours-alpha-light-8);
   --colours-alpha-light-alpha-4: var(--colours-alpha-light-4);
+  --colours-alpha-light-alpha-8: var(--colours-alpha-light-8);
+  --colours-alpha-light-alpha-12: var(--colours-alpha-light-12);
+  --colours-alpha-light-alpha-14: var(--colours-alpha-light-14);
+  --colours-alpha-light-alpha-16: var(--colours-alpha-light-16);
+  --colours-alpha-light-alpha-20: var(--colours-alpha-light-20);
+  --colours-alpha-light-alpha-35: var(--colours-alpha-light-35);
+  --colours-alpha-light-alpha-65: var(--colours-alpha-light-65);
+  --colours-alpha-light-alpha-85: var(--colours-alpha-light-85);
+
+  /* Native FM27 purple, ultra-violet, midnight & twinight overrides (prevents pink/purple leaks on vanilla FM27) */
+  --colours-brand-fm-purple-dark: var(--hollyman-surface-dark);
+  --colours-brand-fm-purple: var(--hollyman-surface-light);
+  --colours-brand-fm-purple-light: var(--hollyman-primary);
+  --colours-brand-fm-ultra-violet: var(--hollyman-primary);
+  --colours-brand-foundation-horizon-base-soft: var(--hollyman-primary);
+  --colours-brand-foundation-midnight-100: var(--hollyman-surface);
+  --colours-brand-fm25-midnight-60: var(--hollyman-surface);
+  --colours-brand-foundation-midnight-60: rgba({br}, {bg_g}, {bb}, 0.72);
+  --colours-brand-foundation-midnight-70: rgba({br}, {bg_g}, {bb}, 0.82);
+  --colours-brand-foundation-twinight: var(--hollyman-background);
+  --colours-brand-foundation-twinight-120: var(--hollyman-surface-dark);
+  --colours-brand-tertiary: var(--hollyman-surface);
+  --layout-ui-tiles-light-background: var(--hollyman-surface);
+  --colours-speak-to-background-default: var(--hollyman-surface);
+  --colours-speak-to-background-dark: var(--hollyman-background-dark);
+  --layout-modules-tiles-interaction-surface-default: rgba({br}, {bg_g}, {bb}, 0.78);
+  --layout-modules-tiles-interaction-surface-hover: rgba({br}, {bg_g}, {bb}, 0.86);
+  --layout-modules-tiles-interaction-surface-pressed: rgba({br}, {bg_g}, {bb}, 0.92);
+  --global-text-men-primary: #f2f6fb;
+  --global-text-men-secondary: #b8c5d9;
+  --data-tables-background-focus-cell: var(--hollyman-surface-light);
+  --brand-theme-accent-40: rgba({pr}, {pg}, {pb}, 0.40);
+  --continue-button-match-default-border: rgba({pr}, {pg}, {pb}, 0.55);
 
   /* Dark alpha ramp */
   --midnight-alpha-80: rgba({br}, {bg_g}, {bb}, 0.82);
   --midnight-alpha-65: rgba({br}, {bg_g}, {bb}, 0.70);
   --midnight-alpha-35: rgba({br}, {bg_g}, {bb}, 0.40);
+  --colours-alpha-dark-alpha-20: rgba({br}, {bg_g}, {bb}, 0.20);
+  --colours-alpha-dark-alpha-40: rgba({br}, {bg_g}, {bb}, 0.40);
   --colours-alpha-dark-alpha-48: rgba({br}, {bg_g}, {bb}, 0.70);
+  --colours-alpha-dark-alpha-56: rgba({br}, {bg_g}, {bb}, 0.56);
+  --colours-alpha-dark-card-alpha-85: rgba({br}, {bg_g}, {bb}, 0.88);
+  --colours-brand-tints-midnight-5: rgba({br}, {bg_g}, {bb}, 0.05);
+  --colours-brand-tints-midnight-65: rgba({br}, {bg_g}, {bb}, 0.65);
+  --colours-brand-tints-midnight-80: rgba({br}, {bg_g}, {bb}, 0.80);
+  --colours-brand-tints-midnight-85: rgba({br}, {bg_g}, {bb}, 0.85);
 
   /* Neutral & UI foundations */
   --colours-ui-deep: var(--hollyman-background-dark);

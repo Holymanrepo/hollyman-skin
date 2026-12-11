@@ -1,4 +1,19 @@
 {
+  "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "Sheets": ["main.uss"]
+  "version": "1.0.0",
+  "Sheets": [
+    "styles/theme.uss",
+    "styles/base.uss",
+    "styles/attributes.uss",
+    "styles/controls.uss",
+    "styles/header.uss",
+    "styles/tiles.uss",
+    "styles/modals.uss",
+    "styles/screens/conversations.uss",
+    "styles/screens/tactics.uss",
+    "styles/screens/portal.uss",
+    "styles/fixture-art.uss",
+    "styles/custom.uss"
+  ]
 }

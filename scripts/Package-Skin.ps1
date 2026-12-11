@@ -26,13 +26,13 @@ foreach ($plat in @('win', 'mac')) {
     New-Item -ItemType Directory -Force -Path (Join-Path $dist "$plat/bundles") | Out-Null
 }
 
-# Build manual cross-platform ZIPs (pure-skin: identical for Windows & macOS)
+# Build manual cross-platform ZIPs (extracting directly into FM27 skins/ creates skins/hollyman-27/skin.json)
 $winZip = Join-Path $dist "HollymanSkin-$Version-WIN.zip"
 $macZip = Join-Path $dist "HollymanSkin-$Version-MAC.zip"
 $skinOnlyZip = Join-Path $dist "hollyman-27-skin-$Version.zip"
 
-Compress-Archive -Path (Join-Path $dist 'win/skin') -DestinationPath $winZip -Force
-Compress-Archive -Path (Join-Path $dist 'mac/skin') -DestinationPath $macZip -Force
+Compress-Archive -Path (Join-Path $dist 'win/skin/hollyman-27') -DestinationPath $winZip -Force
+Compress-Archive -Path (Join-Path $dist 'mac/skin/hollyman-27') -DestinationPath $macZip -Force
 Compress-Archive -Path (Join-Path $dist 'win/skin/hollyman-27') -DestinationPath $skinOnlyZip -Force
 
 Write-Host "Staged Hollyman Skin $Version at: $dist"

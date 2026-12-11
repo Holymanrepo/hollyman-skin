@@ -132,6 +132,34 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
     let comp_dir = skin_dir.join("assets").join("competitions");
     let _ = fs::create_dir_all(&comp_dir);
 
+    // Toggle inside skin.json Sheets array (used directly by vanilla FM27)
+    let skin_json = skin_dir.join("skin.json");
+    if skin_json.is_file() {
+        if let Ok(raw) = fs::read_to_string(&skin_json) {
+            if let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if let Some(sheets) = doc.get_mut("Sheets").and_then(|v| v.as_array_mut()) {
+                    let entry = serde_json::Value::String("styles/fixture-art.uss".to_string());
+                    let has = sheets.iter().any(|s| s.as_str() == Some("styles/fixture-art.uss"));
+                    if enabled && !has {
+                        if let Some(pos) = sheets.iter().position(|s| s.as_str() == Some("styles/custom.uss")) {
+                            sheets.insert(pos, entry);
+                        } else {
+                            sheets.push(entry);
+                        }
+                    } else if !enabled && has {
+                        sheets.retain(|s| s.as_str() != Some("styles/fixture-art.uss"));
+                    }
+                    if let Ok(mut bytes) = serde_json::to_vec_pretty(&doc) {
+                        bytes.push(b'\n');
+                        util::write_atomic(&skin_json, &bytes)?;
+                        update_recorded_hash(state, "skin.json", &util::sha256_bytes(&bytes));
+                    }
+                }
+            }
+        }
+    }
+
+    // Also keep main.uss in sync when present
     let main_uss = skin_dir.join("main.uss");
     if !main_uss.is_file() {
         return Ok(());
@@ -140,8 +168,6 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
     let updated = if enabled {
         if content.contains(DISABLED_LINE) {
             content.replace(DISABLED_LINE, IMPORT_LINE)
-        } else if !content.contains(IMPORT_LINE) {
-            format!("{content}\n{IMPORT_LINE}\n")
         } else {
             content
         }

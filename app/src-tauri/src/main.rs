@@ -486,9 +486,67 @@ fn open_link(app: AppHandle, url: String) -> UiResult<()> {
     if !is_allowed_external_url(&url) {
         return Err(UiError::other("That link is not one Hollyman Skin Companion opens."));
     }
+    if open_external_native(&url).is_ok() {
+        return Ok(());
+    }
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|error| UiError::other(format!("Could not open the link: {error}")))
+}
+
+#[cfg(windows)]
+fn open_external_native(url: &str) -> std::result::Result<(), String> {
+    use std::iter::once;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ffi::OsStr;
+
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: *mut core::ffi::c_void,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show_cmd: i32,
+        ) -> isize;
+    }
+
+    let verb: Vec<u16> = OsStr::new("open").encode_wide().chain(once(0)).collect();
+    let target: Vec<u16> = OsStr::new(url).encode_wide().chain(once(0)).collect();
+    let res = unsafe {
+        ShellExecuteW(
+            core::ptr::null_mut(),
+            verb.as_ptr(),
+            target.as_ptr(),
+            core::ptr::null(),
+            core::ptr::null(),
+            1, // SW_SHOWNORMAL
+        )
+    };
+    if res > 32 {
+        Ok(())
+    } else {
+        Err(format!("ShellExecuteW failed with code {res}"))
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn open_external_native(url: &str) -> std::result::Result<(), String> {
+    let status = std::process::Command::new("open")
+        .arg(url)
+        .status()
+        .map_err(|e| e.to_string())?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("open exited with {status}"))
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn open_external_native(_url: &str) -> std::result::Result<(), String> {
+    Err("unsupported platform".into())
 }
 
 #[tauri::command]

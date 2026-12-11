@@ -1,17 +1,38 @@
-/* Hollyman Skin — styles/header.uss */
+/* Hollyman Skin — styles/header.uss (Real Vanilla FM27 Navigation & Continue Bar) */
 
-.navigation-bar,
-.top-header-bar {
+.main-navigation-overview-container,
+.fullscreen-experience-header {
   background-color: var(--hollyman-background-dark);
   border-bottom-width: 1px;
   border-bottom-color: var(--colours-alpha-light-12);
 }
 
-.navigation-tab--active,
-.navigation-bar__tab--selected {
-  border-bottom-width: 2px;
-  border-bottom-color: var(--hollyman-primary);
-  color: var(--colours-alpha-light-90);
+#MenuTitle #PrimaryNavigationBar {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--colours-alpha-light-12);
+}
+
+.navigation-tab-portal-default-active-true .portal-text,
+.navigation-tab-portal-default-active-true:hover .portal-text {
+  color: var(--hollyman-primary);
+  -unity-font-style: bold;
+}
+
+.navigation-tab-portal-default-active-true .portal-image,
+.navigation-tab-portal-default-active-true:hover #NavTabDropdownIndicator,
+.navigation-tab-portal-default-active-true:hover .portal-image {
+  -unity-background-image-tint-color: var(--hollyman-primary);
+}
+
+.navigation-chip {
+  background-color: var(--hollyman-surface);
+  border-color: var(--colours-alpha-light-16);
+  border-width: 1px;
+  border-radius: 8px;
+}
+
+.navigation-chip:hover {
+  border-color: var(--hollyman-primary);
 }
 
 .continue-button-default {

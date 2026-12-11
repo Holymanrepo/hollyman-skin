@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+### Added
+- **FM27 Main Menu Redesign (`X: Holyymann3`):** Custom top-left `#FM27Logo` lockup with the HOLYMAN 3 crest, deep royal navy & gold `#intro-panel` wallpaper, and custom `#ClickableBannerButton` strip.
+- **Frankenstein — Fenerbahçe Edition:** New signature variant featuring bold Royal Navy, Pure White, and Electric Yellow styling plus the custom Frankenstein stadium main-menu wallpaper with dynamic automatic wallpaper switching.
+- **Real Vanilla FM27 UI Selectors:** Upgraded navigation bar, Continue button, tiles, cards, portraits, attribute legends, and gauges to match native FM27 Unity UI Toolkit classes.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

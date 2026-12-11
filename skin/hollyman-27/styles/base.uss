@@ -1,6 +1,6 @@
-/* Hollyman Skin — styles/base.uss */
+/* Hollyman Skin — styles/base.uss (Real Vanilla FM27 Portraits, Indicators & Gauges) */
 
-/* Clean unmasked person portraits */
+/* Clean unmasked person portraits across profiles & lists */
 .person-picture-circle-frame,
 .person_picture_24px,
 .person_picture_80px,
@@ -9,9 +9,37 @@
 .biography-portrait-size-large-status-club-type-player,
 .biography-portrait-size-medium-status-club-type-player,
 .biography-portrait-size-medium-status-player,
-.biography-portrait-size-small-status-club-type-player {
+.biography-portrait-size-small-status-club-type-player,
+.thumbnails-alt-person-picture-club-property-1-32px,
+.thumbnails-alt-person-picture-club-property-1-32px > #PersonPicture,
+.thumbnails-alt-person-picture-property-1-24px,
+.thumbnails-alt-person-picture-property-1-32px,
+.thumbnails-alt-person-picture-property-1-44px {
   border-radius: 4px;
   background-color: var(--transparent);
+  border-width: 0px;
+}
+
+/* Attribute legend badges match row highlights */
+#KeyFrame #game-concepts-data-vis-key-solid_small {
+  border-left-color: var(--hollyman-primary);
+  border-left-width: 3px;
+}
+
+#PreferredFrame #game-concepts-data-vis-key-solid_small {
+  border-left-color: var(--hollyman-secondary);
+  border-left-width: 3px;
+}
+
+/* Progress charts & radial reputation gauges */
+.sisegemntedradialgauge {
+  --line-width: 0;
+  --empty-step-colour: var(--hollyman-surface-light);
+}
+
+.silinechart.fm-progress-table-line-chart {
+  --line-width: 2;
+  --line-colour: var(--hollyman-primary);
 }
 
 /* Brand accent for native horizon icons */
@@ -40,7 +68,7 @@
   -unity-background-image-tint-color: rgb(255, 255, 255);
 }
 
-/* Subtle slim scrollbars */
+/* Clean slim scrollbars */
 .unity-scroller__low-button,
 .unity-scroller__high-button {
   display: none;

@@ -840,7 +840,7 @@ fn swap_intro_panel_bg(uss: &str, menu_bg: &str) -> String {
             in_intro = true;
         }
         if in_intro && trimmed.starts_with("background-image:") {
-            out.push_str(&format!("  background-image: url(\"{menu_bg}\");\n"));
+            out.push_str(&format!("  background-image: url(\"../../{menu_bg}\");\n"));
             continue;
         }
         if in_intro && trimmed.contains('}') {

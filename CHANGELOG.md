@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.1] - 2026-12-11
+
+### Fixed
+- **Ana Menü Logo, Bant & Frankenstein Arka Planı:** `styles/screens/main-menu.uss` ve `variants.rs` içindeki göreli `../../assets/` yolları düzeltildi; HOLYMAN 3 logosu, `X: Holyymann3` bandı ve Frankenstein stadyum arka planı artık doğrudan görünür.
+- **Sarı-Lacivert Yüksek Kontrastlı Butonlar:** Tercihler, Menajer Profilleri, İşlemler ve Training Assistant gibi tüm birincil butonlarda sarı üstü beyaz parlama kaldırılıp okunaklı **Sarı zemin + Lacivert kalın yazı/ikon** (hover'da Lacivert zemin + Sarı yazı) yapıldı.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

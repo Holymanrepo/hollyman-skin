@@ -1,12 +1,13 @@
 /* ============================================================================
    Hollyman Skin — styles/screens/main-menu.uss
    Real Vanilla FM27 Main Menu Selectors (Windows & macOS)
+   NOTE: Loaded from styles/screens/, so skin-root assets use ../../assets/
    Brand: HOLLYMAN SKIN | X: Holyymann3
    ============================================================================ */
 
 /* Top-left FM27 logo replaced with HOLYMAN 3 lockup (X: Holyymann3) */
 #FM27Logo {
-  background-image: url("assets/hollyman-logo.png");
+  background-image: url("../../assets/hollyman-logo.png");
   -unity-background-scale-mode: scale-to-fit;
   width: 268px;
   height: 58px;
@@ -14,7 +15,7 @@
 
 /* Fullscreen Main Menu wallpaper (swapped automatically by Companion for Frankenstein / Hollyman variants) */
 #intro-panel {
-  background-image: url("assets/hollyman-menu-bg.png");
+  background-image: url("../../assets/hollyman-menu-bg.png");
   -unity-background-scale-mode: scale-and-crop;
 }
 
@@ -25,7 +26,7 @@
 }
 
 #ClickableBannerButton {
-  background-image: url("assets/hollyman-banner.png");
+  background-image: url("../../assets/hollyman-banner.png");
   -unity-background-scale-mode: scale-to-fit;
   background-color: var(--hollyman-surface-dark);
   border-radius: 10px;
@@ -40,7 +41,7 @@
 /* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.) */
 .startScreenTile #layout-tile-interaction-button,
 .startScreenTile .layout-tile-interaction-button.startscreenVar {
-  background-color: rgba(6, 14, 31, 0.78);
+  background-color: rgba(6, 14, 31, 0.80);
   border-width: 1px;
   border-color: var(--colours-alpha-light-16);
   border-radius: 12px;
@@ -50,7 +51,7 @@
 
 .startScreenTile #layout-tile-interaction-button:hover,
 .startScreenTile .layout-tile-interaction-button.startscreenVar:hover:enabled {
-  background-color: rgba(16, 36, 82, 0.88);
+  background-color: rgba(16, 36, 82, 0.90);
   border-color: var(--hollyman-primary);
   border-left-width: 3px;
 }

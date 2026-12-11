@@ -61,9 +61,9 @@
   -unity-background-image-tint-color: var(--hollyman-primary);
 }
 
-/* Trophy fallback icon */
+/* Trophy fallback icon (resolved relative to styles/ -> ../assets/) */
 .hollyman-trophy-fallback {
-  background-image: url("assets/trophy-fallback.png");
+  background-image: url("../assets/trophy-fallback.png");
   -unity-background-scale-mode: scale-to-fit;
   -unity-background-image-tint-color: rgb(255, 255, 255);
 }

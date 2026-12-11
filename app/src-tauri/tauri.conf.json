@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Hollyman Skin Companion",
   "mainBinaryName": "hollyman-companion",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "identifier": "io.github.holymanrepo.hollyman-companion",
   "build": {
     "beforeDevCommand": "npm run dev",

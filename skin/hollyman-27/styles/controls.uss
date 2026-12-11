@@ -1,34 +1,154 @@
-/* Hollyman Skin — styles/controls.uss (100% tokenized controls) */
+/* Hollyman Skin — styles/controls.uss
+   High-Contrast Sari-Lacivert (Navy text on Yellow fill; Yellow on Navy on hover)
+   Targets real native FM27 primary buttons, primary dropdowns, comboboxes & toggles. */
 
+/* Remove native white-to-brand wash gradient on primary buttons & active hero toggles */
+.buttons-button-primary-default .sigradient,
+.dropdown-primary-default .sigradient,
+.inputs-combobox-default-default-primary .sigradient,
+.buttons-hero-toggle-buttons-active--border-radius-none .sigradient,
+.buttons-hero-toggle-buttons-active--border-radius-left .sigradient,
+.buttons-hero-toggle-buttons-active--border-radius-right .sigradient {
+  visibility: hidden;
+}
+
+/* Primary Buttons (Tercihler, Menajer Profilleri, Training Assistant, etc.)
+   Solid Yellow fill + Deep Royal Navy bold text & icons (13.8:1 WCAG AAA contrast) */
+.buttons-button-primary-default,
 .button-primary,
 .si-button-primary {
   background-color: var(--hollyman-primary);
-  color: var(--hollyman-on-primary);
+  border-color: var(--hollyman-on-primary);
+  border-width: 1px;
   border-radius: 8px;
-  border-width: 0px;
+  color: var(--hollyman-on-primary);
 }
 
+.buttons-button-primary-default SIText,
+.buttons-button-primary-default .sitext,
+.buttons-button-primary-default Label,
+.buttons-button-primary-default .body-md,
+.buttons-button-primary-default .body-sm,
+.buttons-button-primary-default .button-text {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+.buttons-button-primary-default SIImage,
+.buttons-button-primary-default Image,
+.buttons-button-primary-default .siimage {
+  -unity-background-image-tint-color: var(--hollyman-on-primary);
+}
+
+/* Primary Button Hover: Deep Royal Navy fill + Yellow border, text & icons */
+.buttons-button-primary-default:hover:enabled,
 .button-primary:hover:enabled,
 .si-button-primary:hover:enabled {
-  background-color: var(--hollyman-secondary);
-  color: var(--hollyman-on-primary);
+  background-color: var(--hollyman-surface-light);
+  border-color: var(--hollyman-primary);
+  color: var(--hollyman-primary);
 }
 
+.buttons-button-primary-default:hover:enabled SIText,
+.buttons-button-primary-default:hover:enabled .sitext,
+.buttons-button-primary-default:hover:enabled Label,
+.buttons-button-primary-default:hover:enabled .body-md,
+.buttons-button-primary-default:hover:enabled .body-sm,
+.buttons-button-primary-default:hover:enabled .button-text {
+  color: var(--hollyman-primary);
+}
+
+.buttons-button-primary-default:hover:enabled SIImage,
+.buttons-button-primary-default:hover:enabled Image,
+.buttons-button-primary-default:hover:enabled .siimage {
+  -unity-background-image-tint-color: var(--hollyman-primary);
+}
+
+.buttons-button-primary-default:disabled {
+  background-color: var(--colours-alpha-light-16);
+  border-color: var(--transparent);
+}
+
+.buttons-button-primary-default:disabled SIText,
+.buttons-button-primary-default:disabled .sitext,
+.buttons-button-primary-default:disabled Label {
+  color: var(--colours-alpha-light-65);
+}
+
+/* Primary Dropdowns & Comboboxes (Islemler, Make Board Request, Corners, etc.) */
+.dropdown-primary-default .si-dropdown__selection-field,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field {
+  background-color: var(--hollyman-primary);
+  border-color: var(--hollyman-on-primary);
+  border-width: 1px;
+  border-radius: 8px;
+}
+
+.dropdown-primary-default .si-dropdown__selection-field SIText,
+.dropdown-primary-default .si-dropdown__selection-field .sitext,
+.dropdown-primary-default .si-dropdown__selection-field Label,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field SIText,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field .sitext,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field Label {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+.dropdown-primary-default .si-dropdown__selection-field SIImage,
+.dropdown-primary-default .si-dropdown__selection-field Image,
+.dropdown-primary-default .si-dropdown__arrow,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field SIImage,
+.inputs-combobox-default-default-primary .si-dropdown__arrow {
+  -unity-background-image-tint-color: var(--hollyman-on-primary);
+}
+
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field:hover:enabled {
+  background-color: var(--hollyman-surface-light);
+  border-color: var(--hollyman-primary);
+}
+
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled SIText,
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled .sitext,
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled Label,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field:hover:enabled SIText,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field:hover:enabled Label {
+  color: var(--hollyman-primary);
+}
+
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled SIImage,
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled Image,
+.dropdown-primary-default .si-dropdown__selection-field:hover:enabled .si-dropdown__arrow,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field:hover:enabled SIImage,
+.inputs-combobox-default-default-primary .si-dropdown__selection-field:hover:enabled .si-dropdown__arrow {
+  -unity-background-image-tint-color: var(--hollyman-primary);
+}
+
+/* Secondary buttons & dropdowns */
+.buttons-button-secondary-default,
+.buttons-dropdown-icon-secondary-default .si-dropdown__selection-field,
+.inputs-combobox-default-default-secondary .si-dropdown__selection-field,
+.buttons-dropdown-secondary-default .si-dropdown__selection-field,
 .button-secondary,
 .si-button-secondary {
-  background-color: var(--colours-alpha-light-12);
+  background-color: var(--hollyman-surface);
   border-color: var(--colours-alpha-light-16);
   border-width: 1px;
   border-radius: 8px;
   color: var(--colours-alpha-light-90);
 }
 
+.buttons-button-secondary-default:hover:enabled,
+.buttons-dropdown-icon-secondary-default .si-dropdown__selection-field:hover:enabled,
+.inputs-combobox-default-default-secondary .si-dropdown__selection-field:hover:enabled,
+.buttons-dropdown-secondary-default .si-dropdown__selection-field:hover:enabled,
 .button-secondary:hover:enabled,
 .si-button-secondary:hover:enabled {
-  background-color: var(--colours-alpha-light-20);
+  background-color: var(--hollyman-surface-raised);
   border-color: var(--hollyman-primary);
 }
 
+/* Search & text inputs */
 .unity-text-field__input,
 .si-search-input {
   background-color: var(--hollyman-surface-dark);
@@ -41,4 +161,10 @@
 .unity-text-field__input:focus,
 .si-search-input:focus {
   border-color: var(--hollyman-primary);
+}
+
+/* Load-game progress fill */
+#LoadGameProgress .progress-bar-value,
+#LoadGameProgress #CustomBar {
+  background-color: var(--hollyman-primary);
 }

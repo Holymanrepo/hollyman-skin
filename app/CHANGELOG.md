@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-11
+
+### Fixed
+- **Main Menu Logo, Banner & Frankenstein Wallpaper Paths:** Fixed relative `../../assets/` URLs in `styles/screens/main-menu.uss` (and `variants.rs` wallpaper switcher) so `#FM27Logo`, `#ClickableBannerButton`, and `#intro-panel` (both Hollyman Crown Gold and Frankenstein — Fenerbahçe) render immediately in vanilla FM27.
+- **High-Contrast Sarı-Lacivert Primary Buttons:** Replaced washed-out white-on-yellow gradients on `.buttons-button-primary-default`, `.dropdown-primary-default`, and `.inputs-combobox-default-default-primary` with crisp Deep Royal Navy bold text & icons on vibrant Yellow (and Yellow on Navy on hover).
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "date": "2026-12-11",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v1.1.0",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v1.1.1",
     "minApp": "1.0.0",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.1.0/hollyman-27-skin-1.1.0.zip",
-      "sha256": "5d3b686f3323381b3fbac52158197eac9d7f059e65e6eaa6eb61764c6f44d1df",
-      "size": 1190916
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.1.1/hollyman-27-skin-1.1.1.zip",
+      "sha256": "1a063e940dbc3a53aa12ce8c79a313c31ead880d0b87e509cef709c849d63c5f",
+      "size": 1191797
     }
   },
   "platforms": {
@@ -29,27 +29,27 @@
   "history": [],
   "changelog": [
     {
+      "version": "1.1.1",
+      "date": "2026-12-11",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Main Menu HOLYMAN 3 logo, X: Holyymann3 banner, and dynamic Frankenstein Fenerbahce wallpaper now render immediately via fixed ../../assets/ USS paths.",
+            "Primary buttons and dropdowns (Tercihler, Menajer Profilleri, Islemler, Training Assistant) now use crisp Deep Royal Navy text/icons on Yellow fill (and Yellow on Navy on hover)."
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-11",
       "sections": [
         {
           "title": "Added",
           "items": [
-            "FM27 Main Menu Redesign (X: Holyymann3): top-left HOLYMAN 3 logo lockup, deep royal navy & crown gold wallpaper, and custom bottom banner strip.",
-            "Frankenstein — Fenerbahce Edition: signature high-contrast Navy / White / Electric Yellow theme with custom Frankenstein stadium main menu wallpaper.",
-            "Real vanilla FM27 Unity UI Toolkit selectors across navigation, Continue button, tiles, portraits, attributes, and conversations."
-          ]
-        }
-      ]
-    },
-    {
-      "version": "1.0.0",
-      "date": "2026-12-11",
-      "sections": [
-        {
-          "title": "Added",
-          "items": [
-            "Initial Windows & macOS pure-skin architecture with 16 colour/club variants, Trophy Pack manager, and 25-league Fixture Art."
+            "FM27 Main Menu Redesign (X: Holyymann3) and Frankenstein — Fenerbahce Edition.",
+            "Real vanilla FM27 Unity UI Toolkit selectors across navigation, tiles, portraits, attributes, and conversations."
           ]
         }
       ]

@@ -1,0 +1,19 @@
+name: Unpack Repo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source archive
+        run: |
+          unzip -o hollyman-skin-source.zip
+          rm -f hollyman-skin-source.zip
+          git config user.name "Holymanrepo"
+          git config user.email "Holymanrepo@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: initial Hollyman Skin & Companion 1.0.0 source"
+          git push

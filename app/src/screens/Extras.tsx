@@ -12,7 +12,7 @@ import type {
 
 export const TROPHY_PACK_URL = "https://sortitoutsi.net/graphics/style/32/trophies-megapack";
 export const STADIUM_PACK_URL = "https://sortitoutsi.net/graphics/style/17/stadium-backgrounds";
-export const CITY_PACK_URL = "https://sortitoutsi.net/graphics/style/30/city-pictures";
+export const CITY_PACK_URL = "https://sortitoutsi.net/content/44650/city-pictures-mega-pack";
 
 type PackTab = "trophies" | "stadium" | "city";
 

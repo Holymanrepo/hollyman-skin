@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-12
+
+### Updated
+- **Extras → Cities Download Link:** Updated the sortitoutsi City Pack download button to point directly to the City Pictures Mega Pack (`https://sortitoutsi.net/content/44650/city-pictures-mega-pack`).
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

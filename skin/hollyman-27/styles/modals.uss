@@ -1,12 +1,35 @@
-/* Hollyman Skin — styles/modals.uss */
+/* Hollyman Skin — styles/modals.uss (Real Vanilla FM27 Modals, Sheets & Tooltips) */
 
+.modal-sheet-background,
+.ios-interactions-modal-sheet,
+.figma-base-card-template-inner-frame,
+.figma-base-popup-template-inner-frame,
+.notifications-modal-dialog-default-default,
+.notifications--notifications-modal-dialog-default-default,
+.notifications-modal-large-default-default,
+.notifications--notifications-modal-large-default-default,
+.notifications-modal-dialog-background,
+.notifications--notifications-modal-dialog-midnight,
+.control_bar_popup_dialog_container,
 .modal-container,
 .dialog-surface,
 .popup-surface {
+  background-image: none;
   background-color: var(--hollyman-surface-raised);
   border-color: var(--colours-alpha-light-16);
   border-width: 1px;
-  border-radius: 14px;
+  border-radius: 12px;
+}
+
+/* Full-screen save/load/meeting backdrops follow active variant */
+#panel_root > #Background.modal-sheet-background,
+.meeting-tiles--background-active {
+  background-image: none;
+  background-color: var(--hollyman-background-dark);
+}
+
+.dialog-card-title {
+  color: var(--hollyman-primary);
 }
 
 .modal-backdrop,
@@ -14,8 +37,11 @@
   background-color: var(--midnight-alpha-80);
 }
 
+.sitooltip,
+.sitext-tooltip,
 .tooltip-container,
 .player-tooltip-surface {
+  background-image: none;
   background-color: var(--hollyman-surface-raised);
   border-color: var(--hollyman-primary);
   border-width: 1px;

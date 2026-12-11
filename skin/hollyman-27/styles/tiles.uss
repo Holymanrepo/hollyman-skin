@@ -1,4 +1,4 @@
-/* Hollyman Skin — styles/tiles.uss (Real Vanilla FM27 Tiles, Cards & Control Bar) */
+/* Hollyman Skin — styles/tiles.uss (Real Vanilla FM27 Tiles, Blocks & Control Bar) */
 
 .tile-title-color,
 .layout-tile-tactics .tile-title-color {
@@ -13,8 +13,17 @@
   color: var(--hollyman-primary);
 }
 
+/* Tile & block containers match active variant surfaces */
 .layout-tile-base-container {
   border-width: 1px;
+  border-color: var(--colours-alpha-light-12);
+  border-radius: 10px;
+}
+
+.layout-block-base-container,
+.layout-block-base-container.border-color-layout-modules-block-border-colour-opaque,
+.messages-tile-background {
+  background-color: var(--hollyman-surface);
   border-color: var(--colours-alpha-light-12);
   border-radius: 10px;
 }
@@ -42,6 +51,10 @@
 
 .control_bar_button:hover {
   background-color: var(--hollyman-surface-raised);
+}
+
+.control_bar_button .sigradient {
+  visibility: hidden;
 }
 
 .control_bar_button .control_bar_wrapper_border {

@@ -1,15 +1,17 @@
-/* Hollyman Skin — styles/screens/portal.uss */
+/* Hollyman Skin — styles/screens/portal.uss (Real Vanilla FM27 Portal & Messages) */
 
-.portal-screen-root,
-.main-menu-root {
-  background-color: var(--hollyman-background);
-}
-
+.messages-tile-background .virtualised-list__item--selected,
+.ios-messages-content-block .virtualised-list__item--selected,
 .inbox-row--selected,
 .messages-list-item--selected {
   background-color: var(--data-tables-background-selected);
   border-left-width: 3px;
   border-left-color: var(--hollyman-primary);
+}
+
+.processingpanelheader.sigradient {
+  --start-colour: var(--hollyman-surface-light);
+  --end-colour: var(--hollyman-surface-light);
 }
 
 .processing-overlay {

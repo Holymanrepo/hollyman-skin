@@ -1,10 +1,32 @@
 /* Hollyman Skin — styles/header.uss (Real Vanilla FM27 Navigation & Continue Bar) */
 
+/* Primary & fullscreen navigation bar backgrounds follow active variant */
 .main-navigation-overview-container,
-.fullscreen-experience-header {
+.fullscreen-experience-header,
+.midnight-background-colour.main-header-height,
+.midnight-background-colour.main-header-height .team-selection-header {
   background-color: var(--hollyman-background-dark);
   border-bottom-width: 1px;
   border-bottom-color: var(--colours-alpha-light-12);
+}
+
+/* Suppress FM27's fixed club/blue header gradient washes so theme colors shine cleanly */
+.navigation-header-gradient,
+#MenuTitle #MainNav #Club.sigradient,
+#MenuTitle #MainNav > #Gradients .sigradient,
+#MenuTitle #SecondaryNavigationBar #EntityGradient,
+.midnight-background-colour.main-header-height #EntityGradient,
+.fullscreen-experience-header #EntityGradient {
+  opacity: 0;
+}
+
+/* Secondary navigation bar */
+#MenuTitle #SecondaryNavigationBar,
+.midnight-background-colour.main-header-height .navigation-type-competition,
+.fullscreen-experience-header .navigation-type-competition {
+  background-color: var(--hollyman-surface-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--colours-alpha-light-8);
 }
 
 #MenuTitle #PrimaryNavigationBar {
@@ -12,37 +34,89 @@
   border-bottom-color: var(--colours-alpha-light-12);
 }
 
+/* Panel-owned base highlight (match overview opts out to preserve 3D pitch) */
+.main-menu-layer-body > .panel {
+  border-top-width: 2px;
+  border-top-color: var(--hollyman-glass-border);
+}
+
+.main-menu-layer-body > #OverviewPrototype {
+  background-color: var(--transparent);
+  border-top-color: var(--transparent);
+}
+
+/* Active navigation tab text, icon & underline in variant primary color */
 .navigation-tab-portal-default-active-true .portal-text,
-.navigation-tab-portal-default-active-true:hover .portal-text {
+.navigation-tab-portal-default-active-true:hover .portal-text,
+.nav-on-light .navigation-tab-portal-default-active-true .portal-text,
+.nav-on-light .navigation-tab-portal-default-active-true:hover .portal-text {
   color: var(--hollyman-primary);
   -unity-font-style: bold;
 }
 
 .navigation-tab-portal-default-active-true .portal-image,
 .navigation-tab-portal-default-active-true:hover #NavTabDropdownIndicator,
-.navigation-tab-portal-default-active-true:hover .portal-image {
+.navigation-tab-portal-default-active-true:hover .portal-image,
+.nav-on-light .navigation-tab-portal-default-active-true .portal-image,
+.nav-on-light .navigation-tab-portal-default-active-true:hover .portal-image,
+.nav-on-light .navigation-tab-portal-default-active-true:hover #NavTabDropdownIndicator {
   -unity-background-image-tint-color: var(--hollyman-primary);
 }
 
-.navigation-chip {
-  background-color: var(--hollyman-surface);
-  border-color: var(--colours-alpha-light-16);
-  border-width: 1px;
-  border-radius: 8px;
+/* Secondary tab active indicator */
+#SecondaryNavigationBarTabs .secondary-navigation-padding-box SIGradient {
+  display: none;
 }
 
-.navigation-chip:hover {
-  border-color: var(--hollyman-primary);
+#SecondaryNavigationBarTabs .navigation-secondary-tab-portal-default-active-true {
+  background-color: var(--hollyman-primary);
 }
 
-.continue-button-default {
+/* Keep light text readable on dark header even when managing a white-kit club (.nav-on-light) */
+.nav-on-light #DateAndFixture .global-text-primary,
+.nav-on-light #TeamInfo .global-text-primary,
+.nav-on-light #InstantResultEnabled .global-text-primary,
+.nav-on-light .dashboard-hud-manager-dropdown .global-text-primary,
+.nav-on-light .dashboard-hud-manager-dropdown-condensed .global-text-primary,
+.nav-on-light .navigation-tab-portal-default-active-false .portal-text,
+.nav-on-light .navigation-tab-portal-default-active-false:hover .portal-text {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.nav-on-light #DateAndFixture .global-text-secondary,
+.nav-on-light #TeamInfo .global-text-secondary {
+  color: rgba(255, 255, 255, 0.80);
+}
+
+.nav-on-light .navigation-tab-portal-default-active-false .portal-image,
+.nav-on-light .navigation-tab-portal-default-active-false:hover .portal-image,
+.nav-on-light .nd-flat-black {
+  color: #ffffff;
+  -unity-background-image-tint-color: #ffffff;
+}
+
+.navigation-chip,
+.nav-on-light .navigation-chip {
+  background-color: var(--hollyman-primary);
+}
+
+/* Continue button */
+.continue-button-default,
+.continue-button---default,
+.continue-button---default:active:enabled {
   background-color: var(--continue-button-default-background);
   border-color: var(--continue-button-default-border);
   border-width: 1px;
   border-radius: 10px;
 }
 
-.continue-button-default:hover:enabled {
+.continue-button-default:hover:enabled,
+.continue-button---default:hover {
   background-color: var(--continue-button-default-background-hover);
   border-color: var(--hollyman-primary);
+}
+
+#continue-button.continue-button .sitext,
+#continue-button.continue-button:hover .sitext {
+  color: #ffffff;
 }

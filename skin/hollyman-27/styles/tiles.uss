@@ -1,0 +1,32 @@
+/* Hollyman Skin — styles/tiles.uss */
+
+.tile-card,
+.layout-card-surface {
+  background-color: var(--hollyman-surface);
+  border-color: var(--hollyman-glass-border);
+  border-width: 1px;
+  border-radius: 12px;
+}
+
+.tile-card:hover {
+  border-color: var(--colours-alpha-light-24);
+}
+
+.tile-card__header,
+.card-section-title {
+  color: var(--hollyman-primary);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--colours-alpha-light-8);
+}
+
+.data-table-row--odd {
+  background-color: var(--data-tables-background-odd);
+}
+
+.data-table-row:hover {
+  background-color: var(--data-tables-background-hover);
+}
+
+.data-table-row--selected {
+  background-color: var(--data-tables-background-selected);
+}

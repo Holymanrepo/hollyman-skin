@@ -1,0 +1,230 @@
+// Shapes sent by the Rust core. Keep in step with core/src/status.rs, variants.rs, fixture_art.rs & trophies.rs.
+
+export type HomeState =
+  | "needsFolders"
+  | "noManifest"
+  | "appUpdateRequired"
+  | "platformNotReleased"
+  | "notInstalled"
+  | "upToDate"
+  | "updateAvailable"
+  | "repair"
+  | "gameUpdated"
+  | "gameTooOld";
+
+export type Store = "steam" | "epic" | "gamePass" | "manual";
+
+export interface GameInstall {
+  root: string;
+  bundleDir: string;
+  store: Store;
+  protected: boolean;
+  steamAppId: string | null;
+  version: string | null;
+}
+
+export type Compatibility = "supported" | "newer" | "older" | "untested" | "unknown";
+
+export type BundleStatus =
+  | { kind: "original" }
+  | { kind: "installed" }
+  | { kind: "olderCtrl"; version: string }
+  | { kind: "unknown" }
+  | { kind: "missing" };
+
+export interface BundlePlan {
+  name: string;
+  status: BundleStatus;
+  size: number;
+  onDisk: string | null;
+}
+
+export type SkinStatus = "notInstalled" | "current" | "outdated" | "modified" | "devCopy";
+
+export interface ChangelogSection {
+  title: string;
+  items: string[];
+}
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  sections: ChangelogSection[];
+}
+
+export interface Snapshot {
+  appVersion: string;
+  platform: "win" | "mac";
+  home: HomeState;
+  game: GameInstall | null;
+  gameCandidates: GameInstall[];
+  userDir: string | null;
+  userCandidates: string[];
+  gameRunning: boolean;
+  installedVersion: string | null;
+  latestVersion: string | null;
+  releaseDate: string | null;
+  notesUrl: string | null;
+  gameBuilds: string[];
+  gameVersion: string | null;
+  compatibility: Compatibility;
+  minApp: string | null;
+  manifestError: string | null;
+  manifestStale: boolean;
+  downloadBytes: number;
+  bundles: BundlePlan[];
+  skin: SkinStatus | null;
+  blocked: string[];
+  missing: string[];
+  changelog: ChangelogEntry[];
+  backup: { path: string; bytes: number; files: number };
+  logDir: string;
+  recovered: boolean;
+  activeVariant: string;
+}
+
+export type Step =
+  | "checking"
+  | "downloading"
+  | "backingUp"
+  | "staging"
+  | "swapping"
+  | "finishing"
+  | "restoring"
+  | "copying"
+  | "configuring";
+
+export interface Progress {
+  step: Step;
+  label: string;
+  detail: string;
+  percent: number;
+  cancellable: boolean;
+}
+
+export interface InstallReport {
+  version: string;
+  replaced: string[];
+  skipped: string[];
+  skinReplaced: boolean;
+  skinDevCopy: boolean;
+}
+
+export interface RestoreReport {
+  restored: string[];
+  leftAlone: string[];
+  missingBackup: string[];
+  skinFilesRemoved: number;
+  skinLeftAlone: boolean;
+}
+
+export interface EngineError {
+  code:
+    | "io"
+    | "network"
+    | "signature"
+    | "manifest"
+    | "hashMismatch"
+    | "gameRunning"
+    | "notWritable"
+    | "blocked"
+    | "missingGameFiles"
+    | "cancelled"
+    | "noGame"
+    | "noUserDir"
+    | "appTooOld"
+    | "gameTooOld"
+    | "platformNotReleased"
+    | "other";
+  message: string;
+  names: string[];
+}
+
+// Theme & Club Variants (core/src/variants.rs)
+
+export type VariantCategory = "signature" | "club" | "special";
+
+export interface ThemeVariant {
+  slug: string;
+  name: string;
+  subtitle: string;
+  category: VariantCategory;
+  bgDark: string;
+  bg: string;
+  surfaceDark: string;
+  surface: string;
+  surfaceRaised: string;
+  surfaceLight: string;
+  surfaceHover: string;
+  primary: string;
+  secondary: string;
+  onPrimary: string;
+  keyAttr: string;
+  prefAttr: string;
+}
+
+export interface VariantStatus {
+  active: string;
+  skinInstalled: boolean;
+  variants: ThemeVariant[];
+}
+
+// 25-League Fixture Art (core/src/fixture_art.rs)
+
+export interface CompetitionArt {
+  id: string;
+  name: string;
+  accent: string;
+  hasCustomImage: boolean;
+}
+
+export interface FixtureArtStatus {
+  enabled: boolean;
+  skinInstalled: boolean;
+  folder: string | null;
+  customImages: number;
+  competitions: CompetitionArt[];
+}
+
+// Trophy packs (core/src/trophies.rs)
+
+export type TrophyState = "missing" | "empty" | "needsSetup" | "ready";
+
+export interface TrophyFolder {
+  path: string;
+  state: TrophyState;
+  trophies: number;
+  pending: number;
+  unmatched: number;
+  canUndo: boolean;
+  isDefault: boolean;
+  inGraphics: boolean;
+  badName: boolean;
+}
+
+export interface TrophyStatus {
+  defaultDir: string | null;
+  folders: TrophyFolder[];
+}
+
+export interface TrophyReport {
+  path: string;
+  copied: number;
+  trophies: number;
+  renamed: number;
+  unmatched: number;
+}
+
+export interface TrophyUndoReport {
+  path: string;
+  renamed: number;
+  configs: number;
+}
+
+export type FolderKind = "logs" | "backups" | "game" | "user" | "skin" | "competitions";
+
+export interface AppUpdate {
+  version: string;
+  notes: string | null;
+  install: (onProgress: (percent: number | null) => void) => Promise<void>;
+}

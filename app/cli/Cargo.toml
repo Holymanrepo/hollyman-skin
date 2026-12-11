@@ -1,0 +1,14 @@
+[package]
+name = "hollyman-cli"
+description = "Command line front end for the Hollyman Skin install engine and release tooling"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "hollyman-cli"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+hollyman-core = { path = "../core" }
+serde_json = "1"

@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "@fontsource-variable/big-shoulders/wght.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "./tokens.css";
+
+/* Hollyman Skin tokens mapped to Tailwind v4 semantic roles. */
+@theme inline {
+  --color-bg: var(--hollyman-background);
+  --color-bg-dark: var(--hollyman-background-dark);
+  --color-surface: var(--hollyman-surface);
+  --color-surface-raised: var(--hollyman-surface-raised);
+  --color-surface-light: var(--hollyman-surface-light);
+  --color-surface-hover: var(--hollyman-surface-hover);
+  --color-primary: var(--hollyman-primary);
+  --color-secondary: var(--hollyman-secondary);
+  --color-positive: var(--hollyman-positive-foreground);
+  --color-negative: var(--hollyman-negative-foreground);
+  --color-warning: var(--hollyman-warning-foreground);
+
+  --color-text: var(--colours-alpha-light-90);
+  --color-text-soft: var(--colours-alpha-light-75);
+  --color-text-faint: var(--colours-alpha-light-65);
+  --color-line: var(--colours-alpha-light-12);
+  --color-line-strong: var(--colours-alpha-light-35);
+  --color-fill: var(--colours-alpha-light-14);
+  --color-fill-hover: var(--colours-alpha-light-20);
+
+  /* High-contrast foreground on top of active primary colour (12.8:1 on #ffc800). */
+  --color-on-primary: var(--hollyman-on-primary);
+
+  --font-display: "Big Shoulders Variable", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  --radius-card: 14px;
+  --radius-button: 10px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    cursor: default;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    color: var(--color-primary);
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-faint);
+  }
+
+  .selectable {
+    user-select: text;
+    cursor: text;
+  }
+
+  .scroll-area {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

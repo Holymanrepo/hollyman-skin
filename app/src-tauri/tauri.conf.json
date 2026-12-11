@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hollyman Skin Companion",
+  "mainBinaryName": "hollyman-companion",
+  "version": "1.0.0",
+  "identifier": "io.github.holymanrepo.hollyman-companion",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Hollyman Skin Companion",
+        "width": 1000,
+        "height": 660,
+        "minWidth": 780,
+        "minHeight": 540,
+        "center": true,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#060e1f"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "app"],
+    "createUpdaterArtifacts": false,
+    "category": "Utility",
+    "shortDescription": "Installs and customises Hollyman Skin for FM27",
+    "longDescription": "Installs, customises colour & club variants, manages trophy packs and 25-league fixture art for Hollyman Skin on Football Manager 27 (Windows & macOS).",
+    "publisher": "Holymanrepo",
+    "homepage": "https://github.com/Holymanrepo/hollyman-skin",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../licenses/": "licenses/",
+      "../../skin/hollyman-27/": "skin/"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ2M0RFRDMyNjMyMjUwODkKUldTSlVDSmpNdTA5UnVlN2loQXRuZlQ5MGhiY1doaThmekN3UVlmbVdWcDVYYWRFd290QjRpblEK",
+      "endpoints": [
+        "https://raw.githubusercontent.com/Holymanrepo/hollyman-skin/main/channels/app.json"
+      ]
+    }
+  }
+}

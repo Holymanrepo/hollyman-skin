@@ -1,0 +1,17 @@
+/* Hollyman Skin — styles/screens/portal.uss */
+
+.portal-screen-root,
+.main-menu-root {
+  background-color: var(--hollyman-background);
+}
+
+.inbox-row--selected,
+.messages-list-item--selected {
+  background-color: var(--data-tables-background-selected);
+  border-left-width: 3px;
+  border-left-color: var(--hollyman-primary);
+}
+
+.processing-overlay {
+  background-color: var(--midnight-alpha-80);
+}

@@ -1,0 +1,158 @@
+/* Hollyman Skin — styles/fixture-art.uss
+   25 Major Competitions Fixture Art (Vanilla-FM27 Safe + Custom Image Overrides)
+   Drop optional <comp_id>.jpg files inside assets/competitions/ to override backgrounds. */
+
+/* Turkish Super Lig (130286) */
+.hollyman-fixture-art-130286,
+[data-competition-id="130286"] {
+  border-left-width: 3px;
+  border-left-color: #e30a17;
+  background-color: rgba(18, 12, 24, 0.72);
+}
+
+/* Premier League (11) */
+.hollyman-fixture-art-11,
+[data-competition-id="11"] {
+  border-left-width: 3px;
+  border-left-color: #3d195b;
+  background-color: rgba(24, 12, 38, 0.72);
+}
+
+/* LaLiga (67) & LaLiga 2 (68) */
+.hollyman-fixture-art-67,
+.hollyman-fixture-art-68,
+[data-competition-id="67"],
+[data-competition-id="68"] {
+  border-left-width: 3px;
+  border-left-color: #ff4b44;
+  background-color: rgba(14, 12, 34, 0.72);
+}
+
+/* Serie A (32) */
+.hollyman-fixture-art-32,
+[data-competition-id="32"] {
+  border-left-width: 3px;
+  border-left-color: #024494;
+  background-color: rgba(8, 16, 44, 0.72);
+}
+
+/* Bundesliga (22) */
+.hollyman-fixture-art-22,
+[data-competition-id="22"] {
+  border-left-width: 3px;
+  border-left-color: #d20515;
+  background-color: rgba(28, 10, 14, 0.72);
+}
+
+/* Ligue 1 (16) */
+.hollyman-fixture-art-16,
+[data-competition-id="16"] {
+  border-left-width: 3px;
+  border-left-color: #091c3e;
+  background-color: rgba(10, 14, 24, 0.72);
+}
+
+/* Eredivisie (29) */
+.hollyman-fixture-art-29,
+[data-competition-id="29"] {
+  border-left-width: 3px;
+  border-left-color: #0411b1;
+  background-color: rgba(8, 14, 46, 0.72);
+}
+
+/* Liga Portugal (60) */
+.hollyman-fixture-art-60,
+[data-competition-id="60"] {
+  border-left-width: 3px;
+  border-left-color: #9f0e1f;
+  background-color: rgba(34, 10, 16, 0.72);
+}
+
+/* Belgian Pro League (1) */
+.hollyman-fixture-art-1,
+[data-competition-id="1"] {
+  border-left-width: 3px;
+  border-left-color: #eab308;
+  background-color: rgba(16, 19, 22, 0.72);
+}
+
+/* MLS (40) */
+.hollyman-fixture-art-40,
+[data-competition-id="40"] {
+  border-left-width: 3px;
+  border-left-color: #1d4ed8;
+  background-color: rgba(14, 18, 30, 0.72);
+}
+
+/* Brasileirao Serie A (102423) */
+.hollyman-fixture-art-102423,
+[data-competition-id="102423"] {
+  border-left-width: 3px;
+  border-left-color: #009c3b;
+  background-color: rgba(6, 20, 16, 0.72);
+}
+
+/* Liga Profesional Argentina (102421) */
+.hollyman-fixture-art-102421,
+[data-competition-id="102421"] {
+  border-left-width: 3px;
+  border-left-color: #38bdf8;
+  background-color: rgba(10, 14, 42, 0.72);
+}
+
+/* Copa Libertadores (102415) */
+.hollyman-fixture-art-102415,
+[data-competition-id="102415"] {
+  border-left-width: 3px;
+  border-left-color: #f59e0b;
+  background-color: rgba(24, 16, 8, 0.72);
+}
+
+/* Copa Sudamericana (317567) */
+.hollyman-fixture-art-317567,
+[data-competition-id="317567"] {
+  border-left-width: 3px;
+  border-left-color: #2563eb;
+  background-color: rgba(6, 12, 34, 0.72);
+}
+
+/* FIFA Club World Cup (121092) */
+.hollyman-fixture-art-121092,
+[data-competition-id="121092"] {
+  border-left-width: 3px;
+  border-left-color: #eab308;
+  background-color: rgba(22, 18, 10, 0.72);
+}
+
+/* AFC Champions League Elite (127286) */
+.hollyman-fixture-art-127286,
+[data-competition-id="127286"] {
+  border-left-width: 3px;
+  border-left-color: #7c3aed;
+  background-color: rgba(26, 12, 46, 0.72);
+}
+
+/* Saudi Pro League (7920263) */
+.hollyman-fixture-art-7920263,
+[data-competition-id="7920263"] {
+  border-left-width: 3px;
+  border-left-color: #16a34a;
+  background-color: rgba(14, 24, 22, 0.72);
+}
+
+/* Domestic Cups: FA Cup (1301426), Community Shield (1301428), DFB-Pokal (1301410),
+   DFL-Supercup (92030194), Coppa Italia (1301412), Copa del Rey (1301422), National League (109201) */
+.hollyman-fixture-art-1301426,
+[data-competition-id="1301426"] { border-left-width: 3px; border-left-color: #dc2626; }
+.hollyman-fixture-art-1301428,
+[data-competition-id="1301428"] { border-left-width: 3px; border-left-color: #2563eb; }
+.hollyman-fixture-art-1301410,
+[data-competition-id="1301410"] { border-left-width: 3px; border-left-color: #059669; }
+.hollyman-fixture-art-92030194,
+[data-competition-id="92030194"] { border-left-width: 3px; border-left-color: #64748b; }
+.hollyman-fixture-art-1301412,
+[data-competition-id="1301412"] { border-left-width: 3px; border-left-color: #b91c1c; }
+.hollyman-fixture-art-1301422,
+[data-competition-id="1301422"] { border-left-width: 3px; border-left-color: #4f46e5; }
+.hollyman-fixture-art-109201,
+[data-competition-id="109201"] { border-left-width: 3px; border-left-color: #991b1b; }

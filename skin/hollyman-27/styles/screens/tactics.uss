@@ -1,0 +1,19 @@
+/* Hollyman Skin — styles/screens/tactics.uss */
+
+.tactics-pitch-container {
+  background-color: var(--hollyman-tactics-surface);
+  border-color: var(--colours-alpha-light-16);
+  border-width: 1px;
+  border-radius: 12px;
+}
+
+.tactics-player-slot--selected {
+  border-color: var(--hollyman-primary);
+  border-width: 2px;
+}
+
+.tactics-role-badge {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--colours-alpha-light-16);
+  border-radius: 6px;
+}

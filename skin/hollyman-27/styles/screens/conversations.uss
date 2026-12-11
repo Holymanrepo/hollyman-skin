@@ -1,0 +1,64 @@
+/* Hollyman Skin — styles/screens/conversations.uss (Zero hardcoded hexes) */
+
+.speakto-button-additional-actions-selector-property-1-default {
+  border-width: 0px;
+  background-color: var(--colours-alpha-light-4);
+}
+.speakto-button-additional-actions-selector-property-1-default:hover:enabled,
+.speakto-button-additional-actions-selector-property-1-default:checked:enabled {
+  background-color: var(--colours-alpha-light-8);
+}
+
+.speakto-header-base {
+  height: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-left-width: 2px;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.speakto-header-base.speakto-header-positive {
+  background-color: var(--hollyman-speech-positive-bg);
+}
+.speakto-header-base.speakto-header-neutral {
+  background-color: var(--colours-alpha-light-12);
+}
+.speakto-header-base.speakto-header-target {
+  background-color: var(--hollyman-speech-reply-bg);
+}
+.speakto-header-base.speakto-header-negative {
+  background-color: var(--hollyman-speech-negative-bg);
+}
+
+.speakto-button-interaction-button-tag-advice-gradient {
+  --start-colour: var(--hollyman-primary);
+  --end-colour: var(--hollyman-primary);
+}
+.speakto-button-interaction-button-tag-frame .sitext {
+  color: var(--hollyman-on-primary);
+}
+.speakto-message-frame-suggested-action-label-type-advice {
+  background-color: var(--hollyman-speech-advice-bg);
+}
+
+.speech-background-type-reply {
+  background-color: var(--hollyman-speech-reply-bg);
+}
+.speech-tail-reply-colour {
+  -unity-background-image-tint-color: var(--hollyman-speech-reply-bg);
+}
+.speech-background-type-new-message,
+.speech-bubble-new-message-colour {
+  background-color: var(--hollyman-surface-raised);
+}
+.speech-tail-new-message-colour {
+  -unity-background-image-tint-color: var(--hollyman-surface-raised);
+}
+.speech-bubble-positive-colour {
+  border-width: 1px;
+  border-color: var(--hollyman-positive-foreground);
+}
+.speech-bubble-positive-gradient {
+  --start-colour: var(--hollyman-speech-positive-bg);
+  --end-colour: var(--hollyman-speech-positive-bg);
+}

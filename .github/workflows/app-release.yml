@@ -1,0 +1,132 @@
+name: App release
+
+# Builds Hollyman Skin Companion for Windows (NSIS + Portable EXE) and
+# macOS (Universal Intel + Apple Silicon DMG) on tag push `app-v*` or manual dispatch.
+#
+# Required repository secrets:
+#   TAURI_SIGNING_PRIVATE_KEY           (contents of updater.key from `npx tauri signer generate`)
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  (optional password, empty if none)
+
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --bundles nsis --config src-tauri/tauri.release.conf.json
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.release.conf.json
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version and release tag
+        shell: bash
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "app-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match app version $version." >&2
+            exit 1
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=app-v$version" >> "$GITHUB_ENV"
+
+      - name: Read the release notes
+        shell: bash
+        run: |
+          notes=$(awk -v heading="## [$APP_VERSION]" '
+            index($0, heading) == 1 { on = 1; next }
+            /^## \[/ || /^\[[^]]+\]: / { on = 0 }
+            on' app/CHANGELOG.md)
+          if [ -z "$(echo "$notes" | tr -d '[:space:]')" ]; then
+            echo "app/CHANGELOG.md has no entry for $APP_VERSION." >&2
+            exit 1
+          fi
+          {
+            echo 'RELEASE_NOTES<<HOLLYMAN_NOTES_END'
+            echo "$notes"
+            echo
+            echo '**Windows:** download `setup.exe` or `-portable.exe`. **macOS:** download `_universal.dmg` (Intel & Apple Silicon). If macOS warns the app is unsigned, run `xattr -cr "/Applications/Hollyman Skin Companion.app"` in Terminal and open it again. Checksums are in `SHA256SUMS.txt`.'
+            echo 'HOLLYMAN_NOTES_END'
+          } >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: app
+
+      - name: Test the install engine
+        run: cargo test --package hollyman-core
+        working-directory: app
+
+      - name: Build and upload to a draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: app
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: Hollyman Skin Companion __VERSION__
+          releaseBody: ${{ env.RELEASE_NOTES }}
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: ${{ matrix.args }}
+
+      - name: Upload the portable EXE
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          portable="Hollyman-Skin-Companion-$APP_VERSION-portable.exe"
+          cp app/target/release/hollyman-companion.exe "$portable"
+          gh release upload "$RELEASE_TAG" "$portable" --clobber
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Add checksums and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          RELEASE_TAG="app-v$version"
+          mkdir assets
+          gh release download "$RELEASE_TAG" --dir assets
+          (cd assets && sha256sum * > ../SHA256SUMS.txt)
+          gh release upload "$RELEASE_TAG" SHA256SUMS.txt --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest=false
+
+          if [ -f assets/latest.json ]; then
+            cp assets/latest.json channels/app.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add channels/app.json
+            git commit -m "release: publish hollyman skin companion $version"
+            git push
+          fi

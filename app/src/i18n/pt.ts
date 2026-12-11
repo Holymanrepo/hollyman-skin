@@ -1,5 +1,5 @@
 // Brazilian Portuguese.
-import type { Strings } from "./en";
+import en, { type Strings } from "./en";
 
 const n = (value: number) => value.toLocaleString("pt-BR");
 
@@ -496,6 +496,7 @@ const pt: Strings = {
     openFolder: "Abrir pasta de competições",
     customHint: "Opcional: adicione banners JPG/PNG com o ID da competição (ex. 130286.jpg) em assets/competitions.",
   },
+  mediaPacks: en.mediaPacks,
 };
 
 export default pt;

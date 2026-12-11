@@ -10,6 +10,9 @@ import type {
   EngineError,
   FixtureArtStatus,
   FolderKind,
+  MediaKind,
+  MediaPackReport,
+  MediaPackStatus,
   Progress,
   RestoreReport,
   Snapshot,
@@ -58,6 +61,8 @@ export function App() {
   const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
   const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
+  const [stadiums, setStadiums] = useState<MediaPackStatus | null>(null);
+  const [cities, setCities] = useState<MediaPackStatus | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
@@ -109,8 +114,15 @@ export function App() {
   const refreshTrophies = useCallback(async () => {
     try {
       const client = await api();
-      const [trophyData, fixtureData] = await Promise.all([client.trophies(), client.fixtureArtStatus()]);
+      const [trophyData, stadiumData, cityData, fixtureData] = await Promise.all([
+        client.trophies(),
+        client.mediaPackStatus("stadium"),
+        client.mediaPackStatus("city"),
+        client.fixtureArtStatus(),
+      ]);
       setTrophies(trophyData);
+      setStadiums(stadiumData);
+      setCities(cityData);
       setFixtureArt(fixtureData);
     } catch {
       // Extras actions report their own errors.
@@ -580,6 +592,74 @@ export function App() {
     }
   };
 
+  const describeMediaPack = (report: MediaPackReport): Prompt => {
+    const copy = report.kind === "stadium" ? t.mediaPacks.stadium : t.mediaPacks.city;
+    return {
+      title: copy.doneTitle(report.linked),
+      body: (
+        <>
+          <FileList names={[report.path]} />
+          {report.skippedCollisions > 0 && <p>{t.mediaPacks.protectedNote(report.skippedCollisions)}</p>}
+          {report.skippedCloud > 0 && <p>{t.mediaPacks.cloudNote(report.skippedCloud)}</p>}
+          <p>{t.mediaPacks.reloadNote}</p>
+        </>
+      ),
+    };
+  };
+
+  const chooseMediaPackZip = async (kind: MediaKind) => {
+    const copy = kind === "stadium" ? t.mediaPacks.stadium : t.mediaPacks.city;
+    try {
+      const picked = await (await api()).pickFile(copy.pickerZip, ["zip"]);
+      if (!picked) return;
+      void runTrophies("trophies", async (client) => describeMediaPack(await client.installMediaPack(kind, picked)));
+    } catch (failure) {
+      setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
+  const chooseMediaPackFolder = async (kind: MediaKind) => {
+    const copy = kind === "stadium" ? t.mediaPacks.stadium : t.mediaPacks.city;
+    try {
+      const picked = await (await api()).pickFolder(copy.pickerFolder, snapshot?.userDir);
+      if (!picked) return;
+      void runTrophies("trophies", async (client) => describeMediaPack(await client.installMediaPack(kind, picked)));
+    } catch (failure) {
+      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
+  const scanMediaPack = (kind: MediaKind) => {
+    void runTrophies("trophies", async (client) => describeMediaPack(await client.scanMediaPack(kind)));
+  };
+
+  const askUndoMediaPack = (kind: MediaKind) => {
+    const copy = kind === "stadium" ? t.mediaPacks.stadium : t.mediaPacks.city;
+    setPrompt({
+      title: copy.undoTitle,
+      body: <p>{copy.undoBody}</p>,
+      confirm: {
+        label: t.extras.undo,
+        run: () =>
+          void runTrophies("trophyUndo", async (client) => {
+            const report = await client.undoMediaPack(kind);
+            return {
+              title: copy.undoDoneTitle,
+              body: <p>{t.mediaPacks.undoDoneBody(report.removedFiles)}</p>,
+            };
+          }),
+      },
+    });
+  };
+
+  const openMediaFolder = async (kind: MediaKind) => {
+    try {
+      await (await api()).openMediaPackFolder(kind);
+    } catch (failure) {
+      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
   const openLink = (url: string) => void api().then((client) => client.openLink(url).catch(() => {}));
 
   const cancelTask = async () => {
@@ -654,6 +734,8 @@ export function App() {
           <Extras
             snapshot={snapshot}
             trophies={trophies}
+            stadiums={stadiums}
+            cities={cities}
             fixtureArt={fixtureArt}
             togglingFixtureArt={togglingFixtureArt}
             onOpenLink={openLink}
@@ -662,6 +744,11 @@ export function App() {
             onSetUpTrophies={askSetUpTrophies}
             onUndoTrophies={askUndoTrophies}
             onOpenTrophyFolder={(path) => void openTrophyFolder(path)}
+            onInstallMediaPack={(kind) => void chooseMediaPackZip(kind)}
+            onChooseMediaFolder={(kind) => void chooseMediaPackFolder(kind)}
+            onScanMediaPack={scanMediaPack}
+            onUndoMediaPack={askUndoMediaPack}
+            onOpenMediaFolder={(kind) => void openMediaFolder(kind)}
             onToggleFixtureArt={(enabled) => void toggleFixtureArt(enabled)}
             onOpenCompetitionsFolder={() => void openFolder("competitions")}
           />

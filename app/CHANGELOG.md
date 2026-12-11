@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Added
+- **Club Overview: Stadium, City & Theme-Adaptive Dark Modern Trophy Showcase (Zero BepInEx):** Built a clean-room cross-platform Rust object-level UnityFS patcher (`club_patch.rs`) that patches only 5 Club Overview body objects across 2 bundles (~33 KB embedded patch, leaving the Club Header and all other screens untouched) with full backup & one-click Restore/Uninstall on both Windows & macOS.
+- **Extras: Stadiums & Cities Pack Managers:** Upgraded the Companion Extras screen with a 3-tab graphics manager (**Trophies | Stadiums | Cities**) supporting ZIP install, folder selection, one-click **Scan & link** from existing `graphics/` packs via hard links (supporting sortitoutsi, RR-Skin `stadium_*`/`rrc_*`, and Vitrex/Flut formats), automatic league/nation ID collision protection, trophy silhouettes, and clean Undo.
+
 ## [1.1.5] - 2026-12-11
 
 ### Updated

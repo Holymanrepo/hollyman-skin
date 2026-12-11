@@ -1,4 +1,4 @@
-import type { Strings } from "./en";
+import en, { type Strings } from "./en";
 
 const n = (value: number) => value.toLocaleString("es");
 
@@ -507,6 +507,7 @@ const es: Strings = {
     openFolder: "Abrir carpeta de competiciones",
     customHint: "Opcional: añade imágenes JPG/PNG con el ID de la competición (ej. 130286.jpg) en assets/competitions.",
   },
+  mediaPacks: en.mediaPacks,
 };
 
 export default es;

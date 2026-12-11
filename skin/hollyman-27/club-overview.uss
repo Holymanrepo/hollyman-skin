@@ -1,0 +1,678 @@
+/* ============================================================================
+   Hollyman Skin — club-overview.uss
+   Kulüp → Genel Bakış (Club Overview): Stadyum + Şehir + Koyu Modern Kupa Vitrini
+   Tüm 17 Hollyman tema varyantının (--hollyman-*) renk değişkenlerine otomatik uyarlanır.
+   Kulüp üst başlığına (Club Header) dokunmaz.
+   ============================================================================ */
+
+/* ---- Ana 3 sütunlu gövde konteyneri ---- */
+.fmu-kulup-blok {
+  margin-top: 0;
+  background-color: var(--hollyman-surface-dark);
+  background-image: none;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 14px;
+}
+
+.fmu-kulup-blok .tile-content,
+.fmu-kulup-blok .si-tile {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+}
+
+.fmu-kulup-blok .layout-tile-interaction-button,
+.fmu-kulup-blok .layout-tile-interaction-button:hover,
+.fmu-kulup-blok .layout-tile-interaction-button:active {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+}
+
+.fmu-kulup-blok #Tile_Border,
+.fmu-kulup-blok .tile-title-frame {
+  display: none;
+}
+
+/* ---- Sol Sütun (30%): Stadyum (üst) + Şehir (alt) ---- */
+.fmu-kg-sol {
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: 30%;
+  width: 30%;
+  min-width: 30%;
+  max-width: 30%;
+  height: auto;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-kg-sol > .fmu-kg-sezon,
+.fmu-kg-sol > .fmu-kg-oyuncular {
+  display: none;
+}
+
+/* Stadyum kartı */
+.fmu-kg-sol > .fmu-kulup-sag-ust {
+  position: relative;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: auto;
+  width: 100%;
+  height: 244px;
+  min-height: 244px;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+}
+
+.fmu-kg-sol > .fmu-kulup-sag-ust > .fmu-kulup-ust {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+}
+
+.fmu-kulup-ust #Frame,
+.fmu-kulup-sag-ust > .fmu-kulup-ust #Frame.border-color-layout-modules-block-border-colour {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.fmu-kulup-ust #single-stadium-container {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  background-color: var(--hollyman-surface);
+  background-image: url("assets/stadium-fallback.png");
+  -unity-background-scale-mode: scale-and-crop;
+}
+
+.fmu-kulup-ust #single-stadium-container #single-stadium-container {
+  background-image: none;
+  border-width: 0;
+}
+
+.fmu-kulup-ust #single-stadium-container > .fmu-stad-resim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  right: -40%;
+  height: auto;
+  --unity-image-size: scale-and-crop;
+  -unity-background-scale-mode: scale-and-crop;
+  background-size: cover;
+  background-position-x: center;
+  background-position-y: center;
+}
+
+.fmu-kulup-ust #stadium-plans,
+.fmu-kulup-ust #rent,
+.fmu-kulup-ust #year-rebuilt,
+.fmu-kulup-ust #owned-by,
+.fmu-kulup-ust #under-soil-heating,
+.fmu-kulup-ust #roof,
+.fmu-kulup-ust #pitch-dimensions,
+.fmu-kulup-ust #maximum-pitch-dimensions {
+  display: none;
+}
+
+.fmu-kg-sol .fmu-kulup-ust #single-stadium-container > #container-main {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  padding: 96px 18px 14px 18px;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: url("assets/card-bottom-scrim.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fmu-kg-sol .fmu-kulup-ust #single-stadium-container > #container-main > * {
+  display: none;
+}
+
+.fmu-kg-sol .fmu-kulup-ust #single-stadium-container > #container-main > #name {
+  display: flex;
+  margin-top: 0;
+}
+
+.fmu-kulup-ust #name .primary-text-colour,
+.fmu-kulup-ust #name .sitext {
+  font-size: var(--typography-size-18);
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  color: var(--colours-ui-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Stadyum kartı sağ alt: Antrenman & Altyapı puanları */
+.fmu-kulup-sag-ust > .fmu-kg-tesis2 {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  flex-direction: row;
+  align-items: flex-end;
+  background-color: rgba(0, 0, 0, 0);
+  border-radius: 0;
+}
+
+.fmu-kulup-sag-ust > .fmu-kg-tesis2 > .fmu-kg-tesis2-oge {
+  flex-grow: 0;
+  flex-basis: auto;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin: 0 0 0 18px;
+  padding: 0;
+  border-left-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-kulup-sag-ust > .fmu-kg-tesis2 .fmu-kg-tesis2-et {
+  font-size: var(--typography-size-10);
+  color: rgba(235, 242, 250, 0.72);
+  -unity-text-align: middle-right;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.fmu-kulup-sag-ust > .fmu-kg-tesis2 .fmu-kg-tesis2-sayi {
+  font-size: var(--typography-size-22);
+  -unity-font-definition: var(--typography-family-thematic);
+  color: var(--hollyman-primary);
+  -unity-text-align: middle-right;
+  margin: 0;
+}
+
+.fmu-kulup-sag-ust > .fmu-kg-forma {
+  display: none;
+}
+
+/* Şehir kartı (Sol sütun alt) */
+.fmu-kg-sol > .fmu-kg-sehir {
+  position: relative;
+  flex-grow: 1;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 226px;
+  margin: 14px 0 0 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  background-color: var(--hollyman-surface);
+}
+
+.fmu-kg-sehir > .fmu-kg-sehir-ad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  margin: 0;
+  padding: 0 18px 14px 18px;
+  background-image: url("assets/card-bottom-scrim.png");
+  -unity-background-scale-mode: stretch-to-fill;
+  -unity-text-align: lower-left;
+  font-size: var(--typography-size-18);
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  letter-spacing: 0.4px;
+  color: var(--colours-ui-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fmu-kg-sehir > .fmu-kg-sehir-ad #Underline,
+.fmu-kg-sehir > .fmu-kg-sehir-ad .unity-text-element__underline {
+  display: none;
+}
+
+/* ---- Sekme Başlıkları (Orta & Sağ sütunlar) ---- */
+.fmu-sekme-bas {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+.fmu-sekme-satir {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+.fmu-sekme-satir > * {
+  margin: 0 22px -1px 0;
+  padding: 0 0 8px 0;
+  border-bottom-width: 2px;
+  border-bottom-color: rgba(0, 0, 0, 0);
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sekme-satir > .fmu-sekme-aktif-link,
+.fmu-sekme-satir > .fmu-sekme-aktif {
+  margin-bottom: -1px;
+  border-bottom-color: var(--hollyman-primary);
+}
+
+.fmu-sekme-dugme {
+  border-top-width: 0;
+  border-left-width: 0;
+  border-right-width: 0;
+  border-radius: 0;
+  min-height: 0;
+}
+
+.fmu-sekme-dugme:hover {
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sekme-yazi {
+  font-size: var(--typography-size-15);
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  margin: 0;
+  padding: 0;
+  color: var(--colours-ui-text-strong);
+}
+
+.fmu-sekme-dugme .fmu-sekme-yazi,
+.fmu-sekme-dugme .sitext {
+  color: var(--colours-ui-text-soft);
+}
+
+.fmu-sekme-dugme:hover .fmu-sekme-yazi,
+.fmu-sekme-dugme:hover .sitext {
+  color: var(--colours-ui-text-strong);
+}
+
+.fmu-sekme-dugme.fmu-sekme-aktif .fmu-sekme-yazi,
+.fmu-sekme-dugme.fmu-sekme-aktif .sitext {
+  color: var(--hollyman-primary);
+}
+
+.fmu-sekme-ic {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-sekme-icerik {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.fmu-sekme-icerik > * {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+/* ---- Orta Sütun (Esnek ~40%): Hollyman Koyu Modern Kupa Vitrini / Hedefler / Finans ---- */
+.fmu-kulup-blok .fmu-kg-kupa-panel {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.fmu-kg-kupa-panel .unity-scroller--vertical,
+.fmu-kg-kupa-panel .unity-scroller--horizontal {
+  display: none;
+  width: 0;
+  min-width: 0;
+}
+
+.fmu-kg-kupa-panel .unity-scroll-view__content-viewport {
+  margin-right: 0;
+  right: 0;
+}
+
+.fmu-muze-genel {
+  flex-grow: 1;
+  min-height: 0;
+  background-image: none;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.fmu-muze-genel > .fmu-muze-kaydir {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.fmu-muze-genel > .fmu-muze-toplam {
+  display: none;
+}
+
+.fmu-muze-genel .fmu-muze-liste {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-grow: 1;
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fmu-muze-genel .fmu-muze-liste > * {
+  width: 33.33%;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.fmu-muze-genel .fmu-muze-liste > * > .fmu-muze-oge,
+.fmu-muze-genel .fmu-muze-oge {
+  width: 100%;
+  margin: 0;
+}
+
+/* Her bir kupa hücresi — koyu modern tema uyumlu vitrin */
+.fmu-muze-genel .fmu-muze-liste .fmu-kupa-kart.fmu-muze-kart {
+  height: 266px;
+  min-height: 266px;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 10px 0;
+  border-width: 0;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+  border-radius: 0;
+  background-color: var(--hollyman-surface);
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.fmu-muze-genel .fmu-muze-kart > * {
+  margin-left: 0;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin {
+  height: 196px;
+  min-height: 196px;
+  flex-shrink: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 18px 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background-color: var(--hollyman-surface-raised);
+  background-image: url("assets/trophy-showcase-cell.png");
+  -unity-background-scale-mode: stretch-to-fill;
+  border-width: 0;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-resim-buyuk {
+  width: 106px;
+  height: 126px;
+  min-width: 106px;
+  max-width: 106px;
+  flex-shrink: 0;
+  margin: 0 0 -2px 0;
+  scale: 1 1;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-logo {
+  display: none;
+}
+
+/* Kupa sayısı plakası — aktif Hollyman tema rengine otomatik uyumlu */
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-plak {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  height: 22px;
+  min-width: 96px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 4px;
+  background-color: var(--hollyman-background-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-kupa-plak > #Winners.fmu-kupa-plak-et,
+.fmu-muze-genel .fmu-muze-liste .fmu-kupa-plak > #FmuPlakSay.fmu-kupa-plak-say {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 13px;
+  color: var(--hollyman-primary);
+  margin: 0;
+  padding: 0;
+  width: auto;
+  white-space: nowrap;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-kupa-plak > #FmuPlakSay.fmu-kupa-plak-say {
+  margin-right: 4px;
+}
+
+/* Turnuva adı alt şerit */
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik {
+  position: relative;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: auto;
+  width: auto;
+  margin: 12px 8px 0 8px;
+  padding: 0 0 4px 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik * {
+  overflow: visible;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik SIImage,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik #CompRatioFitter,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik #CompImage {
+  display: none;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik .sitext,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik #primary-text,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart .fmu-kupa-baslik NavigableLink Label {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+  color: var(--colours-ui-text-strong);
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dar vitrin hücresinde gereksiz yıl / ikincilik satırlarını gizle */
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_Winners,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_RunnerUps,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_TrirdPlaces,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_StageName,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Divider1 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_Winners > *,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_RunnerUps > *,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_TrirdPlaces > *,
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #SIVisible_StageName > * {
+  display: none;
+}
+
+/* 4x4 kompakt kupa satırı ikonu */
+.fmu-kupa-resim {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+/* Orta sütun diğer sekmeleri (Kulüp Hedefleri & Finans) */
+.fmu-kg-sol-icerik .fmu-kg-vizyon,
+.fmu-kg-sol-icerik .fmu-kg-finans {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.fmu-kg-sol-icerik .fmu-kg-vizyon #Body {
+  padding: 6px 0 0 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-kg-vizyon #Body > .row-direction-normal > #Vision,
+.fmu-kg-vizyon #Body > .row-direction-normal > #layout-divider-solid-vertical-2 {
+  display: none;
+}
+
+.fmu-kg-vizyon #Body > .row-direction-normal > .flex-shrink-class {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.fmu-kg-finans-kap {
+  flex-direction: column;
+  flex-grow: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.fmu-kg-finans-kap > .fmu-kg-finans {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.fmu-kg-finans-kap > .fmu-kg-butce {
+  flex-grow: 0;
+  flex-shrink: 0;
+  height: 136px;
+  margin: 12px 0 0 0;
+  padding-top: 12px;
+  border-top-width: 1px;
+  border-top-color: var(--hollyman-glass-border);
+}
+
+/* ---- Sağ Sütun (30%): As Takım Kadrosu / Lig Tablosu / Fikstürler ---- */
+.fmu-kulup-sag {
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: 30%;
+  width: 30%;
+  min-width: 30%;
+  max-width: 30%;
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left-width: 1px;
+  border-left-color: var(--hollyman-glass-border);
+}
+
+.fmu-kulup-sag > .fmu-kg-sag-panel {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  flex-direction: column;
+}
+
+.fmu-kg-sag-panel > .fmu-kg-lt-icerik,
+.fmu-kg-lt-icerik {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.fmu-kg-lt-icerik > * {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+.fmu-kg-lt-icerik .tile-content,
+.fmu-kg-lt-icerik .tile-content > *,
+.fmu-kg-lt-icerik .tile-content > * > * {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+  border-radius: 0;
+}
+
+.fmu-kg-lt-icerik .tile-content {
+  padding: 0;
+  margin: 0;
+}
+
+.fmu-kg-sag-panel .fmu-kg-kadro,
+.fmu-kg-kadro,
+.fmu-kg-lt-icerik .fmu-kg-lig,
+.fmu-kg-lt-icerik .fmu-kg-fikstur {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.fmu-kg-lt-icerik #tile_states_fixture_schedule_large .align-items-start {
+  align-items: stretch;
+}

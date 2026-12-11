@@ -1,7 +1,7 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "1.1.5",
+  "version": "1.2.0",
   "Sheets": [
     "styles/theme.uss",
     "styles/base.uss",
@@ -16,6 +16,7 @@
     "styles/fixture-art.uss",
     "styles/custom.uss",
     "backdrop.uss",
+    "club-overview.uss",
     "main-menu.uss"
   ]
 }

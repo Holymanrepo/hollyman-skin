@@ -1,4 +1,4 @@
-import type { Strings } from "./en";
+import en, { type Strings } from "./en";
 
 const n = (value: number) => value.toLocaleString("de");
 
@@ -509,6 +509,7 @@ const de: Strings = {
     openFolder: "Wettbewerbsordner öffnen",
     customHint: "Optional: Lege eigene JPG/PNG-Banner nach Wettbewerbs-ID (z. B. 130286.jpg) in assets/competitions ab.",
   },
+  mediaPacks: en.mediaPacks,
 };
 
 export default de;

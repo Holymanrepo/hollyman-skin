@@ -3,6 +3,8 @@ import { BRAND } from "./brand";
 import type {
   FixtureArtStatus,
   HomeState,
+  MediaKind,
+  MediaPackStatus,
   Progress,
   Snapshot,
   ThemeVariant,
@@ -325,6 +327,37 @@ export function mockApi(): Api {
       return { path, renamed: 320, configs: 1 };
     },
     openTrophyFolder: async () => {},
+    mediaPackStatus: async (kind: MediaKind): Promise<MediaPackStatus> => ({
+      kind,
+      defaultDir: `${userDir}${mac ? "/" : "\\"}graphics${mac ? "/" : "\\"}hollyman-${kind === "stadium" ? "stadiums" : "cities"}`,
+      state: "missing",
+      linked: 0,
+      skippedCollisions: 0,
+      detectedInGraphics: 0,
+      canUndo: false,
+    }),
+    installMediaPack: async (kind: MediaKind) => ({
+      kind,
+      path: `${userDir}${mac ? "/" : "\\"}graphics${mac ? "/" : "\\"}hollyman-${kind === "stadium" ? "stadiums" : "cities"}`,
+      linked: 1200,
+      copied: 1200,
+      skippedCollisions: 4,
+      skippedCloud: 0,
+    }),
+    scanMediaPack: async (kind: MediaKind) => ({
+      kind,
+      path: `${userDir}${mac ? "/" : "\\"}graphics${mac ? "/" : "\\"}hollyman-${kind === "stadium" ? "stadiums" : "cities"}`,
+      linked: 1200,
+      copied: 0,
+      skippedCollisions: 4,
+      skippedCloud: 0,
+    }),
+    undoMediaPack: async (kind: MediaKind) => ({
+      kind,
+      path: `${userDir}${mac ? "/" : "\\"}graphics${mac ? "/" : "\\"}hollyman-${kind === "stadium" ? "stadiums" : "cities"}`,
+      removedFiles: 1201,
+    }),
+    openMediaPackFolder: async () => {},
     openLink: async (url) => {
       window.open(url, "_blank", "noopener,noreferrer");
     },

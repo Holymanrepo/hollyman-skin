@@ -1,0 +1,22 @@
+name: Security Guard
+
+# Prevent private signing keys or game bundle binaries from ever being committed.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  no-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for private keys or game bundle files
+        run: |
+          found=$(git ls-files | grep -Ei '(\.key$|\.pem$|\.bundle$)' || true)
+          if [ -n "$found" ]; then
+            echo "These files must never be committed to the repository:" >&2
+            echo "$found" >&2
+            exit 1
+          fi

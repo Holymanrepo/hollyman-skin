@@ -120,7 +120,7 @@ jobs:
           gh release download "$RELEASE_TAG" --dir assets
           (cd assets && sha256sum * > ../SHA256SUMS.txt)
           gh release upload "$RELEASE_TAG" SHA256SUMS.txt --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest=false
+          gh release edit "$RELEASE_TAG" --draft=false --latest=true
 
           if [ -f assets/latest.json ]; then
             cp assets/latest.json channels/app.json

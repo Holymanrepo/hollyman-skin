@@ -1,0 +1,18 @@
+name: Apply Patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o hollyman-patch.zip
+          rm -f hollyman-patch.zip
+          git config user.name "Holymanrepo"
+          git config user.email "Holymanrepo@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: vanilla FM27 skin.json, full purple tokens, and test fixes"
+          git push

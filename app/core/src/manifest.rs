@@ -383,11 +383,12 @@ mod tests {
     }
 
     #[test]
-    fn empty_platform_counts_as_not_released() {
+    fn pure_skin_platform_without_bundles_is_supported() {
         let mut manifest = sample();
+        assert!(manifest.platform(Platform::Mac).is_none());
         manifest.platforms.insert("mac".into(), PlatformRelease::default());
         assert!(manifest.validate().is_ok());
-        assert!(manifest.platform(Platform::Mac).is_none());
+        assert!(manifest.platform(Platform::Mac).is_some());
         assert!(manifest.platform(Platform::Win).is_some());
     }
 

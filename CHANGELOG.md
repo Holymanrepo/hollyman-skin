@@ -2,6 +2,13 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.4] - 2026-12-11
+
+### Added & Fixed
+- **Fenerbahçe 120. Yıl + Galatasaray + Beşiktaş + Trabzonspor Özel Ana Menü Görselleri:** `Fenerbahce Kadikoy` teması **`Fenerbahçe 120. Yıl`** olarak yenilendi; 120. Yıl Stadyumu, Galatasaray Aslan, Beşiktaş Kara Kartal ve Trabzonspor Fırtına 1920×1080 PNG ana menü duvar kağıtları eklendi.
+- **Takıma Göre Boyanan HOLYMAN 3 Arması + Temiz Sol Alt Kart:** Sol üst küçük logo ve FM27 tutorials promo linki gizlendi; sağ alt köşe temizlendi; sol altta takıma göre otomatik renklendirilen HOLYMAN 3 arması + `X: Holyymann3` + **`Discord Hollyman`** kartı hizalandı.
+- **Companion X & Discord Tarayıcı Yönlendirmesi Düzeltildi:** Companion içindeki `X: Holyymann3` (`https://x.com/Holyymann3`) ve `Discord Hollyman` (`https://discord.gg/jFnycHRdt`) butonları için Windows `ShellExecuteW` / macOS `open` + `opener:default` izni eklendi.
+
 ## [1.1.3] - 2026-12-11
 
 ### Added & Fixed

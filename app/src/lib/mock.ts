@@ -15,7 +15,7 @@ const MOCK_VARIANTS: ThemeVariant[] = [
   {
     slug: "hollyman-crown-gold",
     name: "Hollyman Crown Gold",
-    subtitle: "Koyu Lacivert & Altin — X: Holyymann3",
+    subtitle: "Koyu Lacivert & Altın — X: Holyymann3",
     category: "signature",
     bgDark: "#040914",
     bg: "#060e1f",
@@ -32,8 +32,8 @@ const MOCK_VARIANTS: ThemeVariant[] = [
   },
   {
     slug: "frankenstein-fenerbahce",
-    name: "Frankenstein — Fenerbahce",
-    subtitle: "Belirgin Lacivert, Beyaz & Elektrik Sari + Stadyum",
+    name: "Frankenstein — Fenerbahçe",
+    subtitle: "Belirgin Lacivert, Beyaz & Elektrik Sarı + Stadyum",
     category: "signature",
     bgDark: "#030714",
     bg: "#050c21",
@@ -50,8 +50,8 @@ const MOCK_VARIANTS: ThemeVariant[] = [
   },
   {
     slug: "fenerbahce-kadikoy",
-    name: "Fenerbahce Kadikoy",
-    subtitle: "Sari Lacivert & Altin Vurgu",
+    name: "Fenerbahçe 120. Yıl",
+    subtitle: "1907-2027 • 120. Yıl Stadyum & Sarı Lacivert",
     category: "club",
     bgDark: "#040814",
     bg: "#060c1f",
@@ -69,7 +69,7 @@ const MOCK_VARIANTS: ThemeVariant[] = [
   {
     slug: "galatasaray-aslan",
     name: "Galatasaray",
-    subtitle: "Parcali Kirmizi & Altin Sari",
+    subtitle: "Parçalı Kırmızı & Altın Sarı + Aslan Stadyum",
     category: "club",
     bgDark: "#100406",
     bg: "#17070a",
@@ -86,8 +86,8 @@ const MOCK_VARIANTS: ThemeVariant[] = [
   },
   {
     slug: "besiktas-kartal",
-    name: "Besiktas Kara Kartal",
-    subtitle: "Siyah Beyaz & Kizil Detay",
+    name: "Beşiktaş Kara Kartal",
+    subtitle: "Siyah Beyaz & Kızıl Detay + Kartal Stadyum",
     category: "club",
     bgDark: "#060709",
     bg: "#0a0c10",

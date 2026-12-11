@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-11
+
+### Added & Fixed
+- **Fenerbahçe 120. Yıl + Süper Lig Club Wallpapers:** Renamed `Fenerbahce Kadikoy` to **`Fenerbahçe 120. Yıl`** with the custom 120. Yıl Stadium wallpaper, and added dedicated 1920×1080 PNG wallpapers with team-recolored HOLYMAN 3 crests for **Galatasaray**, **Beşiktaş Kara Kartal**, and **Trabzonspor**.
+- **Clean Main Menu Brand Layout:** Hidden the small top-left FM27 logo and external FM27 tutorials promo button; moved the HOLYMAN 3 + `X: Holyymann3` + **`Discord Hollyman`** card cleanly to the bottom-left tile slot and kept the bottom-right corner unobstructed.
+- **Fixed External Browser Links in Companion:** Added `opener:default` capability and native Windows `ShellExecuteW` / macOS `open` browser launch inside `open_link` so clicking **`X: Holyymann3`** and **`Discord Hollyman`** reliably opens the user's default browser.
+
 ## [1.1.3] - 2026-12-11
 
 ### Added & Fixed

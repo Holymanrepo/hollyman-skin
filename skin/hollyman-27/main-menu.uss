@@ -5,14 +5,10 @@
    Brand: HOLLYMAN SKIN | X: Holyymann3
    ============================================================================ */
 
-/* Top-left FM27 logo replaced with HOLYMAN 3 lockup (X: Holyymann3) */
-#FM27Logo {
-  background-image: url("assets/hollyman-logo.png");
-  -unity-background-scale-mode: scale-to-fit;
-  -unity-background-image-tint-color: #ffffff;
-  opacity: 1;
-  width: 204px;
-  height: 48px;
+/* Hide small top-left FM27 logo so top utility buttons have full room */
+#FM27Logo,
+#FM27LogoVisible {
+  display: none;
 }
 
 /* Fullscreen Main Menu wallpaper (swapped dynamically by Companion for every variant) */
@@ -24,25 +20,15 @@
   opacity: 1;
 }
 
-/* Bottom video banner replaced with crisp Hollyman Skin | X: Holyymann3 strip */
+/* Completely hide FM27 marketing promo button so bottom-left X & Discord brand card
+   inside the wallpaper never accidentally opens footballmanager.com/tutorials */
 #banner,
-#SimpleBanner {
-  opacity: 0;
-}
-
+#SimpleBanner,
 #ClickableBannerButton {
-  background-image: url("assets/hollyman-banner.png");
-  -unity-background-scale-mode: scale-to-fit;
-  -unity-background-image-tint-color: #ffffff;
-  opacity: 1;
-  background-color: var(--hollyman-surface-dark);
-  border-radius: 10px;
-  border-width: 1px;
-  border-color: var(--hollyman-glass-border);
-}
-
-#ClickableBannerButton:hover {
-  border-color: var(--hollyman-glass-border);
+  display: none;
+  opacity: 0;
+  width: 0px;
+  height: 0px;
 }
 
 /* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.)

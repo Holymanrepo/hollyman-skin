@@ -215,6 +215,9 @@ export function Home(props: HomeProps) {
           <h1 className="display text-[68px] text-white">
             {BRAND.skinWordmarkPrefix} <span className="text-primary">{BRAND.skinWordmarkAccent}</span>
           </h1>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-surface-raised/85 px-3 py-0.5 text-[12px] font-semibold tracking-wide text-text">
+            <span className="text-primary">X:</span> Holyymann3
+          </p>
 
           {!view ? (
             <div className="mt-6 flex items-center gap-3 text-text-soft" role="status">

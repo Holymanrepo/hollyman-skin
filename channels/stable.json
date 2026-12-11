@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "date": "2026-12-11",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v1.0.0",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v1.1.0",
     "minApp": "1.0.0",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.0.0/hollyman-27-skin-1.0.0.zip",
-      "sha256": "a77194174843a811792a3663700b7f2ab8fe9d46c62f1cf6b24847789d926b05",
-      "size": 273007
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.1.0/hollyman-27-skin-1.1.0.zip",
+      "sha256": "5d3b686f3323381b3fbac52158197eac9d7f059e65e6eaa6eb61764c6f44d1df",
+      "size": 1190916
     }
   },
   "platforms": {
@@ -29,16 +29,27 @@
   "history": [],
   "changelog": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-11",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "FM27 Main Menu Redesign (X: Holyymann3): top-left HOLYMAN 3 logo lockup, deep royal navy & crown gold wallpaper, and custom bottom banner strip.",
+            "Frankenstein — Fenerbahce Edition: signature high-contrast Navy / White / Electric Yellow theme with custom Frankenstein stadium main menu wallpaper.",
+            "Real vanilla FM27 Unity UI Toolkit selectors across navigation, Continue button, tiles, portraits, attributes, and conversations."
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-12-11",
       "sections": [
         {
           "title": "Added",
           "items": [
-            "Pure-skin Windows & macOS architecture (zero game bundle overrides, FM27 update-safe).",
-            "16 curated colour & club themes including Hollyman Crown Gold, Super Lig clubs, Premier League clubs and GTA VI editions.",
-            "Built-in Trophy Pack manager with automatic dual-key config.xml generation and full undo.",
-            "25-league Fixture Art stylesheet including Turkish Super Lig (130286)."
+            "Initial Windows & macOS pure-skin architecture with 16 colour/club variants, Trophy Pack manager, and 25-league Fixture Art."
           ]
         }
       ]

@@ -1,32 +1,50 @@
-/* Hollyman Skin — styles/tiles.uss */
+/* Hollyman Skin — styles/tiles.uss (Real Vanilla FM27 Tiles, Cards & Control Bar) */
 
-.tile-card,
-.layout-card-surface {
-  background-color: var(--hollyman-surface);
-  border-color: var(--hollyman-glass-border);
-  border-width: 1px;
-  border-radius: 12px;
-}
-
-.tile-card:hover {
-  border-color: var(--colours-alpha-light-24);
-}
-
-.tile-card__header,
-.card-section-title {
+.tile-title-color,
+.layout-tile-tactics .tile-title-color {
   color: var(--hollyman-primary);
-  border-bottom-width: 1px;
-  border-bottom-color: var(--colours-alpha-light-8);
 }
 
-.data-table-row--odd {
-  background-color: var(--data-tables-background-odd);
+.title-link-button:hover {
+  border-bottom-color: var(--hollyman-primary);
 }
 
-.data-table-row:hover {
-  background-color: var(--data-tables-background-hover);
+.title-link-button:hover .title-link-primary-text {
+  color: var(--hollyman-primary);
 }
 
-.data-table-row--selected {
-  background-color: var(--data-tables-background-selected);
+.layout-tile-base-container {
+  border-width: 1px;
+  border-color: var(--colours-alpha-light-12);
+  border-radius: 10px;
+}
+
+.layout-tile-interaction-button-background,
+.layout-tile-interaction-none,
+.layout-tile-tactics .layout-tile-interaction-button {
+  background-color: var(--hollyman-surface);
+}
+
+.layout-tile-interaction-button:hover:enabled,
+.layout-tile-interaction-button:active {
+  background-color: var(--hollyman-surface-raised);
+}
+
+.surfaces-card-tile-border,
+.siblock-border {
+  border-color: var(--colours-alpha-light-16);
+}
+
+.control_bar_button {
+  background-color: var(--hollyman-surface);
+  border-radius: 8px;
+}
+
+.control_bar_button:hover {
+  background-color: var(--hollyman-surface-raised);
+}
+
+.control_bar_button .control_bar_wrapper_border {
+  border-width: 1px;
+  border-color: var(--colours-alpha-light-16);
 }

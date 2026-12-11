@@ -1,0 +1,117 @@
+/* ============================================================================
+   Hollyman Skin — styles/screens/main-menu.uss
+   Real Vanilla FM27 Main Menu Selectors (Windows & macOS)
+   Brand: HOLLYMAN SKIN | X: Holyymann3
+   ============================================================================ */
+
+/* Top-left FM27 logo replaced with HOLYMAN 3 lockup (X: Holyymann3) */
+#FM27Logo {
+  background-image: url("assets/hollyman-logo.png");
+  -unity-background-scale-mode: scale-to-fit;
+  width: 268px;
+  height: 58px;
+}
+
+/* Fullscreen Main Menu wallpaper (swapped automatically by Companion for Frankenstein / Hollyman variants) */
+#intro-panel {
+  background-image: url("assets/hollyman-menu-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+}
+
+/* Bottom video banner replaced with crisp Hollyman Skin | X: Holyymann3 strip */
+#banner,
+#SimpleBanner {
+  opacity: 0;
+}
+
+#ClickableBannerButton {
+  background-image: url("assets/hollyman-banner.png");
+  -unity-background-scale-mode: scale-to-fit;
+  background-color: var(--hollyman-surface-dark);
+  border-radius: 10px;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+}
+
+#ClickableBannerButton:hover {
+  border-color: var(--hollyman-primary);
+}
+
+/* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.) */
+.startScreenTile #layout-tile-interaction-button,
+.startScreenTile .layout-tile-interaction-button.startscreenVar {
+  background-color: rgba(6, 14, 31, 0.78);
+  border-width: 1px;
+  border-color: var(--colours-alpha-light-16);
+  border-radius: 12px;
+  transition-property: background-color, border-color;
+  transition-duration: 0.16s;
+}
+
+.startScreenTile #layout-tile-interaction-button:hover,
+.startScreenTile .layout-tile-interaction-button.startscreenVar:hover:enabled {
+  background-color: rgba(16, 36, 82, 0.88);
+  border-color: var(--hollyman-primary);
+  border-left-width: 3px;
+}
+
+.startScreenTile .surfaces-card-tile-border {
+  border-width: 1px;
+  border-color: var(--colours-alpha-light-12);
+  border-radius: 12px;
+}
+
+.startScreenTile #title-text {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+.startScreenTile #description,
+.startScreenTile #demoDescription,
+.startScreenTile #SubDescription {
+  color: var(--colours-alpha-light-75);
+}
+
+/* Shuffle Draft & National Team custom background cards harmonized with Navy & Gold */
+.shuffle-draft-player-tile-background {
+  background-image: none;
+  background-color: var(--hollyman-surface);
+}
+
+.shuffle-draft-logo {
+  -unity-background-image-tint-color: var(--hollyman-primary);
+}
+
+#Background.startnewcareer_custom_bg_tile {
+  background-color: var(--hollyman-surface-raised);
+}
+
+/* Load Most Recent Career hero tile */
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button {
+  background-color: rgba(11, 24, 58, 0.88);
+  border-width: 1px;
+  border-color: var(--colours-alpha-light-20);
+  border-bottom-width: 3px;
+  border-bottom-color: var(--hollyman-primary);
+  border-radius: 14px;
+}
+
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button:hover {
+  background-color: rgba(18, 38, 86, 0.94);
+  border-color: var(--hollyman-primary);
+}
+
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #title-text {
+  color: var(--hollyman-primary);
+  letter-spacing: 1.5px;
+}
+
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #club_name_data {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #game_date_data,
+#BindingExpect_MainMenuLoadMostRecentTile_8x4 #last_saved_data {
+  color: #ffffff;
+}

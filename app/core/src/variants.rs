@@ -56,6 +56,8 @@ pub struct ThemeVariant {
     pub key_attr: &'static str,
     /// Preferable attribute highlight hex
     pub pref_attr: &'static str,
+    /// Main menu wallpaper path inside the skin folder (`assets/...`)
+    pub menu_bg: &'static str,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -70,7 +72,7 @@ const PRESETS: &[ThemeVariant] = &[
     ThemeVariant {
         slug: "hollyman-crown-gold",
         name: "Hollyman Crown Gold",
-        subtitle: "Signature Royal Navy & Crown Gold",
+        subtitle: "Koyu Lacivert & Altin — X: Holyymann3",
         category: VariantCategory::Signature,
         bg_dark: "#040914",
         bg: "#060e1f",
@@ -80,10 +82,30 @@ const PRESETS: &[ThemeVariant] = &[
         surface_light: "#1c3157",
         surface_hover: "#253e6b",
         primary: "#ffc800",
-        secondary: "#38bdf8",
+        secondary: "#ffffff",
         on_primary: "#060e1f",
         key_attr: "#ffc800",
         pref_attr: "#38bdf8",
+        menu_bg: "assets/hollyman-menu-bg.png",
+    },
+    ThemeVariant {
+        slug: "frankenstein-fenerbahce",
+        name: "Frankenstein — Fenerbahce",
+        subtitle: "Belirgin Lacivert, Beyaz & Elektrik Sari + Stadyum",
+        category: VariantCategory::Signature,
+        bg_dark: "#030714",
+        bg: "#050c21",
+        surface_dark: "#091433",
+        surface: "#0d1d4a",
+        surface_raised: "#142a66",
+        surface_light: "#1c3885",
+        surface_hover: "#2548a8",
+        primary: "#ffd400",
+        secondary: "#ffffff",
+        on_primary: "#050c21",
+        key_attr: "#ffd400",
+        pref_attr: "#ffffff",
+        menu_bg: "assets/frankenstein-menu-bg.jpg",
     },
     ThemeVariant {
         slug: "fenerbahce-kadikoy",
@@ -102,6 +124,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#060c1f",
         key_attr: "#ffd100",
         pref_attr: "#38bdf8",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "galatasaray-aslan",
@@ -120,6 +143,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#17070a",
         key_attr: "#fdb912",
         pref_attr: "#fb7185",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "besiktas-kartal",
@@ -138,6 +162,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#0a0c10",
         key_attr: "#f4f4f5",
         pref_attr: "#fb7185",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "trabzonspor-firtina",
@@ -156,6 +181,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#0c1420",
         key_attr: "#38bdf8",
         pref_attr: "#f472b6",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "gtavi-vice-sunset",
@@ -174,6 +200,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#07041a",
         key_attr: "#ffd13b",
         pref_attr: "#2ee6e6",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "gtavi-vice-cyan",
@@ -192,6 +219,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#060918",
         key_attr: "#2ee6e6",
         pref_attr: "#ffd13b",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "liverpool-anfield",
@@ -210,6 +238,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#ffffff",
         key_attr: "#00d4c2",
         pref_attr: "#fda4af",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "arsenal-emirates",
@@ -228,6 +257,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#ffffff",
         key_attr: "#e5c158",
         pref_attr: "#fca5a5",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "mancity-etihad",
@@ -246,6 +276,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#07111f",
         key_attr: "#6cabdd",
         pref_attr: "#fde047",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "manutd-oldtrafford",
@@ -264,6 +295,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#ffffff",
         key_attr: "#fbe122",
         pref_attr: "#fda4af",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "chelsea-stamford",
@@ -282,6 +314,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#ffffff",
         key_attr: "#f5b800",
         pref_attr: "#93c5fd",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "tottenham-lilywhite",
@@ -300,6 +333,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#090f1d",
         key_attr: "#38bdf8",
         pref_attr: "#cbd5e1",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "newcastle-magpies",
@@ -318,6 +352,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#06080c",
         key_attr: "#41b6e6",
         pref_attr: "#f8fafc",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "astonvilla-claret",
@@ -336,6 +371,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#140912",
         key_attr: "#95bfe5",
         pref_attr: "#facc15",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
     ThemeVariant {
         slug: "pitch-emerald",
@@ -354,6 +390,7 @@ const PRESETS: &[ThemeVariant] = &[
         on_primary: "#040d0a",
         key_attr: "#22c55e",
         pref_attr: "#facc15",
+        menu_bg: "assets/hollyman-menu-bg.png",
     },
 ];
 
@@ -780,7 +817,38 @@ pub fn write_variant_files(skin_dir: &Path, variant: &ThemeVariant, state: &mut 
     let attr_bytes = render_attributes_uss(variant).into_bytes();
     util::write_atomic(&attr_path, &attr_bytes)?;
     update_recorded_hash(state, "styles/attributes.uss", &util::sha256_bytes(&attr_bytes));
+
+    // Swap main-menu.uss #intro-panel background image to match the active variant
+    let menu_uss = styles_dir.join("screens").join("main-menu.uss");
+    if menu_uss.is_file() {
+        if let Ok(content) = fs::read_to_string(&menu_uss) {
+            let updated = swap_intro_panel_bg(&content, variant.menu_bg);
+            let menu_bytes = updated.into_bytes();
+            util::write_atomic(&menu_uss, &menu_bytes)?;
+            update_recorded_hash(state, "styles/screens/main-menu.uss", &util::sha256_bytes(&menu_bytes));
+        }
+    }
     Ok(())
+}
+
+fn swap_intro_panel_bg(uss: &str, menu_bg: &str) -> String {
+    let mut out = String::with_capacity(uss.len() + 32);
+    let mut in_intro = false;
+    for line in uss.split_inclusive('\n') {
+        let trimmed = line.trim();
+        if trimmed.starts_with("#intro-panel") {
+            in_intro = true;
+        }
+        if in_intro && trimmed.starts_with("background-image:") {
+            out.push_str(&format!("  background-image: url(\"{menu_bg}\");\n"));
+            continue;
+        }
+        if in_intro && trimmed.contains('}') {
+            in_intro = false;
+        }
+        out.push_str(line);
+    }
+    out
 }
 
 pub(crate) fn update_recorded_hash(state: &mut State, rel_path: &str, sha256: &str) {

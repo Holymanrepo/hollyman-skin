@@ -2,6 +2,13 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.0] - 2026-12-11
+
+### Added
+- **FM27 Main Menu Redesign (`X: Holyymann3`):** Top-left `#FM27Logo` replaced with the HOLYMAN 3 lockup, deep royal navy & crown gold `#intro-panel` wallpaper, and custom bottom banner strip.
+- **Frankenstein — Fenerbahçe Edition:** Signature high-contrast Navy / White / Electric Yellow variant with the custom Frankenstein stadium main-menu background — switchable in 1 click inside Hollyman Skin Companion.
+- **Real Vanilla FM27 UI Polish:** Full native FM27 selectors across navigation, Continue button, tiles, portraits, attributes, and conversations (zero game bundle overrides).
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

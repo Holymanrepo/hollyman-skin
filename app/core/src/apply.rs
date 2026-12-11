@@ -361,16 +361,16 @@ pub fn install(
         bundles,
         skin,
     });
-    // Preserve user's chosen theme variant and fixture art toggle after skin replacement.
+    // Preserve user's explicitly chosen theme variant or disabled fixture art after skin replacement.
     if replace_skin && skin_target.is_dir() && !plan::is_dev_copy(&skin_target) {
-        let slug = state
-            .active_variant
-            .clone()
-            .unwrap_or_else(|| crate::variants::DEFAULT_VARIANT.to_string());
-        if let Some(variant) = crate::variants::find(&slug) {
-            let _ = crate::variants::write_variant_files(&skin_target, variant, &mut state);
+        if let Some(slug) = state.active_variant.clone() {
+            if let Some(variant) = crate::variants::find(&slug) {
+                let _ = crate::variants::write_variant_files(&skin_target, variant, &mut state);
+            }
         }
-        let _ = crate::fixture_art::apply_toggle(&skin_target, state.fixture_art_enabled, &mut state);
+        if !state.fixture_art_enabled {
+            let _ = crate::fixture_art::apply_toggle(&skin_target, false, &mut state);
+        }
     }
     state.save(dirs)?;
     journal.committed = true;

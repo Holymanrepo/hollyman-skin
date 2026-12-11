@@ -8,5 +8,7 @@ export const BRAND = {
   repoSlug: "Holymanrepo/hollyman-skin",
   repoUrl: "https://github.com/Holymanrepo/hollyman-skin",
   manualStepsUrl: "https://github.com/Holymanrepo/hollyman-skin#manual-install",
+  xUrl: "https://x.com/Holyymann3",
+  discordUrl: "https://discord.gg/jFnycHRdt",
   macXattrCommand: 'xattr -cr "/Applications/Hollyman Skin Companion.app"',
 } as const;

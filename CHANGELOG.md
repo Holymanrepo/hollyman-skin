@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.5] - 2026-12-11
+
+### Updated
+- **Yeni Galatasaray (RAMS Park / ultrAslan), Beşiktaş (Çarşı) ve Trabzonspor (Papara Park) Ana Menü Görselleri:** Üç Süper Lig devi için sinematik stadyum & taraftar duvar kağıtları güncellendi.
+- **Sade Tam Ekran Ana Menü:** Tüm 6 duvar kağıdındaki sol alt X/Discord kutusu kaldırılarak ana menü görselleri tamamen temiz ve kesintisiz hâle getirildi (tıklanabilir X ve Discord Hollyman butonları Companion uygulamasında yer alır).
+
 ## [1.1.4] - 2026-12-11
 
 ### Added & Fixed

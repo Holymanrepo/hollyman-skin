@@ -1,0 +1,62 @@
+/* Hollyman Skin — styles/attributes.uss (Hollyman Crown Gold) */
+
+.data_display-string-thematic-accent.min-width-28px {
+  border-width: 1px;
+}
+
+.attributes-key-ip {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border-width: 0px;
+  background-color: var(--colours-alpha-light-8);
+}
+
+/* Key attributes */
+.attributes-row-number-key {
+  border-left-color: rgba(255, 200, 0, 0.45);
+  background-color: rgba(255, 200, 0, 0.11);
+}
+.attributes-row-number-key-no-border {
+  background-color: rgba(255, 200, 0, 0.11);
+}
+.attributes-key-key {
+  -unity-background-image-tint-color: rgba(255, 200, 0, 0.36);
+}
+
+/* Preferred attributes */
+.attributes-row-number-preference {
+  border-left-color: rgba(56, 189, 248, 0.35);
+  background-color: rgba(56, 189, 248, 0.08);
+}
+.attributes-row-number-preference-no-border {
+  background-color: rgba(56, 189, 248, 0.08);
+}
+.attributes-key-preferable {
+  -unity-background-image-tint-color: rgba(56, 189, 248, 0.24);
+}
+
+/* Out-of-possession highlights */
+.attributes-row-number-key-oop {
+  border-left-color: rgba(244, 114, 182, 0.40);
+  background-color: rgba(244, 114, 182, 0.10);
+}
+.attributes-key-key-oop {
+  -unity-background-image-tint-color: rgba(244, 114, 182, 0.42);
+}
+
+.attributes-row-number-preference-oop {
+  border-left-color: rgba(167, 139, 250, 0.38);
+  background-color: rgba(167, 139, 250, 0.09);
+}
+.attributes-key-preferable-oop {
+  -unity-background-image-tint-color: rgba(167, 139, 250, 0.38);
+}
+
+/* Training focus */
+.attributes-row-number-training-focus {
+  border-left-color: rgba(251, 146, 60, 0.42);
+  background-color: rgba(251, 146, 60, 0.10);
+}
+.attributes-row-number-training-focus-no-border {
+  background-color: rgba(251, 146, 60, 0.10);
+}

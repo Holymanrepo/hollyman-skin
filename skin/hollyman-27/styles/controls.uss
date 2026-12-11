@@ -1,0 +1,44 @@
+/* Hollyman Skin — styles/controls.uss (100% tokenized controls) */
+
+.button-primary,
+.si-button-primary {
+  background-color: var(--hollyman-primary);
+  color: var(--hollyman-on-primary);
+  border-radius: 8px;
+  border-width: 0px;
+}
+
+.button-primary:hover:enabled,
+.si-button-primary:hover:enabled {
+  background-color: var(--hollyman-secondary);
+  color: var(--hollyman-on-primary);
+}
+
+.button-secondary,
+.si-button-secondary {
+  background-color: var(--colours-alpha-light-12);
+  border-color: var(--colours-alpha-light-16);
+  border-width: 1px;
+  border-radius: 8px;
+  color: var(--colours-alpha-light-90);
+}
+
+.button-secondary:hover:enabled,
+.si-button-secondary:hover:enabled {
+  background-color: var(--colours-alpha-light-20);
+  border-color: var(--hollyman-primary);
+}
+
+.unity-text-field__input,
+.si-search-input {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--colours-alpha-light-16);
+  border-width: 1px;
+  border-radius: 8px;
+  color: var(--colours-alpha-light-90);
+}
+
+.unity-text-field__input:focus,
+.si-search-input:focus {
+  border-color: var(--hollyman-primary);
+}

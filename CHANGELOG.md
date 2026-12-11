@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to **Hollyman Skin** are documented in this file.
+
+## [1.0.0] - 2026-12-11
+
+### Added
+- **Pure-Skin Cross-Platform Architecture (Windows & macOS):** Zero game `.bundle` replacements — completely immune to Football Manager 27 updates and compatible with Steam, Epic Games, and Xbox Game Pass.
+- **16 Colour & Club Variants inside Companion:** Hollyman Crown Gold (signature royal navy & crown gold), Fenerbahçe Kadıköy, Galatasaray, Beşiktaş Kara Kartal, Trabzonspor, GTA VI Vice Sunset, GTA VI Midnight Cyan, Liverpool Anfield, Arsenal Emirates, Manchester City, Manchester United, Chelsea Stamford, Tottenham Hotspur, Newcastle United, Aston Villa, and Pitch Emerald.
+- **Trophy Pack Manager (`Extras`):** Automatic ZIP/folder import into `graphics/trophy`, `<id>_trophy.png` renaming, dual-key `config.xml` generation, `trophies` folder warning, and full Undo.
+- **25-League Fixture Art (`Extras`):** Pre-configured accents and custom `<comp_id>.jpg` override hooks for 25 major leagues & cups including Turkish Süper Lig (`130286`), Premier League, LaLiga, Serie A, Bundesliga, and Ligue 1.
+- **7-Language Companion UI:** Turkish, English, German, Spanish, French, Italian, and Portuguese.

@@ -1,0 +1,27 @@
+/* Hollyman Skin — styles/header.uss */
+
+.navigation-bar,
+.top-header-bar {
+  background-color: var(--hollyman-background-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--colours-alpha-light-12);
+}
+
+.navigation-tab--active,
+.navigation-bar__tab--selected {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--hollyman-primary);
+  color: var(--colours-alpha-light-90);
+}
+
+.continue-button-default {
+  background-color: var(--continue-button-default-background);
+  border-color: var(--continue-button-default-border);
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.continue-button-default:hover:enabled {
+  background-color: var(--continue-button-default-background-hover);
+  border-color: var(--hollyman-primary);
+}

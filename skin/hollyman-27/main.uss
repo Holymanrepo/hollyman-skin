@@ -1,0 +1,27 @@
+/* ============================================================================
+   Hollyman Skin — main.uss
+   100% Vanilla-FM27 Compatible Pure Skin (Windows & macOS)
+   https://github.com/Holymanrepo/hollyman-skin
+   ============================================================================ */
+
+/* Active colour & club variant tokens (auto-updated by Hollyman Skin Companion) */
+@import url("styles/theme.uss");
+
+/* Shared foundations, portraits, scrollbars and trophy fallback */
+@import url("styles/base.uss");
+@import url("styles/attributes.uss");
+@import url("styles/controls.uss");
+@import url("styles/header.uss");
+@import url("styles/tiles.uss");
+@import url("styles/modals.uss");
+
+/* Screen polish modules */
+@import url("styles/screens/conversations.uss");
+@import url("styles/screens/tactics.uss");
+@import url("styles/screens/portal.uss");
+
+/* 25-League Fixture Art (toggleable in Companion -> Extras) */
+@import url("styles/fixture-art.uss");
+
+/* User overrides — always load last */
+@import url("styles/custom.uss");

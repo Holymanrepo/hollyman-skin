@@ -1,0 +1,23 @@
+/* Hollyman Skin — styles/modals.uss */
+
+.modal-container,
+.dialog-surface,
+.popup-surface {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--colours-alpha-light-16);
+  border-width: 1px;
+  border-radius: 14px;
+}
+
+.modal-backdrop,
+.dialog-backdrop {
+  background-color: var(--midnight-alpha-80);
+}
+
+.tooltip-container,
+.player-tooltip-surface {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+  border-width: 1px;
+  border-radius: 10px;
+}

@@ -1,0 +1,20 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Hollyman Skin Companion",
+        "width": 1000,
+        "height": 660,
+        "minWidth": 780,
+        "minHeight": 540,
+        "center": true,
+        "resizable": true,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "backgroundColor": "#060e1f"
+      }
+    ]
+  }
+}

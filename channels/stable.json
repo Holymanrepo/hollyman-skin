@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "skin": {
+    "version": "1.0.0",
+    "date": "2026-12-11",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v1.0.0",
+    "minApp": "1.0.0",
+    "folder": {
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.0.0/hollyman-27-skin-1.0.0.zip",
+      "sha256": "f8d18e067f8f3e1e179b95fdb6f6f76fbe105f1410f672e2ccdbd84674be430e",
+      "size": 272484
+    }
+  },
+  "platforms": {
+    "mac": {
+      "gameBuilds": [
+        "27.2.0"
+      ],
+      "bundles": []
+    },
+    "win": {
+      "gameBuilds": [
+        "27.2.0"
+      ],
+      "bundles": []
+    }
+  },
+  "history": [],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-11",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "Pure-skin Windows & macOS architecture (zero game bundle overrides, FM27 update-safe).",
+            "16 curated colour & club themes including Hollyman Crown Gold, Super Lig clubs, Premier League clubs and GTA VI editions.",
+            "Built-in Trophy Pack manager with automatic dual-key config.xml generation and full undo.",
+            "25-league Fixture Art stylesheet including Turkish Super Lig (130286)."
+          ]
+        }
+      ]
+    }
+  ]
+}

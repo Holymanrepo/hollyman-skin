@@ -1,0 +1,33 @@
+/* Generated from skin/hollyman-27/styles/theme.uss (Hollyman Crown Gold). */
+/* Run: npm run sync-theme */
+
+:root {
+  --hollyman-primary: #ffc800;
+  --hollyman-secondary: #38bdf8;
+  --hollyman-on-primary: #060e1f;
+  --hollyman-positive-foreground: rgb(45, 218, 92);
+  --hollyman-negative-foreground: rgb(255, 107, 138);
+  --hollyman-warning-foreground: #ff9f43;
+  --hollyman-surface-hover: #253e6b;
+  --hollyman-surface-light: #1c3157;
+  --hollyman-surface-raised: #142544;
+  --hollyman-surface: #0d1b35;
+  --hollyman-surface-dark: #0a152b;
+  --hollyman-background: #060e1f;
+  --hollyman-background-dark: #040914;
+  --colours-alpha-light-90: rgba(235, 242, 250, 0.92);
+  --colours-alpha-light-85: rgba(230, 239, 248, 0.84);
+  --colours-alpha-light-75: rgba(226, 236, 248, 0.74);
+  --colours-alpha-light-65: rgba(226, 236, 248, 0.68);
+  --colours-alpha-light-56: rgba(220, 232, 245, 0.54);
+  --colours-alpha-light-48: rgba(220, 232, 245, 0.44);
+  --colours-alpha-light-40: rgba(220, 232, 245, 0.32);
+  --colours-alpha-light-35: rgba(220, 232, 245, 0.24);
+  --colours-alpha-light-24: rgba(220, 232, 245, 0.18);
+  --colours-alpha-light-20: rgba(220, 232, 245, 0.15);
+  --colours-alpha-light-16: rgba(220, 232, 245, 0.12);
+  --colours-alpha-light-14: rgba(220, 232, 245, 0.09);
+  --colours-alpha-light-12: rgba(220, 232, 245, 0.06);
+  --colours-alpha-light-8: rgba(220, 232, 245, 0.04);
+  --colours-alpha-light-4: rgba(220, 232, 245, 0.025);
+}

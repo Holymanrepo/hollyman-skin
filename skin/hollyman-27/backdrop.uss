@@ -1,36 +1,12 @@
 /* ============================================================================
-   Hollyman Skin — main.uss (Skin Root Entry Point)
-   All url("assets/...") rules live at skin root so vanilla FM27 (Windows &
-   macOS) resolves every image cleanly with zero parent-directory traversal.
-   Brand: HOLLYMAN SKIN | X: Holyymann3
-   ============================================================================ */
-
-/* Theme variables (swapped dynamically by Companion for all 17 variants) */
-@import url("styles/theme.uss");
-
-/* Shared foundations, controls, header, tiles & modals */
-@import url("styles/base.uss");
-@import url("styles/attributes.uss");
-@import url("styles/controls.uss");
-@import url("styles/header.uss");
-@import url("styles/tiles.uss");
-@import url("styles/modals.uss");
-
-/* Screen-specific rules */
-@import url("styles/screens/conversations.uss");
-@import url("styles/screens/tactics.uss");
-@import url("styles/screens/portal.uss");
-
-/* Competition fixture art (toggled by Companion Extras tab) */
-@import url("styles/fixture-art.uss");
-
-/* User custom overrides — always loaded last */
-@import url("styles/custom.uss");
-
-/* ============================================================================
-   Dynamic In-Game Backdrop (Replaces FM27's Fixed Blue Texture for All Variants)
-   NOTE: #GameWorldBackground is automatically omitted by FM27 during 3D matches,
-   and .main-menu-layer-body > #OverviewPrototype stays transparent for 3D pitch.
+   Hollyman Skin — backdrop.uss (Skin Root)
+   Suppresses FM27's fixed blue diagonal-wave texture (#GameWorldBackground,
+   #Card-frame, .tool-background-image, .ios-messages-content-block) and paints
+   the active variant's stadium-lit colour backdrop.
+   Lives at skin root so url("assets/...") resolves cleanly on Windows & macOS
+   with zero @import indirection and zero ".." traversal.
+   3D Match Safety: FM27 omits #GameWorldBackground during 3D matches, and
+   .main-menu-layer-body > #OverviewPrototype stays transparent.
    ============================================================================ */
 
 #GameWorldBackground {
@@ -42,10 +18,13 @@
 }
 
 #GameWorldBackground #background_image {
+  display: none;
+  visibility: hidden;
   opacity: 0;
+  --unity-image-tint-color: rgba(0, 0, 0, 0);
 }
 
-/* Tool & profile screen canvases: suppress FM27's blended blue SIImage overlay */
+/* Tool, Messages, Squad, Training, Profile & Contract canvases */
 #Card-frame {
   background-color: var(--hollyman-background);
   background-image: url("assets/hollyman-stadium-bg.png");

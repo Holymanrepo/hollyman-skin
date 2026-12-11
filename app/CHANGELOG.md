@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-11
+
+### Added & Fixed
+- **Direct Root USS Architecture (`backdrop.uss` + `main-menu.uss`):** Removed `@import` indirection and verified live on FM27 `v27.2.0` — HOLYMAN 3 logo (`204x48px`), Hollyman Crown Gold & Frankenstein — Fenerbahçe 32-bit PNG wallpapers, and full team-matched in-game backgrounds (top bar, left Messages, center Portal, right cards, zero fixed FM27 blue).
+- **X & Discord Community Links:** Added clickable **X (`https://x.com/Holyymann3`)** and **Discord (`https://discord.gg/jFnycHRdt`)** pill buttons with official icons on the Companion Home screen (strictly allowlisted in `open_link`), updated `hollyman-banner.png` with Discord info, and removed the bottom-right corner badge overlap on `hollyman-menu-bg.png`.
+
 ## [1.1.2] - 2026-12-11
 
 ### Fixed

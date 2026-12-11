@@ -20,9 +20,11 @@
   border-radius: 10px;
 }
 
+#layout-block-base-container,
 .layout-block-base-container,
 .layout-block-base-container.border-color-layout-modules-block-border-colour-opaque,
-.messages-tile-background {
+.messages-tile-background,
+.messages-tile-background.midnight-background-colour {
   background-color: var(--hollyman-surface);
   border-color: var(--colours-alpha-light-12);
   border-radius: 10px;

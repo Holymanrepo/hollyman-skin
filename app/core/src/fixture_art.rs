@@ -132,7 +132,38 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
     let comp_dir = skin_dir.join("assets").join("competitions");
     let _ = fs::create_dir_all(&comp_dir);
 
-    // Primary path (v1.1.2+): toggle @import inside root main.uss so skin.json stays ["main.uss", "main-menu.uss"]
+    // Toggle directly inside skin.json Sheets array (zero @import indirection)
+    let skin_json = skin_dir.join("skin.json");
+    if skin_json.is_file() {
+        if let Ok(raw) = fs::read_to_string(&skin_json) {
+            if let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if let Some(sheets) = doc.get_mut("Sheets").and_then(|v| v.as_array_mut()) {
+                    let uses_direct_sheets = !sheets.iter().any(|s| s.as_str() == Some("main.uss"));
+                    if uses_direct_sheets {
+                        let entry = serde_json::Value::String("styles/fixture-art.uss".to_string());
+                        let has = sheets.iter().any(|s| s.as_str() == Some("styles/fixture-art.uss"));
+                        if enabled && !has {
+                            if let Some(pos) = sheets.iter().position(|s| s.as_str() == Some("styles/custom.uss")) {
+                                sheets.insert(pos, entry);
+                            } else {
+                                sheets.push(entry);
+                            }
+                        } else if !enabled && has {
+                            sheets.retain(|s| s.as_str() != Some("styles/fixture-art.uss"));
+                        }
+                        if let Ok(mut bytes) = serde_json::to_vec_pretty(&doc) {
+                            bytes.push(b'\n');
+                            util::write_atomic(&skin_json, &bytes)?;
+                            update_recorded_hash(state, "skin.json", &util::sha256_bytes(&bytes));
+                        }
+                        return Ok(());
+                    }
+                }
+            }
+        }
+    }
+
+    // Fallback when skin.json routes through main.uss
     let main_uss = skin_dir.join("main.uss");
     if main_uss.is_file() {
         let content = fs::read_to_string(&main_uss).ctx(|| format!("Could not read {}", main_uss.display()))?;
@@ -150,34 +181,6 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
         let bytes = updated.into_bytes();
         util::write_atomic(&main_uss, &bytes)?;
         update_recorded_hash(state, "main.uss", &util::sha256_bytes(&bytes));
-        return Ok(());
-    }
-
-    // Legacy fallback: toggle inside skin.json Sheets array when main.uss is absent
-    let skin_json = skin_dir.join("skin.json");
-    if skin_json.is_file() {
-        if let Ok(raw) = fs::read_to_string(&skin_json) {
-            if let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&raw) {
-                if let Some(sheets) = doc.get_mut("Sheets").and_then(|v| v.as_array_mut()) {
-                    let entry = serde_json::Value::String("styles/fixture-art.uss".to_string());
-                    let has = sheets.iter().any(|s| s.as_str() == Some("styles/fixture-art.uss"));
-                    if enabled && !has {
-                        if let Some(pos) = sheets.iter().position(|s| s.as_str() == Some("styles/custom.uss")) {
-                            sheets.insert(pos, entry);
-                        } else {
-                            sheets.push(entry);
-                        }
-                    } else if !enabled && has {
-                        sheets.retain(|s| s.as_str() != Some("styles/fixture-art.uss"));
-                    }
-                    if let Ok(mut bytes) = serde_json::to_vec_pretty(&doc) {
-                        bytes.push(b'\n');
-                        util::write_atomic(&skin_json, &bytes)?;
-                        update_recorded_hash(state, "skin.json", &util::sha256_bytes(&bytes));
-                    }
-                }
-            }
-        }
     }
     Ok(())
 }

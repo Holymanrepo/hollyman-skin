@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.3] - 2026-12-11
+
+### Added & Fixed
+- **Doğrudan Kök USS Mimarisi (`backdrop.uss` + `main-menu.uss`):** `@import` bağımlılığı kaldırılarak FM27 `v27.2.0` üzerinde canlı doğrulanan kök dizin yapısına geçildi — HOLYMAN 3 logosu, Hollyman Crown Gold & Frankenstein — Fenerbahçe 32-bit PNG ana menü arka planları ve dinamik takım arka planları (üst bar + sol Mesajlar + orta Portal + sağ kartlar, sıfır sabit mavi) kusursuz çalışır.
+- **X (`https://x.com/Holyymann3`) & Discord (`https://discord.gg/jFnycHRdt`) Entegrasyonu:** Companion ana ekranına tıklanabilir X ve Discord logo butonları eklendi, alt marka şeridi Discord adresiyle güncellendi ve sağ alt köşedeki küçük çakışma temizlendi.
+
 ## [1.1.2] - 2026-12-11
 
 ### Fixed

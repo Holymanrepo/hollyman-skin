@@ -11,8 +11,8 @@
   -unity-background-scale-mode: scale-to-fit;
   -unity-background-image-tint-color: #ffffff;
   opacity: 1;
-  width: 268px;
-  height: 58px;
+  width: 204px;
+  height: 48px;
 }
 
 /* Fullscreen Main Menu wallpaper (swapped dynamically by Companion for every variant) */
@@ -42,7 +42,7 @@
 }
 
 #ClickableBannerButton:hover {
-  border-color: var(--hollyman-primary);
+  border-color: var(--hollyman-glass-border);
 }
 
 /* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.)

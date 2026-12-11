@@ -474,6 +474,8 @@ fn is_allowed_external_url(raw: &str) -> bool {
             p == "/Holymanrepo"
                 || p.starts_with("/Holymanrepo/")
         }
+        Some("x.com") => parsed.path() == "/Holyymann3",
+        Some("discord.gg") => parsed.path() == "/jFnycHRdt",
         Some("help.steampowered.com") | Some("sortitoutsi.net") => true,
         _ => false,
     }

@@ -1047,7 +1047,7 @@ mod tests {
         assert!(!dir.join("11.png").exists());
         let config = fs::read_to_string(dir.join(CONFIG)).unwrap();
         assert!(config.contains("<record from=\"11_trophy\" to=\"graphics/pictures/comp/trophy11/logo\" />"));
-        assert!(!config.contains("comp/11/trophy"));
+        assert!(config.contains("<record from=\"11_trophy\" to=\"graphics/pictures/comp/11/trophy\" />"));
         // IDs are listed in numeric order.
         assert!(config.find("98_trophy").unwrap() < config.find("1001959_trophy").unwrap());
         // The subfolder of default trophies is not a competition pack.

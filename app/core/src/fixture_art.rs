@@ -132,7 +132,28 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
     let comp_dir = skin_dir.join("assets").join("competitions");
     let _ = fs::create_dir_all(&comp_dir);
 
-    // Toggle inside skin.json Sheets array (used directly by vanilla FM27)
+    // Primary path (v1.1.2+): toggle @import inside root main.uss so skin.json stays ["main.uss", "main-menu.uss"]
+    let main_uss = skin_dir.join("main.uss");
+    if main_uss.is_file() {
+        let content = fs::read_to_string(&main_uss).ctx(|| format!("Could not read {}", main_uss.display()))?;
+        let updated = if enabled {
+            if content.contains(DISABLED_LINE) {
+                content.replace(DISABLED_LINE, IMPORT_LINE)
+            } else {
+                content
+            }
+        } else if content.contains(IMPORT_LINE) && !content.contains(DISABLED_LINE) {
+            content.replace(IMPORT_LINE, DISABLED_LINE)
+        } else {
+            content
+        };
+        let bytes = updated.into_bytes();
+        util::write_atomic(&main_uss, &bytes)?;
+        update_recorded_hash(state, "main.uss", &util::sha256_bytes(&bytes));
+        return Ok(());
+    }
+
+    // Legacy fallback: toggle inside skin.json Sheets array when main.uss is absent
     let skin_json = skin_dir.join("skin.json");
     if skin_json.is_file() {
         if let Ok(raw) = fs::read_to_string(&skin_json) {
@@ -158,26 +179,5 @@ pub fn apply_toggle(skin_dir: &Path, enabled: bool, state: &mut State) -> Result
             }
         }
     }
-
-    // Also keep main.uss in sync when present
-    let main_uss = skin_dir.join("main.uss");
-    if !main_uss.is_file() {
-        return Ok(());
-    }
-    let content = fs::read_to_string(&main_uss).ctx(|| format!("Could not read {}", main_uss.display()))?;
-    let updated = if enabled {
-        if content.contains(DISABLED_LINE) {
-            content.replace(DISABLED_LINE, IMPORT_LINE)
-        } else {
-            content
-        }
-    } else if content.contains(IMPORT_LINE) && !content.contains(DISABLED_LINE) {
-        content.replace(IMPORT_LINE, DISABLED_LINE)
-    } else {
-        content
-    };
-    let bytes = updated.into_bytes();
-    util::write_atomic(&main_uss, &bytes)?;
-    update_recorded_hash(state, "main.uss", &util::sha256_bytes(&bytes));
     Ok(())
 }

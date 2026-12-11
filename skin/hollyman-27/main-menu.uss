@@ -1,22 +1,27 @@
 /* ============================================================================
-   Hollyman Skin — styles/screens/main-menu.uss
+   Hollyman Skin — main-menu.uss (Skin Root)
    Real Vanilla FM27 Main Menu Selectors (Windows & macOS)
-   NOTE: Loaded from styles/screens/, so skin-root assets use ../../assets/
+   Lives directly at skin root so url("assets/...") resolves with zero "..".
    Brand: HOLLYMAN SKIN | X: Holyymann3
    ============================================================================ */
 
 /* Top-left FM27 logo replaced with HOLYMAN 3 lockup (X: Holyymann3) */
 #FM27Logo {
-  background-image: url("../../assets/hollyman-logo.png");
+  background-image: url("assets/hollyman-logo.png");
   -unity-background-scale-mode: scale-to-fit;
+  -unity-background-image-tint-color: #ffffff;
+  opacity: 1;
   width: 268px;
   height: 58px;
 }
 
-/* Fullscreen Main Menu wallpaper (swapped automatically by Companion for Frankenstein / Hollyman variants) */
+/* Fullscreen Main Menu wallpaper (swapped dynamically by Companion for every variant) */
 #intro-panel {
-  background-image: url("../../assets/hollyman-menu-bg.png");
+  background-color: var(--hollyman-background-dark);
+  background-image: url("assets/hollyman-menu-bg.png");
   -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: #ffffff;
+  opacity: 1;
 }
 
 /* Bottom video banner replaced with crisp Hollyman Skin | X: Holyymann3 strip */
@@ -26,8 +31,10 @@
 }
 
 #ClickableBannerButton {
-  background-image: url("../../assets/hollyman-banner.png");
+  background-image: url("assets/hollyman-banner.png");
   -unity-background-scale-mode: scale-to-fit;
+  -unity-background-image-tint-color: #ffffff;
+  opacity: 1;
   background-color: var(--hollyman-surface-dark);
   border-radius: 10px;
   border-width: 1px;
@@ -38,10 +45,11 @@
   border-color: var(--hollyman-primary);
 }
 
-/* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.) */
+/* Main Menu action tiles (New Career, Load Game, Online, Draft, etc.)
+   Uses semantic tokens so every club/color variant styles the Main Menu too. */
 .startScreenTile #layout-tile-interaction-button,
 .startScreenTile .layout-tile-interaction-button.startscreenVar {
-  background-color: rgba(6, 14, 31, 0.80);
+  background-color: var(--midnight-alpha-80);
   border-width: 1px;
   border-color: var(--colours-alpha-light-16);
   border-radius: 12px;
@@ -51,7 +59,7 @@
 
 .startScreenTile #layout-tile-interaction-button:hover,
 .startScreenTile .layout-tile-interaction-button.startscreenVar:hover:enabled {
-  background-color: rgba(16, 36, 82, 0.90);
+  background-color: var(--hollyman-surface-raised);
   border-color: var(--hollyman-primary);
   border-left-width: 3px;
 }
@@ -73,7 +81,7 @@
   color: var(--colours-alpha-light-75);
 }
 
-/* Shuffle Draft & National Team custom background cards harmonized with Navy & Gold */
+/* Shuffle Draft & National Team cards harmonized with active variant */
 .shuffle-draft-player-tile-background {
   background-image: none;
   background-color: var(--hollyman-surface);
@@ -89,7 +97,7 @@
 
 /* Load Most Recent Career hero tile */
 #BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button {
-  background-color: rgba(11, 24, 58, 0.88);
+  background-color: var(--colours-alpha-dark-card-alpha-85);
   border-width: 1px;
   border-color: var(--colours-alpha-light-20);
   border-bottom-width: 3px;
@@ -98,7 +106,7 @@
 }
 
 #BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button:hover {
-  background-color: rgba(18, 38, 86, 0.94);
+  background-color: var(--hollyman-surface-raised);
   border-color: var(--hollyman-primary);
 }
 

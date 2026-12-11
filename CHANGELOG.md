@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.1.2] - 2026-12-11
+
+### Fixed
+- **Ana Menü Görselleri & Logo Kök Mimarisi (`main.uss` + `main-menu.uss`):** FM27'nin USS yükleyicisinin `../` üst dizin geçişini engellemesi nedeniyle görünmeyen `#FM27Logo` (HOLYMAN 3), `#intro-panel` (Hollyman Crown Gold & Frankenstein stadyum PNG arka planı) ve `#ClickableBannerButton` (`X: Holyymann3`) kuralları doğrudan tema köküne taşındı.
+- **Takıma/Varyasyona Göre Dinamik Oyun İçi & Ana Menü Arka Planı:** FM27'nin sabit mavi dalgalı arka plan katmanı (`#GameWorldBackground #background_image`, `#Card-frame`, `.tool-background-image`, `.ios-messages-content-block`, üst menü `#Club.sigradient` / `#EntityGradient`) bastırılıp yerine seçilen kulüp/tema paletine uyumlu stadyum ışıklı dinamik arka plan eklendi (3D maç sahası şeffaflığı korunarak).
+
 ## [1.1.1] - 2026-12-11
 
 ### Fixed

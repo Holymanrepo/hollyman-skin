@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-11
+
+### Fixed
+- **Root USS Architecture for Main Menu Logo, Banner & Wallpapers:** Moved `main.uss` and `main-menu.uss` to the skin root (`"Sheets": ["main.uss", "main-menu.uss"]`) with root-relative `url("assets/...")` paths and converted `frankenstein-menu-bg.png` to full 32-bit PNG so `#FM27Logo`, `#ClickableBannerButton`, and `#intro-panel` render reliably on both Windows & macOS vanilla FM27.
+- **Dynamic Team-Matched In-Game & Main Menu Backgrounds:** Suppressed FM27's fixed blue texture (`#GameWorldBackground #background_image`, `#Card-frame`, `.tool-background-image`, `.ios-messages-content-block`, header `.sigradient` / `#EntityGradient`) and added a tintable floodlit stadium canvas (`assets/hollyman-stadium-bg.png`) so switching between any of the 17 club & special variants dynamically transforms both the Main Menu and every in-game screen's background while preserving 3D match pitch transparency.
+
 ## [1.1.1] - 2026-12-11
 
 ### Fixed

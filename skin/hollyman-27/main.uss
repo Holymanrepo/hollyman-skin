@@ -1,13 +1,14 @@
 /* ============================================================================
-   Hollyman Skin — main.uss
-   100% Vanilla-FM27 Compatible Pure Skin (Windows & macOS)
-   https://github.com/Holymanrepo/hollyman-skin
+   Hollyman Skin — main.uss (Skin Root Entry Point)
+   All url("assets/...") rules live at skin root so vanilla FM27 (Windows &
+   macOS) resolves every image cleanly with zero parent-directory traversal.
+   Brand: HOLLYMAN SKIN | X: Holyymann3
    ============================================================================ */
 
-/* Active colour & club variant tokens (auto-updated by Hollyman Skin Companion) */
+/* Theme variables (swapped dynamically by Companion for all 17 variants) */
 @import url("styles/theme.uss");
 
-/* Shared foundations, portraits, scrollbars and trophy fallback */
+/* Shared foundations, controls, header, tiles & modals */
 @import url("styles/base.uss");
 @import url("styles/attributes.uss");
 @import url("styles/controls.uss");
@@ -15,13 +16,75 @@
 @import url("styles/tiles.uss");
 @import url("styles/modals.uss");
 
-/* Screen polish modules */
+/* Screen-specific rules */
 @import url("styles/screens/conversations.uss");
 @import url("styles/screens/tactics.uss");
 @import url("styles/screens/portal.uss");
 
-/* 25-League Fixture Art (toggleable in Companion -> Extras) */
+/* Competition fixture art (toggled by Companion Extras tab) */
 @import url("styles/fixture-art.uss");
 
-/* User overrides — always load last */
+/* User custom overrides — always loaded last */
 @import url("styles/custom.uss");
+
+/* ============================================================================
+   Dynamic In-Game Backdrop (Replaces FM27's Fixed Blue Texture for All Variants)
+   NOTE: #GameWorldBackground is automatically omitted by FM27 during 3D matches,
+   and .main-menu-layer-body > #OverviewPrototype stays transparent for 3D pitch.
+   ============================================================================ */
+
+#GameWorldBackground {
+  background-color: var(--hollyman-background);
+  background-image: url("assets/hollyman-stadium-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hollyman-surface-light);
+  opacity: 1;
+}
+
+#GameWorldBackground #background_image {
+  opacity: 0;
+}
+
+/* Tool & profile screen canvases: suppress FM27's blended blue SIImage overlay */
+#Card-frame {
+  background-color: var(--hollyman-background);
+  background-image: url("assets/hollyman-stadium-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hollyman-surface-raised);
+  --unity-image-tint-color: rgba(0, 0, 0, 0);
+}
+
+#Card-frame > #Border.figma-base-tool-template-border {
+  background-color: var(--hollyman-background);
+  background-image: url("assets/hollyman-stadium-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hollyman-surface-raised);
+  border-top-width: 2px;
+  border-top-color: var(--hollyman-glass-border);
+}
+
+.tool-background-image {
+  background-color: var(--hollyman-background);
+  background-image: url("assets/hollyman-stadium-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hollyman-surface-raised);
+  --unity-image-tint-color: rgba(0, 0, 0, 0);
+  opacity: 1;
+}
+
+.ios-messages-content-block,
+.ios-messages-content-block #ToolBackgroundImage {
+  background-color: var(--hollyman-background);
+  background-image: url("assets/hollyman-stadium-bg.png");
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hollyman-surface-raised);
+  --unity-image-tint-color: rgba(0, 0, 0, 0);
+  opacity: 1;
+}
+
+/* Trophy fallback icon resolved from skin root */
+.hollyman-trophy-fallback {
+  background-image: url("assets/trophy-fallback.png");
+  -unity-background-scale-mode: scale-to-fit;
+  -unity-background-image-tint-color: rgb(255, 255, 255);
+}

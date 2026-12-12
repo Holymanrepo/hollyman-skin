@@ -1,7 +1,7 @@
 <div align="center">
 
-<!-- BANNER (İstersen repo içindeki screenshots/banner.png ile değiştirebilirsin) -->
-<img src="screenshots/banner.png" alt="Hollyman Skin FM27 Banner" width="100%" />
+<!-- BANNER (1. Ekran Görüntüsü - Tam Genişlik) -->
+<img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/ZbFODZmLQ3gdgHZFdX3uSGd6LUgIMy9FUzV2Sb6M.png" alt="Hollyman Skin FM27 Banner" width="100%" />
 
 # 🏆 HOLLYMAN SKIN (FM27) — All-in-One
 
@@ -28,33 +28,11 @@
 
 ## 📸 Screenshots / Ekran Görüntüleri
 
-| Main Menu & Themes | Club Overview (Stadium · City · Trophies) |
+| | |
 | :---: | :---: |
-| <img src="screenshots/01_main_menu.png" alt="Main Menu" width="440"/> | <img src="screenshots/02_club_overview.png" alt="Club Overview" width="440"/> |
-
-| Tactics (8 Pitches & Boot Indicators) | Retro CRT TV Portal & Fixtures |
-| :---: | :---: |
-| <img src="screenshots/03_tactics.png" alt="Tactics Screen" width="440"/> | <img src="screenshots/04_portal_fixtures.png" alt="Portal & Fixtures" width="440"/> |
-
-| Hollyman Skin Companion App | Club Trophy Museum |
-| :---: | :---: |
-| <img src="screenshots/05_companion.png" alt="Companion App" width="440"/> | <img src="screenshots/06_trophies.png" alt="Trophy Museum" width="440"/> |
-
----
-
-## 🇬🇧 English
-
-### ✨ About & Key Features
-**Hollyman Skin** is a modern dark skin for **Football Manager 27 (`27.2.0`)** built with a dedicated **Windows & macOS Companion App** — requiring **zero BepInEx**.
-* **17 Switchable Club & Colour Themes:** Dynamically updates both Main Menu wallpapers and in-game screens in 1 click.
-  * *Signature:* `Hollyman Crown Gold`, `Frankenstein — Fenerbahçe`
-  * *Club Specials (1920×1080 Stadium Wallpapers):* `Fenerbahçe 120. Yıl`, `Galatasaray`, `Beşiktaş Kara Kartal`, `Trabzonspor`
-  * *Club & Special Palettes:* `Liverpool Anfield`, `Arsenal Emirates`, `Manchester City`, `Manchester United`, `Chelsea Stamford`, `Tottenham Hotspur`, `Newcastle United`, `Aston Villa`, `Pitch Emerald`, `GTA VI Vice Sunset`, `GTA VI Midnight Cyan`
-* **3-Column Club Overview:** Equal-height 3D beveled **Stadium** and **City** cards, centre squad/table/fixtures layout, and theme-adaptive **Trophy Showcase**.
-* **Tactics Overhaul (8 Selectable Pitches):** Cycle between 8 pitch textures via the bottom-right switcher, side-by-side **Player Face Portraits + Club Kits**, and 6-tier colour-coded **Effective Foot Boot Indicators**.
-* **Vintage Retro CRT TV Portal & Fixtures:** Walnut-cabinet CRT TV match hero with `CH 27` indicator, 5-match form badges, and enhanced 11+9 Match Detail Card.
-* **Global Top Sub-Bar Quick Time-Skip:** Instant `7 Days | 30 Days | Next Match` advance buttons localized to your FM27 language.
-
-### 📥 Installation (Recommended — Companion App)
-1. Download the latest release from [**GitHub Releases**](https://github.com/Holymanrepo/hollyman-skin/releases/latest).
-2. Open **Hollyman Skin Companion
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/Ay7jLRseKlyrmpbBB2C7bQe7oEX8WqOaeeSxIAEt.png" alt="Screenshot 01" width="440"/> | <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/7h0Y97f0S6PunTIXBUNlzQNJ9BLZYU2YdqbFEEh8.png" alt="Screenshot 02" width="440"/> |
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/wzZhQIzd0dQlecXgLHsvN5ZWKzZ6MhLVbRLHTQR3.png" alt="Screenshot 03" width="440"/> | <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/YSm9gDSUiEGUf3dnvXm22QukvUNXX14bwLKTV2j4.jpg" alt="Screenshot 04" width="440"/> |
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/O8I5UwJFec82gmsf02I4mKNa0TOv4doZbpDN1jjP.jpg" alt="Screenshot 05" width="440"/> | <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/oARZwdRsx6R3ZA0zqWnCYpFUEhDy3KBGmz0ylHi3.png" alt="Screenshot 06" width="440"/> |
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/jI3OGybTozBrdnAmV5UZLTxUjm2s4HpDyN48PLtZ.jpg" alt="Screenshot 07" width="440"/> | <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/bAMmXJ1spwnvL0EfowTUXQDR4EmfrqfmhTvYJHvQ.png" alt="Screenshot 08" width="440"/> |
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/XV9dPwui64AHQuDs7qKGaArKkw3Higmq2R7Twwhg.jpg" alt="Screenshot 09" width="440"/> | <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/r7lOfS8cDDocopO9y5XsFwqfVwQoRZYfNqmy1N2y.png" alt="Screenshot 10" width="440"/> |
+| <img src="https://sortitoutsi.b-cdn.net/uploads/media_2026/YnejRQn0v1sUcUOnKpddnKwGYVIJxdldZo1d60vP.jpg" alt="Screenshot 11" width="440"/> | <img src="

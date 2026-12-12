@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-12
+
+### Added & Improved
+- **Portal → Overview: Vintage Retro CRT TV Upcoming Match Hero:** Framed the Portal home screen's upcoming match hero exclusively inside an original walnut-cabinet **Retro CRT Television** (`assets/retro-tv-frame.png`) with subtle CRT scanline glass overlay (`assets/retro-tv-glass.png`), rotary VHF/UHF dials, glowing `CH 27` indicator, speaker grille, live stadium backdrop, 2-line wrap-safe club names, crisp 5-match form badges, win odds, weather, referee, and off-season summary fallback.
+- **Calendar → Fixtures & Match Detail Card (All 17 Themes):** Added the horizontal Competition/Venue filter bar, clean 46px fixtures table (unclipped crests, scorers/countdown sub-rows, colour-coded result pills, theme-tinted selected indicator), and wide 11+9 split **Match Detail Card** featuring home stadium header, symmetric scorers, non-truncating match stats, theme-accented Player of the Match card, and full-height player ratings.
+- **Tactics Screen Overhaul (Green Mowed Grass Pitch + Player Faces + Theme-Adaptive Chrome):** Replaced FM27's hardcoded teal Tactics chrome with theme-adaptive frames across all 17 variants, added an original dark-emerald mowed grass pitch (`assets/tactics-pitch.png`), muted readable position badges, and side-by-side **Player Face Portraits + Club Kits** on the tactics pitch (`club-overview.hmpatch` expanded to 23 verified objects across 3 bundles, zero BepInEx, Windows & macOS).
+
 ## [1.2.3] - 2026-12-12
 
 ### Fixed

@@ -871,8 +871,9 @@ pub fn write_variant_files(skin_dir: &Path, variant: &ThemeVariant, state: &mut 
         .active_pitch
         .as_deref()
         .filter(|p| PITCH_IDS.contains(p))
-        .unwrap_or(DEFAULT_PITCH);
-    write_pitch_file(skin_dir, pitch_id, state)?;
+        .unwrap_or(DEFAULT_PITCH)
+        .to_string();
+    write_pitch_file(skin_dir, &pitch_id, state)?;
     Ok(())
 }
 

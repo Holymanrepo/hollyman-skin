@@ -165,6 +165,7 @@ export interface ThemeVariant {
 
 export interface VariantStatus {
   active: string;
+  activePitch: string;
   skinInstalled: boolean;
   variants: ThemeVariant[];
 }

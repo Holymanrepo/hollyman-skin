@@ -65,6 +65,7 @@ export function App() {
   const [cities, setCities] = useState<MediaPackStatus | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
+  const [applyingPitch, setApplyingPitch] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
   const [togglingFixtureArt, setTogglingFixtureArt] = useState(false);
   const requests = useRef(0);
@@ -256,6 +257,18 @@ export function App() {
       setError(toEngineError(failure));
     } finally {
       setApplyingVariant(null);
+    }
+  };
+
+  const applyTacticsPitch = async (pitch: string) => {
+    setApplyingPitch(pitch);
+    try {
+      const updated = await (await api()).applyPitch(pitch);
+      setVariants(updated);
+    } catch (failure) {
+      setError(toEngineError(failure));
+    } finally {
+      setApplyingPitch(null);
     }
   };
 
@@ -722,7 +735,9 @@ export function App() {
           <Themes
             status={variants}
             applying={applyingVariant}
+            applyingPitch={applyingPitch}
             onApply={(variant) => void applyThemeVariant(variant)}
+            onApplyPitch={(pitch) => void applyTacticsPitch(pitch)}
             onInstallSkin={() => {
               setTab("home");
               void (snapshot?.home === "noManifest" ? runInstallBundled() : runInstall(false));

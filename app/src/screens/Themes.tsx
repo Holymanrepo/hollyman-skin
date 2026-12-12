@@ -6,20 +6,35 @@ import type { ThemeVariant, VariantCategory, VariantStatus } from "../lib/types"
 interface ThemesProps {
   status: VariantStatus | null;
   applying: string | null;
+  applyingPitch: string | null;
   onApply: (variant: ThemeVariant) => void;
+  onApplyPitch: (pitch: string) => void;
   onInstallSkin: () => void;
 }
 
+const PITCH_PRESETS: Array<{ id: string; tr: string; en: string; swatch: string }> = [
+  { id: "fm-default", tr: "FM Varsayılanı", en: "FM Default", swatch: "linear-gradient(135deg, #0c172b 0%, #152542 100%)" },
+  { id: "pitch-1", tr: "1 · Zümrüt Yatay", en: "1 · Emerald Stripes", swatch: "repeating-linear-gradient(0deg, #143821 0 10px, #1b4629 10px 20px)" },
+  { id: "pitch-2", tr: "2 · Klasik Dikey", en: "2 · Classic Vertical", swatch: "repeating-linear-gradient(90deg, #184226 0 12px, #20522f 12px 24px)" },
+  { id: "pitch-3", tr: "3 · Premier Dama", en: "3 · Premier Checkered", swatch: "conic-gradient(#163e24 90deg, #1f4f2e 90deg 180deg, #163e24 180deg 270deg, #1f4f2e 270deg) 0 0 / 16px 16px" },
+  { id: "pitch-4", tr: "4 · Gece Işığı", en: "4 · Night Floodlight", swatch: "radial-gradient(circle at 50% 45%, #235c38 0%, #0e2a1a 78%)" },
+  { id: "pitch-5", tr: "5 · Yaz Stadyumu", en: "5 · Summer Stadium", swatch: "repeating-linear-gradient(0deg, #20542c 0 9px, #296235 9px 18px)" },
+  { id: "pitch-6", tr: "6 · Avrupa Çapraz", en: "6 · European Diagonal", swatch: "repeating-linear-gradient(135deg, #133a24 0 10px, #1c4a2e 10px 20px)" },
+  { id: "pitch-7", tr: "7 · Taktik Tahtası", en: "7 · Tactical Board", swatch: "linear-gradient(180deg, #122e20 0%, #0d2318 100%)" },
+];
+
 type Filter = "all" | VariantCategory;
 
-export function Themes({ status, applying, onApply, onInstallSkin }: ThemesProps) {
-  const { t } = useI18n();
+export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch, onInstallSkin }: ThemesProps) {
+  const { t, lang } = useI18n();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
   const variants = status?.variants ?? [];
   const activeSlug = status?.active ?? "hollyman-crown-gold";
+  const activePitch = status?.activePitch ?? "pitch-1";
   const skinInstalled = status?.skinInstalled ?? false;
+  const isTr = lang === "tr";
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -92,6 +107,50 @@ export function Themes({ status, applying, onApply, onInstallSkin }: ThemesProps
             {t.themes.notInstalledBody}
           </Notice>
         )}
+
+        {/* Default Tactics Pitch selector (persistent across FM27 launches without BepInEx) */}
+        <Card className="mt-5 border border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-text">
+                {isTr ? "Varsayılan Taktik Sahası (FM + 7 Çim)" : "Default Tactics Pitch (FM + 7 Grass Styles)"}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-text-soft">
+                {isTr
+                  ? "FM27 açıldığında seçili çim otomatik yüklenir; oyun içinde sahanın sağ altındaki düğmeden 8 saha arasında anlık geçiş yapabilirsin."
+                  : "Loads automatically on FM27 startup; switch live between all 8 pitches anytime using the bottom-right pitch button in-game."}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {PITCH_PRESETS.map((p) => {
+              const selected = activePitch === p.id;
+              const busy = applyingPitch === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onApplyPitch(p.id)}
+                  className={`flex flex-col rounded-[9px] border p-2 text-left transition-colors ${
+                    selected
+                      ? "border-primary bg-primary/10 ring-1 ring-primary/40"
+                      : "border-line bg-surface hover:border-line-strong"
+                  }`}
+                >
+                  <div
+                    className="h-9 w-full rounded-[6px] border border-white/15"
+                    style={{ background: p.swatch }}
+                  />
+                  <div className="mt-1.5 flex items-center justify-between gap-1">
+                    <span className="truncate text-[11px] font-medium text-text">{isTr ? p.tr : p.en}</span>
+                    {selected && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
 
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((variant) => {

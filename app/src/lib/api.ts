@@ -32,6 +32,7 @@ export interface Api {
   setUserDir(path: string): Promise<void>;
   listVariants(): Promise<VariantStatus>;
   applyVariant(slug: string): Promise<VariantStatus>;
+  applyPitch(pitch: string): Promise<VariantStatus>;
   fixtureArtStatus(): Promise<FixtureArtStatus>;
   setFixtureArt(enabled: boolean): Promise<FixtureArtStatus>;
   pickFolder(title: string, startAt?: string | null): Promise<string | null>;
@@ -94,6 +95,7 @@ async function tauriApi(): Promise<Api> {
     setUserDir: (path) => invoke("set_user_dir", { path }),
     listVariants: () => invoke<VariantStatus>("list_variants"),
     applyVariant: (slug) => invoke<VariantStatus>("apply_variant", { slug }),
+    applyPitch: (pitch) => invoke<VariantStatus>("apply_pitch", { pitch }),
     fixtureArtStatus: () => invoke<FixtureArtStatus>("fixture_art_status"),
     setFixtureArt: (enabled) => invoke<FixtureArtStatus>("set_fixture_art", { enabled }),
     pickFolder: async (title, startAt) => {

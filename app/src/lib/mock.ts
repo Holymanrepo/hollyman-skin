@@ -246,8 +246,11 @@ export function mockApi(): Api {
     activeVariant,
   });
 
+  let activePitch = "pitch-1";
+
   const makeVariants = (): VariantStatus => ({
     active: activeVariant,
+    activePitch,
     skinInstalled,
     variants: MOCK_VARIANTS,
   });
@@ -292,6 +295,10 @@ export function mockApi(): Api {
     listVariants: async () => makeVariants(),
     applyVariant: async (slug) => {
       activeVariant = slug;
+      return makeVariants();
+    },
+    applyPitch: async (pitch) => {
+      activePitch = pitch;
       return makeVariants();
     },
     fixtureArtStatus: async () => makeFixtureArt(),

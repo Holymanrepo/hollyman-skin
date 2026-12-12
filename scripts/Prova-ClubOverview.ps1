@@ -15,7 +15,7 @@ $backupDir = Join-Path $env:LOCALAPPDATA 'HollymanSkin\preview-backups'
 $patchPath = Join-Path $PSScriptRoot '..\skin\hollyman-27\patches\club-overview.hmpatch'
 
 if ($Restore) {
-  foreach ($name in 'ui-tileslayouts_assets_all.bundle', 'ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle') {
+  foreach ($name in 'ui-tileslayouts_assets_all.bundle', 'ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle', 'ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle') {
     $bk = Join-Path $backupDir $name
     $dst = Join-Path $aa $name
     if (Test-Path $bk) {

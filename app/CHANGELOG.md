@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-12
+
+### Added & Improved
+- **Tactics · 8 Selectable Pitches (FM Default + 7 Grass Styles) + Bottom-Right Switcher:** Cycle seamlessly through 8 pitch styles (FM Default + Emerald Stripes, Classic Vertical, Premier Checkered, Night Floodlight, Summer Stadium, European Diagonal, Tactical Board) directly from the themed bottom-right switcher button on the tactics pitch — zero BepInEx, 100% identical on Windows & macOS.
+- **Tactics · Effective Foot Boot Indicators (All 4 Views):** Preserves the side-by-side Player Face Portrait + Club Kit card layout while displaying 6-tier traffic-light colour-coded left and right boot icons (`assets/foot-left.png`, `assets/foot-right.png`) across **All**, **In Possession**, **Out of Possession**, and **Both** views.
+- **Companion → Themes: Persistent Default Tactics Pitch Picker:** Pick your preferred default grass style inside the Companion app (`pitch.uss`), persisted automatically across FM27 launches and skin updates without BepInEx.
+- **Global Top Sub-Bar · Quick Time-Skip (`7 Days | 30 Days | Next Match`):** Adds theme-adaptive quick-advance buttons across all screens with a built-in *"Don't show again"* safety confirmation modal, automatically localized in FM27's language (zero BepInEx, Windows & macOS byte-identical).
+- **Club Overview · 3D Equal-Height Stadium & City Frames + Swapped Columns:** Refines Stadium and City cards to equal 50/50 height with theme-adaptive 3D beveled frames (`assets/card-3d-overlay.png`), clears header overlap, and swaps the middle/right columns so **First Team Squad / League Table / Fixtures** sit in the centre and **Trophy Showcase / Club Vision / Finances** sit on the right (`club-overview.hmpatch` upgraded to 33 verified objects across 3 bundles with clean vanilla-backup re-derivation on upgrades).
+
 ## [1.2.4] - 2026-12-12
 
 ### Added & Improved

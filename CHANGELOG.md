@@ -2,6 +2,15 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.2.5] - 2026-12-12
+
+### Added & Improved
+- **Taktik · 8 Seçilebilir Saha (FM Sahası + 7 Özgün Çim Görseli) + Sağ Alt Değiştirme Düğmesi:** Sahanın sağ alt köşesindeki düğmeyle tek tıkla 8 farklı zemin arasında geçiş yapılabilir (FM Varsayılanı + Zümrüt Çizgili, Klasik Dikey, Premier Damalı, Gece Projektörü, Yaz Stadyumu, Avrupa Çapraz, Taktik Tahtası). Sıfır BepInEx, Windows & macOS %100 birebir uyumlu.
+- **Taktik · Oyuncu Ayak Gücü Krampon İkonları (Tüm 4 Sekmede):** Mevcut yüz portresi + kulüp forması yan yana düzeni korunarak `Tümü`, `Topa Sahipken`, `Top Rakipteyken` ve `İkisi de` görünümlerinin tamamına 6 kademeli trafik ışığı renkli (yeşil → sarı → kırmızı) sol ve sağ ayak krampon ikonları eklendi.
+- **Companion → Temalar: Kalıcı Varsayılan Taktik Sahası Seçici:** Companion uygulamasından seçilen varsayılan çim stili (`pitch.uss`) BepInEx olmadan oyun açılışlarında ve güncellemelerde korunur.
+- **Üst Alt-Bar · Hızlı Tarih İlerletme (`7 Gün | 30 Gün | Sonraki Maç`):** Tüm ekranlarda üst alt-barda 17 Hollyman temasına uyumlu hızlı tarih ilerletme butonları ve *"Bir daha gösterme"* seçenekli güvenlik onay penceresi eklendi (FM27 diline otomatik uyarlanır, Windows & macOS birebir).
+- **Kulüp Genel Bakış · 3D Eşit Boy Stadyum/Şehir + Sütun Değişimi:** Stadyum ve Şehir kartları eşit 50/50 boyutta ve tema renklerine uyumlu 3D çerçeveyle (`assets/card-3d-overlay.png`) yenilendi, üst üste binen başlık etiketleri temizlendi; orta sütuna **As Takım Kadrosu / Lig Tablosu / Fikstürler**, sağ sütuna **Kupa Vitrini / Kulüp Hedefleri / Finans** yerleştirildi.
+
 ## [1.2.4] - 2026-12-12
 
 ### Added & Improved

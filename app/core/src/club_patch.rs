@@ -848,8 +848,8 @@ mod tests {
     #[test]
     fn parses_embedded_club_overview_patch() {
         let set = PatchSet::parse(EMBEDDED_PATCH).expect("embedded patch parses");
-        assert_eq!(set.bundles.len(), 2);
+        assert_eq!(set.bundles.len(), 3);
         let total: usize = set.bundles.iter().map(|b| b.objects.len()).sum();
-        assert_eq!(total, 6);
+        assert_eq!(total, 23);
     }
 }

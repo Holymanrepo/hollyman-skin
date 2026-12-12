@@ -962,3 +962,1678 @@
   font-size: 11px;
   color: var(--colours-ui-text-soft);
 }
+
+/* ============================================================================
+   Taktik Ekranı — Tüm 17 Hollyman Temasına Uyumlu Çerçeveler + Yeşil Çim Saha
+   + Oyuncu Yüz Portreleri (Forma ile Yan Yana)
+   ============================================================================ */
+
+/* FM27'nin sabit camgöbeği/yeşil taktik çerçevelerini aktif Hollyman temasına uyarla */
+.frame-tactics-nav-menu {
+  visibility: hidden;
+  border-color: var(--hollyman-glass-border);
+}
+
+.frame-tactics-nav-menu > * {
+  visibility: visible;
+}
+
+.frame-tactics-nav-menu > .tactics-nav-primary-actions-property-1-base {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--hollyman-glass-border);
+  border-width: 1px;
+  border-radius: 8px;
+}
+
+.frame-tactics-nav-menu > .tactics-nav-secondary-actions-property-1-team-shape,
+.frame-tactics-nav-menu .layout-layout-divider-solid-horizontal {
+  background-color: rgba(0, 0, 0, 0);
+  border-color: rgba(0, 0, 0, 0);
+}
+
+.layout-block-tactics,
+.tactics-collapsable-pitch-header,
+.tactics-collapsable-pitch-container,
+.tactics-visualiser-pitch,
+.tactics-pitch-tile-background-colour,
+.frame-324-tactics-visualiser-pitch-default,
+.set-piece-pitch-tile-widget .set-piece-pitch-tile-widget {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--hollyman-glass-border);
+}
+
+.tactics-collapsable-pitch-container,
+.set-piece-pitch-tile-widget .set-piece-pitch-tile-widget {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.set-piece-pitch-tile-widget {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.buttons-button-primary-tactics {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-glass-border);
+}
+
+.tactics-radio-buttons .unity-radio-button-group__child-active,
+.tactics-radio-buttons .list-item-radio-button-style.unity-radio-button-group__child-active:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+/* Saha üst sekme düğmeleri (Tümü | Topa Sahipken | Top Rakipteyken | İkisi de) */
+.tactics-collapsable-pitch-header-button-group .buttongroup__button {
+  border-width: 0;
+  background-color: var(--colours-alpha-light-12);
+  border-radius: 5px;
+  margin: 2px;
+}
+
+.tactics-collapsable-pitch-header-button-group .buttongroup__button:hover {
+  background-color: var(--colours-alpha-light-16);
+}
+
+.tactics-collapsable-pitch-header-button-group .buttongroup__button--active,
+.tactics-collapsable-pitch-header-button-group .buttongroup__button--active:hover {
+  background-color: var(--hollyman-primary);
+  color: var(--hollyman-on-primary);
+}
+
+.tactics-collapsable-pitch-header-button-group .buttongroup__button--active .sitext,
+.tactics-collapsable-pitch-header-button-group .buttongroup__button--active Label {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+/* Alt Yedek Oyuncular çubuğu — tüm 17 temaya uyumlu */
+.tactics-subs-block {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--hollyman-glass-border);
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.tactics-subs-block-cell {
+  border-width: 0;
+  background-color: var(--colours-alpha-light-8);
+}
+
+.tactics-subs-block-cell-selected {
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  background-color: var(--colours-alpha-light-16);
+}
+
+/* Saha içi zemin: koyu zümrüt yeşili biçilmiş stadyum çimi */
+.tactics-pitch-block,
+.tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(22, 58, 35);
+  background-image: url("assets/tactics-pitch.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(210, 232, 212, 0.44);
+  border-color: var(--hollyman-glass-border);
+}
+
+.tactics-collapsable-pitch-grass-colour.tactics-planner-pitch-grass {
+  --grass-colour: rgba(0, 0, 0, 0);
+}
+
+/* Mevki rozetleri: tüm 17 temada göz yormayan koyu dengeli tonlar */
+.tactics-visualiser-player-position-type-gk-colour-bg,
+.tactics-visualiser-player-position-type-midfield-colour-bg,
+.tactics-visualiser-player-position-type-striker-colour-bg,
+.tactics-visualiser-player-position-xi-or-sub-colour-bg,
+.tactics-visualiser-player-position-type-attacking-midfield-colour-bg,
+.tactics-visualiser-player-position-type-defenders-colour-bg,
+.tactics-visualiser-player-position-type-defensive-midfield-colour-bg {
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.tactics-visualiser-player-position-type-gk,
+.tactics-visualiser-player-position-type-gk-colour,
+.tactics-visualiser-player-position-type-gk:hover:enabled,
+.tactics-visualiser-player-position-type-gk-colour:hover:enabled {
+  background-color: rgb(46, 52, 68);
+}
+
+.tactics-visualiser-player-position-type-defenders,
+.tactics-visualiser-player-position-type-defenders-colour,
+.tactics-visualiser-player-position-type-defenders:hover:enabled,
+.tactics-visualiser-player-position-type-defenders-colour:hover:enabled {
+  background-color: rgb(24, 62, 59);
+}
+
+.tactics-visualiser-player-position-type-defensive-midfield,
+.tactics-visualiser-player-position-type-defensive-midfield-colour,
+.tactics-visualiser-player-position-type-defensive-midfield:hover:enabled,
+.tactics-visualiser-player-position-type-defensive-midfield-colour:hover:enabled {
+  background-color: rgb(30, 61, 40);
+}
+
+.tactics-visualiser-player-position-type-midfield,
+.tactics-visualiser-player-position-type-midfield-colour,
+.tactics-visualiser-player-position-type-midfield:hover:enabled,
+.tactics-visualiser-player-position-type-midfield-colour:hover:enabled {
+  background-color: rgb(26, 45, 70);
+}
+
+.tactics-visualiser-player-position-type-attacking-midfield,
+.tactics-visualiser-player-position-type-attacking-midfield-colour,
+.tactics-visualiser-player-position-type-attacking-midfield:hover:enabled,
+.tactics-visualiser-player-position-type-attacking-midfield-colour:hover:enabled {
+  background-color: rgb(53, 32, 64);
+}
+
+.tactics-visualiser-player-position-type-striker,
+.tactics-visualiser-player-position-type-striker-colour,
+.tactics-visualiser-player-position-type-striker:hover:enabled,
+.tactics-visualiser-player-position-type-striker-colour:hover:enabled {
+  background-color: rgb(65, 31, 53);
+}
+
+/* Oyuncu yüz portresi (sol) + kulüp forması ve numarası (sağ) yan yana — CTRL 27 tarzı */
+.fmu-forma-gizli {
+  opacity: 1;
+  left: 12px;
+}
+
+.fmu-yuz-kutu {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  margin-left: -32px;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+}
+
+.fmu-yuz {
+  width: 42px;
+  height: 42px;
+}
+
+#BindingExpect_TeamFormationAdaptiveBlock .fmu-yuz-kutu {
+  top: -2px;
+  margin-left: -26px;
+  width: 34px;
+  height: 34px;
+}
+
+#BindingExpect_TeamFormationAdaptiveBlock .fmu-yuz {
+  width: 34px;
+  height: 34px;
+}
+
+/* Kombine saha kartında ekstra krampon ikonlarını gizle (temiz görünüm) */
+.fmu-ayak-sol,
+.fmu-ayak-sag,
+.fmu-ayak-s,
+.fmu-ayak-g {
+  display: none;
+}
+
+/* ============================================================================
+   Portal → Genel Bakış: Retro CRT Televizyon İçinde Gelecek Maç Ekranı
+   (Yalnızca ana Portal ekranında çalışır; tüm 17 Hollyman temasıyla uyumlu)
+   ============================================================================ */
+
+.fmu-sahne-kolon {
+  flex-direction: column;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+/* Dış Retro CRT TV kasası: 1280x368 oranında şeffaf ekran açıklığıyla birebir hizalı */
+.fmu-sahne-kolon > .fmu-sahne {
+  width: 100%;
+  height: 368px;
+  min-height: 368px;
+  max-height: 368px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin: 0 0 16px 0;
+  padding-top: 20px;
+  padding-bottom: 22px;
+  padding-left: 2.2%;
+  padding-right: 10.8%;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: url("assets/retro-tv-frame.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fmu-sm-anahtar {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+/* Televizyonun iç cam ekranı (326px yükseklik — çerçeve içine sıfır taşmayla oturur) */
+.fmu-sahne .fmu-sm-kart {
+  position: relative;
+  height: 326px;
+  min-height: 326px;
+  max-height: 326px;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  border-radius: 15px;
+  background-color: #090E1A;
+  overflow: hidden;
+  justify-content: flex-start;
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.fmu-sahne .fmu-sm-kart > .fmu-sahne-stad {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  -unity-background-scale-mode: scale-and-crop;
+}
+
+/* İnce CRT tarama çizgileri + bombeli cam parlaması + yüksek kontrast okunaklılık perdesi */
+.fmu-sahne .fmu-sm-kart > .fmu-sahne-perde {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: url("assets/retro-tv-glass.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fmu-sahne .fmu-sm-ust,
+.fmu-sahne .fmu-sm-detay,
+.fmu-sahne .fmu-sm-form,
+.fmu-sahne .fmu-sm-tahmin {
+  flex-grow: 0;
+  flex-shrink: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sahne .fmu-sm-ust #Header {
+  padding: 14px 28px 2px 28px;
+  align-items: stretch;
+}
+
+.fmu-sahne .fmu-sm-ust #Header > #Horizontal {
+  justify-content: center;
+  align-items: center;
+}
+
+.fmu-sahne .fmu-sm-ust #Header > #Horizontal:first-child {
+  margin: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sahne .fmu-sm-ust #Competition {
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  color: #F8F6ED;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-sahne .fmu-sm-ust #Stadium,
+.fmu-sahne .fmu-sm-ust #DateVisible {
+  align-self: center;
+}
+
+.fmu-sahne .fmu-sm-ust #Stadium {
+  margin-top: 2px;
+}
+
+.fmu-sahne .fmu-sm-ust #Stadium .sitext,
+.fmu-sahne .fmu-sm-ust #DateVisible #Time {
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: rgba(248, 246, 237, 0.78);
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-sahne .fmu-sm-ust #Capacity {
+  display: none;
+}
+
+/* Orta maç satırı: [Ev Adı + Arma]  19:00  [Arma + Deplasman Adı] */
+.fmu-sahne .fmu-sm-ust #Header > #Horizontal:last-child {
+  margin-top: 10px;
+  align-items: center;
+}
+
+.fmu-sahne .fmu-sm-ust #Header > #Horizontal > * {
+  min-width: 0;
+}
+
+.fmu-sahne .fmu-sm-ust #HomeTeam,
+.fmu-sahne .fmu-sm-ust #AwayTeam {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  overflow: hidden;
+  align-items: center;
+}
+
+.fmu-sahne .fmu-sm-ust #HomeTeam {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.fmu-sahne .fmu-sm-ust #AwayTeam {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.fmu-sahne .fmu-sm-ust #HomeTeam > BindingRemapper,
+.fmu-sahne .fmu-sm-ust #AwayTeam > BindingRemapper,
+.fmu-sahne .fmu-sm-ust #HomeTeam > BindingRemapper *,
+.fmu-sahne .fmu-sm-ust #AwayTeam > BindingRemapper *,
+.fmu-sahne .fmu-sm-ust #HomeTeam #ClubImage,
+.fmu-sahne .fmu-sm-ust #AwayTeam #ClubImage {
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  min-height: 80px;
+  max-width: 80px;
+  max-height: 80px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-sahne .fmu-sm-ust #HomeTeamName,
+.fmu-sahne .fmu-sm-ust #AwayTeamName {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 1;
+  align-self: center;
+  margin: 0 16px;
+  padding-bottom: 4px;
+  font-size: 36px;
+  line-height: 38px;
+  max-height: 84px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  letter-spacing: 0.4px;
+  white-space: normal;
+  text-overflow: clip;
+  overflow: hidden;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-sahne .fmu-sm-ust #HomeTeamName {
+  -unity-text-align: middle-right;
+}
+
+.fmu-sahne .fmu-sm-ust #AwayTeamName {
+  -unity-text-align: middle-left;
+}
+
+.fmu-sahne .fmu-sm-ust #Header > #Horizontal:last-child > BindableSwitchElement {
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin: 0 22px;
+}
+
+.fmu-sahne .fmu-sm-ust .heading-xl {
+  font-size: 66px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  color: #F8F6ED;
+  letter-spacing: 1px;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.88);
+}
+
+/* Son 5 maç form rozetleri (takım adlarının altında, kesilmeden 5 kutu) */
+.fmu-sahne .fmu-sm-form {
+  border-top-width: 0;
+  padding: 2px 28px 6px 28px;
+  margin: 0;
+}
+
+.fmu-sahne .fmu-sm-form > BindingExpect,
+.fmu-sahne .fmu-sm-form .tile-default-background,
+.fmu-sahne .fmu-sm-tahmin > BindingExpect,
+.fmu-sahne .fmu-sm-tahmin .tile-default-background {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.fmu-sahne .fmu-sm-form #Form > SIText,
+.fmu-sahne .fmu-sm-tahmin #MatchPrediction > SIText,
+.fmu-sahne .fmu-sm-form #Home > BindingRemapper,
+.fmu-sahne .fmu-sm-form #Away > BindingRemapper,
+.fmu-sahne .fmu-sm-form #Home > SIText,
+.fmu-sahne .fmu-sm-form #Away > SIText {
+  display: none;
+}
+
+.fmu-sahne .fmu-sm-form #Form {
+  align-items: stretch;
+}
+
+.fmu-sahne .fmu-sm-form #Form > BindingRemapper {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+}
+
+.fmu-sahne .fmu-sm-form #Home,
+.fmu-sahne .fmu-sm-form #Away {
+  flex-grow: 1;
+  flex-basis: 0;
+  margin: 0;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.fmu-sahne .fmu-sm-form #Home {
+  margin-right: 60px;
+}
+
+.fmu-sahne .fmu-sm-form #Away {
+  margin-left: 60px;
+}
+
+.fmu-sahne .fmu-sm-form #data_display-table-cell-default-default,
+.fmu-sahne .fmu-sm-form #form,
+.fmu-sahne .fmu-sm-form .player-form-chart {
+  width: 96px;
+  min-width: 96px;
+  max-width: none;
+  flex-shrink: 0;
+  overflow: visible;
+  margin: 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  padding: 0;
+  height: 18px;
+  min-height: 18px;
+}
+
+.fmu-sahne .fmu-sm-form .player-form-chart .unity-scroll-view__content-viewport {
+  overflow: visible;
+}
+
+.fmu-sahne .fmu-sm-form .team-form-container-win,
+.fmu-sahne .fmu-sm-form .team-form-container-draw,
+.fmu-sahne .fmu-sm-form .team-form-container-defeat {
+  height: 18px;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sahne .fmu-sm-form .team-form-win,
+.fmu-sahne .fmu-sm-form .team-form-draw,
+.fmu-sahne .fmu-sm-form .team-form-defeat {
+  height: 15px;
+  width: 15px;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sahne .fmu-sm-form .data_display-graphs-bar_chart-bar {
+  width: 15px;
+  height: 15px;
+  min-height: 15px;
+  max-height: 15px;
+  margin: 0 2px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0);
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.fmu-sahne .fmu-sm-form .team-form-container-win .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .team-form-win .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .data_display-graphs-bar_chart-bar.team-form-win {
+  background-image: url("assets/form-win.png");
+}
+
+.fmu-sahne .fmu-sm-form .team-form-container-draw .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .team-form-draw .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .data_display-graphs-bar_chart-bar.team-form-draw {
+  background-image: url("assets/form-draw.png");
+}
+
+.fmu-sahne .fmu-sm-form .team-form-container-defeat .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .team-form-defeat .data_display-graphs-bar_chart-bar,
+.fmu-sahne .fmu-sm-form .data_display-graphs-bar_chart-bar.team-form-defeat {
+  background-image: url("assets/form-loss.png");
+}
+
+/* Maç tahmin / galibiyet yüzdeleri (ekranın alt-ortasında) */
+.fmu-sahne .fmu-sm-tahmin {
+  align-self: center;
+  width: 460px;
+  max-width: 92%;
+  padding: 6px 0 4px 0;
+  margin: 0;
+  border-top-width: 0;
+}
+
+.fmu-sahne .fmu-sm-tahmin #MatchPrediction {
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+
+.fmu-sahne .fmu-sm-tahmin #HomeTeam,
+.fmu-sahne .fmu-sm-tahmin #DrawOdds,
+.fmu-sahne .fmu-sm-tahmin #AwayTeam {
+  flex-direction: column;
+  align-items: center;
+  flex-grow: 1;
+  flex-basis: 0;
+  margin: 0;
+}
+
+.fmu-sahne .fmu-sm-tahmin #HomeTeam > SIText,
+.fmu-sahne .fmu-sm-tahmin #DrawOdds > SIText,
+.fmu-sahne .fmu-sm-tahmin #AwayTeam > SIText {
+  flex-grow: 0;
+  -unity-text-align: middle-center;
+  margin-top: 2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-sahne .fmu-sm-tahmin #DrawOdds > VisualElement {
+  margin: 0 0 2px 0;
+  align-self: center;
+}
+
+/* Hava durumu (sol üst köşe) ve Hakem (sağ üst köşe) — 1080p/1440p/4K'da asla kesilmez */
+.fmu-sahne .fmu-sm-kart > .fmu-sm-detay {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 14px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.fmu-sahne .fmu-sm-detay > *,
+.fmu-sahne .fmu-sm-detay #Content,
+.fmu-sahne .fmu-sm-detay #MatchDetailsBlock {
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.fmu-sahne .fmu-sm-detay #MatchPredictionBlock,
+.fmu-sahne .fmu-sm-detay #Content > TemplateContainer,
+.fmu-sahne .fmu-sm-detay #CompetitionHeader,
+.fmu-sahne .fmu-sm-detay #DateAndTime,
+.fmu-sahne .fmu-sm-detay #VenueRow {
+  display: none;
+}
+
+.fmu-sahne .fmu-sm-detay #MatchDetailsBlock {
+  width: 100%;
+  flex-grow: 1;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fmu-sahne .fmu-sm-detay #ForecastRow,
+.fmu-sahne .fmu-sm-detay #RefereeVisible {
+  flex-grow: 0;
+  flex-shrink: 1;
+  flex-basis: auto;
+  min-width: 0;
+  max-width: 34%;
+  padding: 0;
+  border-width: 0;
+  flex-direction: row;
+  align-items: center;
+  overflow: hidden;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-sahne .fmu-sm-detay #RefereeVisible {
+  justify-content: flex-end;
+}
+
+.fmu-sahne .fmu-sm-detay #RefereeRow {
+  padding-left: 0;
+}
+
+.fmu-sahne .fmu-sm-detay #ForecastLabel,
+.fmu-sahne .fmu-sm-detay #RefereeLabel {
+  width: auto;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: rgba(248, 246, 237, 0.56);
+  margin-right: 5px;
+}
+
+.fmu-sahne .fmu-sm-detay .sitext {
+  font-size: 12px;
+  color: rgba(248, 246, 237, 0.86);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-sahne .fmu-sm-detay #YellowCardIcon,
+.fmu-sahne .fmu-sm-detay #RedCardIcon {
+  margin-left: 6px;
+  margin-right: 3px;
+}
+
+/* Sakat/cezalı alt şeridini gizle (tahmin oranlarının üstüne binmesini önler) */
+.fmu-sahne .fmu-sm-kart > .fmu-sm-haber {
+  display: none;
+}
+
+/* Sezon arası / sıradaki maç yokken TV ekranında temiz sezon özeti fallback'i */
+.fmu-sm-yok {
+  height: 0;
+  min-height: 0;
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-sahne > .fmu-sm-yok.fmu-pss {
+  position: relative;
+  height: 326px;
+  min-height: 326px;
+  max-height: 326px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 18px 28px 16px 28px;
+  border-width: 0;
+  border-radius: 15px;
+  background-color: var(--hollyman-surface-dark);
+  background-image: url("assets/retro-tv-glass.png");
+  -unity-background-scale-mode: stretch-to-fill;
+  overflow: hidden;
+}
+
+.fmu-pss-ic {
+  flex-grow: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-pss .fmu-pss-takim {
+  font-size: 28px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  letter-spacing: 2px;
+  color: #F8F6ED;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.fmu-pss .fmu-pss-cz {
+  width: 44px;
+  height: 3px;
+  min-height: 3px;
+  margin: 6px 0 14px 0;
+  background-color: var(--hollyman-primary);
+}
+
+.fmu-pss .fmu-pss-govde {
+  flex-direction: row;
+  flex-grow: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-pss .fmu-pss-tk {
+  flex-direction: row;
+  width: 58%;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0 24px 0 -18px;
+  padding: 0;
+  border-right-width: 1px;
+  border-color: var(--hollyman-glass-border);
+}
+
+.fmu-pss .fmu-pss-sat {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px 0 18px;
+  border-right-width: 1px;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.fmu-pss .fmu-pss-sat:last-child {
+  border-right-width: 0;
+}
+
+.fmu-pss .fmu-pss-kim {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-grow: 1;
+  width: 100%;
+}
+
+.fmu-pss .fmu-pss-yuz,
+.fmu-pss .fmu-pss-yuz #PersonPicture {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  min-height: 76px;
+  max-width: 76px;
+  max-height: 76px;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-pss .fmu-pss-yuz * {
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-pss .fmu-pss-metin {
+  flex-direction: column;
+  margin: 8px 0 0 0;
+  width: 100%;
+}
+
+.fmu-pss .fmu-pss-deger {
+  font-size: 56px;
+  height: 54px;
+  min-height: 54px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  -unity-text-align: lower-left;
+  color: #F8F6ED;
+  margin: 0;
+}
+
+.fmu-pss .fmu-pss-sat:last-child .fmu-pss-deger,
+.fmu-pss .fmu-pss-puan .unity-text-element,
+.fmu-pss .fmu-pss-puan #text,
+.fmu-pss .fmu-pss-puan SIText {
+  color: #7BD389;
+}
+
+.fmu-pss .fmu-pss-puan {
+  height: 54px;
+  min-height: 54px;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.fmu-pss .fmu-pss-puan * {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-pss .fmu-pss-puan .unity-text-element,
+.fmu-pss .fmu-pss-puan #text,
+.fmu-pss .fmu-pss-puan SIText {
+  font-size: 56px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  -unity-text-align: lower-left;
+}
+
+.fmu-pss .fmu-pss-etiket {
+  margin: 4px 0 0 0;
+}
+
+.fmu-pss .fmu-pss-etiket > #text,
+.fmu-pss .fmu-pss-lig {
+  font-size: 12px;
+  -unity-font-definition: var(--typography-family-thematic);
+  letter-spacing: 1.2px;
+  color: rgba(248, 246, 237, 0.58);
+}
+
+.fmu-pss .fmu-pss-ad {
+  font-size: 18px;
+  margin: 2px 0 0 0;
+  color: #F8F6ED;
+  white-space: normal;
+  overflow: hidden;
+  max-height: 44px;
+}
+
+.fmu-pss .fmu-pss-sag {
+  flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  padding-right: 6px;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-pss .fmu-pss-lig {
+  margin: 0 0 6px 0;
+  flex-shrink: 0;
+}
+
+.fmu-pss-liste {
+  flex-grow: 1;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.fmu-pss .fmu-pss-liste #RowContent {
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  padding: 0 4px;
+  height: 36px;
+  min-height: 36px;
+  border-top-width: 1px;
+  border-color: rgba(248, 246, 237, 0.08);
+}
+
+.fmu-pss .fmu-pss-liste #AwardName {
+  width: 170px;
+  min-width: 150px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: rgba(248, 246, 237, 0.58);
+  margin: 0 10px 0 0;
+}
+
+.fmu-pss .fmu-pss-liste #WinnerRow {
+  flex-grow: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.fmu-pss .fmu-pss-liste #ValueFromStatText,
+.fmu-pss .fmu-pss-liste #ValueText {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 20px;
+  min-width: 44px;
+  margin-left: 8px;
+}
+
+/* Portal ekranı çevresindeki panelleri 17 Hollyman temasıyla temiz ve ferah tut
+   (backdrop.uss dinamik takım arka planına dokunmaz!) */
+.fmu-portal .layout-tile-interaction-button {
+  background-color: var(--hollyman-surface-dark);
+  background-image: none;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 12px;
+}
+
+.fmu-portal .layout-tile-interaction-button:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+.fmu-portal .layout-tile-interaction-button-background,
+.fmu-portal #BackgroundStyleSetter,
+.fmu-portal #layout-tile-base-container,
+.fmu-portal .tile-content,
+.fmu-portal .si-tile {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+}
+
+.fmu-portal #Tile_Border,
+.fmu-portal .surfaces-card-tile-border {
+  display: none;
+}
+
+.fmu-portal .layout-block-base-container,
+.fmu-portal .messages-tile-background {
+  background-color: var(--hollyman-surface-dark);
+  background-image: none;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 12px;
+}
+
+.fmu-portal .layout-block-base-container .states-templates-tile-content {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+}
+
+/* ============================================================================
+   Takvim → Fikstür Ekranı & Sağ Maç Detay Kartı (17 Hollyman Temasına Uyumlu)
+   Öncelik: Görsel ve yazılarda sıfır kesilme, sıfır taşma, maksimum okunaklılık
+   ============================================================================ */
+
+/* Yatay filtre çubuğu (Turnuvalar + Saha) */
+.fmu-ff-kolon {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.fmu-ff-eski {
+  display: none;
+}
+
+.fmu-ff-serit {
+  height: 40px;
+  overflow: hidden;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 0;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 8px;
+  background-color: var(--hollyman-surface-dark);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.fmu-ff-serit > BindingExpect {
+  flex-grow: 1;
+  height: 40px;
+  flex-direction: row;
+}
+
+.fmu-ff-serit #filterobjectlist {
+  flex-grow: 1;
+  height: 40px;
+}
+
+.fmu-ff-serit .unity-scroller {
+  display: none;
+}
+
+.fmu-ff-serit .virtualised-list__item,
+.fmu-ff-serit .virtualised-list__item:hover,
+.fmu-ff-serit .virtualised-list__item--odd,
+.fmu-ff-serit .virtualised-list__item--selected,
+.fmu-ff-serit .virtualised-list__item--selected:hover {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.fmu-ff-serit #filterobjectlist .streamed-list-view-item {
+  width: auto;
+  min-width: 150px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  height: 40px;
+  overflow: hidden;
+  margin-right: 14px;
+}
+
+.fmu-ff-serit .streamed-list-view-item BindingExpect {
+  flex-direction: row;
+  align-items: flex-start;
+  flex-grow: 0;
+}
+
+.fmu-ff-serit .streamed-list-view-item .sitext {
+  height: 40px;
+  -unity-text-align: middle-left;
+  translate: 0 -5px;
+  font-size: var(--typography-size-12);
+  color: var(--colours-ui-text-soft);
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.fmu-ff-serit StreamedObjectList StreamedObjectList {
+  height: 300px;
+  align-self: flex-start;
+  flex-grow: 0;
+  width: auto;
+}
+
+.fmu-ff-serit #filterobjectlist .virtualised-list__view .virtualised-list__view {
+  flex-direction: row;
+}
+
+.fmu-ff-serit #filterobjectlist .virtualised-list__view .virtualised-list__view .streamed-list-view-item {
+  width: auto;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 0;
+  height: 40px;
+  margin-right: 10px;
+}
+
+.fmu-ff-serit #filterobjectlist .virtualised-list__view .virtualised-list__view BindingExpect {
+  align-items: center;
+}
+
+.fmu-ff-serit #filterobjectlist .virtualised-list__view .virtualised-list__view .sitext {
+  height: auto;
+  translate: 0 0;
+  font-size: var(--typography-size-13);
+  color: var(--colours-ui-text-strong);
+  margin-right: 0;
+  margin-left: 5px;
+}
+
+/* Fikstür konteynerleri: iç içe gereksiz çerçeveleri temizle */
+#CalendarToolFixtures .siblock-border,
+#CalendarToolFixtures .si-tile,
+#CalendarToolFixtures .tile-content,
+#CalendarToolFixtures #BackgroundStyleSetter,
+#CalendarToolFixtures .layout-tile-base-container,
+#CalendarToolFixtures .layout-tile-interaction-button,
+#CalendarToolFixtures .layout-tile-interaction-button-background,
+#CalendarToolFixtures .layout-block-base-container,
+#FixtureTeamBody,
+#CalendarFixtures,
+#FixtureTeamBody > *,
+#CalendarFixtures > *,
+.siblock-border#FixtureTeamBody,
+.siblock-border#CalendarFixtures,
+#CalendarFixtures BlockElement,
+#CalendarFixtures BlockElement > TemplateContainer,
+#CalendarFixtures BlockElement > TemplateContainer > ComponentElement,
+#FixtureTeamBody BlockElement,
+#FixtureTeamBody BlockElement > TemplateContainer,
+#FixtureTeamBody BlockElement > TemplateContainer > ComponentElement,
+#BindableSwitchElement_Fixture.border-color-layout-modules-block-border-colour {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+  border-radius: 0;
+}
+
+/* Sol Fikstür Listesi: ferah satırlar, sıfır arma/yazı kesilmesi */
+#FixturesTable .streamed-table__row > ComponentElement {
+  position: relative;
+}
+
+#FixturesTable #Cells {
+  position: relative;
+  height: 46px;
+  min-height: 46px;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+  border-left-width: 3px;
+  border-left-color: rgba(0, 0, 0, 0);
+}
+
+#FixturesTable .virtualised-list__item--selected #Cells {
+  background-color: var(--hollyman-surface-raised);
+  border-left-color: var(--hollyman-primary);
+}
+
+#FixturesTable #ShowMonth {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+#FixturesTable #Month {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: var(--typography-size-13);
+  letter-spacing: 0.8px;
+  color: var(--colours-ui-text-strong);
+}
+
+#FixturesTable .padding-left-global-padding-small.padding-right-global-padding-extra-small > .sitext,
+#FixturesTable .streamed-table__cell > .data_display-table-cell-default-default-type-1---text-basic-space-regular-accent-false-orientation-default-selected-false .sitext {
+  font-size: var(--typography-size-12);
+  color: var(--colours-ui-text-soft);
+}
+
+#FixturesTable #ClubLink {
+  align-items: center;
+}
+
+#FixturesTable #ClubLink .club-icon-small,
+#FixturesTable #ClubLink #ClubImage {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+#FixturesTable #ClubLink #primary-text {
+  font-size: var(--typography-size-13);
+  -unity-font-style: bold;
+  margin-left: 5px;
+  color: var(--colours-ui-text-strong);
+}
+
+/* Armaların kesilmesini engelleyen overflow koruması */
+#FixturesTable .streamed-table__cell,
+#FixturesTable .streamed-table__cell > BindingExpect,
+#FixturesTable .streamed-table__cell ComponentElement,
+#FixturesTable .streamed-table__cell TemplateContainer,
+#FixturesTable .streamed-table__cell BindingRemapper,
+#FixturesTable .streamed-table__cell BindableSwitchElement,
+#FixturesTable .streamed-table__cell BindingExpect,
+#FixturesTable #ClubLink,
+#FixturesTable #ClubLink > *,
+#FixturesTable .club-icon-small {
+  overflow: visible;
+}
+
+/* Rakip adının altındaki 2. satır (golcüler / "3 gün sonra") */
+#FixturesTable .streamed-table__cell.padding-horizontal-global-padding-regular > BindingExpect.justify-content-center {
+  translate: 0 -7px;
+}
+
+#FixturesTable .fmu-fx-golcu,
+#FixturesTable .fmu-fx-gun {
+  position: absolute;
+  left: 302px;
+  top: auto;
+  bottom: 5px;
+  max-width: 320px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--typography-size-10);
+  color: var(--colours-ui-text-soft);
+  -unity-font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#FixturesTable .fmu-fx-gunkap {
+  position: absolute;
+  left: 302px;
+  top: auto;
+  bottom: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+#FixturesTable .fmu-fx-gunkap .fmu-fx-gun {
+  position: relative;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+/* Saha (E/D) rozeti */
+#FixturesTable .streamed-table__cell > ComponentElement > TemplateContainer > .data_display-table-cell-default-default-type-1---text-basic-space-regular-accent-false-orientation-default-selected-false > SIVisible {
+  border-width: 0;
+  background-color: var(--colours-alpha-light-12);
+  border-radius: 4px;
+  padding: 2px 7px;
+  justify-content: center;
+}
+
+#FixturesTable .streamed-table__cell > ComponentElement > TemplateContainer > .data_display-table-cell-default-default-type-1---text-basic-space-regular-accent-false-orientation-default-selected-false > SIVisible .sitext {
+  font-size: var(--typography-size-10);
+  color: var(--colours-ui-text-soft);
+}
+
+/* Skor hapı (alt çizgi gizli, net G/B/M renk tonları) */
+#FixturesTable .cell-text-underline,
+#FixturesTable #CellButton #Underline,
+#FixturesTable #CellButton:hover #Underline {
+  display: none;
+  height: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+#FixturesTable #CellButton {
+  width: 56px;
+  min-width: 56px;
+  height: 24px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+}
+
+#FixturesTable #CellButton > * {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+}
+
+#FixturesTable #CellButton #IconStyleSetter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-left-width: 0;
+  border-radius: 6px;
+  background-image: none;
+  background-color: rgba(160, 168, 184, 0.22);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-win_small {
+  background-color: rgba(64, 188, 96, 0.28);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-draw_small {
+  background-color: rgba(160, 168, 184, 0.22);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-defeat_small {
+  background-color: rgba(224, 84, 92, 0.28);
+}
+
+#FixturesTable #CellButton #primary-text,
+#FixturesTable #CellButton .sitext {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: var(--typography-size-14);
+  color: #F8F6ED;
+  -unity-text-align: middle-center;
+  margin: 0;
+  flex-grow: 1;
+}
+
+/* Sağ Maç Detay Kartı: tema uyumlu koyu cam kart + stadyum başlığı + kesilmeyen sayılar */
+.fmu-kf-kart {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fmu-kf-kart > .tifo-dm {
+  display: none;
+}
+
+.fmu-kf-kart > #Header,
+.fmu-kf-ust {
+  height: 184px;
+  min-height: 184px;
+  background-color: var(--hollyman-surface-dark);
+  overflow: hidden;
+}
+
+.fmu-kf-ust .calendar-fixture-card,
+.fmu-kf-ust SIGradient {
+  display: none;
+}
+
+.fmu-kf-stad {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  -unity-background-scale-mode: scale-and-crop;
+  opacity: 0.34;
+}
+
+.fmu-kf-ic {
+  justify-content: flex-start;
+  align-items: center;
+  padding: 12px 16px 12px 16px;
+  min-height: 184px;
+}
+
+.fmu-kf-meta,
+.fmu-kf-meta2 {
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  margin: 0 0 2px 0;
+}
+
+.fmu-kf-meta2 {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.fmu-kf-meta .sitext,
+.fmu-kf-meta2 .sitext {
+  font-size: 12px;
+  color: rgba(248, 246, 237, 0.80);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-kf-meta2 #AttendanceVisible,
+.fmu-kf-meta2 #WeatherVisible,
+.fmu-kf-meta2 #Logo {
+  display: none;
+}
+
+.fmu-kf-takim {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 10px;
+  flex-grow: 0;
+}
+
+.fmu-kf-tk {
+  flex-direction: column;
+  align-items: center;
+  width: 37%;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.fmu-kf-tk #HomeTeamName,
+.fmu-kf-tk #AwayTeamName,
+#FixtureTeamBody #HomeTeamName,
+#FixtureTeamBody #AwayTeamName {
+  flex-grow: 0;
+  flex-shrink: 1;
+  max-width: 100%;
+  margin: 6px 0 0 0;
+  padding: 0;
+  font-size: 18px;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+}
+
+.fmu-kf-skor {
+  flex-grow: 1;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  margin-top: 0;
+  padding: 0;
+}
+
+#ResultLinkableText {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 42px;
+  color: #F8F6ED;
+}
+
+#FixtureTeamBody #KickoffTimeText {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 32px;
+  color: #F8F6ED;
+}
+
+.fmu-kf-skor #ResultLinkableText,
+.fmu-kf-skor #KickoffTimeText {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+#FixtureTeamBody #ContextTeamNews,
+#FixtureTeamBody #OpponentTeamNews {
+  -unity-font-definition: var(--typography-family-thematic);
+  font-size: var(--typography-size-12);
+  letter-spacing: 0.8px;
+  color: var(--colours-ui-text-soft);
+}
+
+/* Golcüler: skorun tam altında simetrik iki sütun */
+.fmu-kf-gol,
+.fmu-kf-gol > #KeyEvents {
+  align-self: stretch;
+  width: 100%;
+}
+
+.fmu-kf-gol > #KeyEvents > ComponentElement {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.fmu-kf-gol > #KeyEvents > ComponentElement .fixture-home-team {
+  align-self: flex-end;
+}
+
+.fmu-kf-gol > #KeyEvents > ComponentElement .fixture-away-team {
+  align-self: flex-start;
+}
+
+/* Kart gövdesi: solda istatistikler + Maçın Oyuncusu, sağda oyuncu puanları */
+.fmu-kf-govde {
+  flex-direction: row;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+  border-top-width: 1px;
+  border-top-color: var(--hollyman-glass-border);
+  margin-top: 4px;
+}
+
+.fmu-kf {
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 10px 20px 14px 20px;
+}
+
+.fmu-kf-govde > .fmu-kf {
+  width: 50%;
+  min-width: 0;
+  flex-shrink: 0;
+  padding: 12px 22px 14px 22px;
+  border-right-width: 1px;
+  border-right-color: var(--hollyman-glass-border);
+}
+
+.fmu-kf-govde > .fmu-kf-puan {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 8px;
+  padding-right: 8px;
+}
+
+.fmu-kf-puan #PlayerRatings {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.fmu-kf .fmu-kf-bas {
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: var(--colours-ui-text-soft);
+  margin: 0 0 8px 0;
+  padding: 0;
+  -unity-text-align: middle-center;
+}
+
+.fmu-kf .fmu-kf-sat {
+  flex-direction: row;
+  align-items: center;
+  height: 26px;
+  min-height: 26px;
+}
+
+.fmu-kf .fmu-kf-ev {
+  flex-direction: row;
+  align-items: flex-end;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.fmu-kf .fmu-kf-dep {
+  flex-direction: row;
+  align-items: flex-end;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.fmu-kf .fmu-kf-e {
+  font-size: 12px;
+  color: var(--colours-ui-text-soft);
+  margin: 0 6px;
+  padding: 0;
+  flex-shrink: 0;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+}
+
+/* İstatistik rakamları: ASLA '...' ile kesilmez */
+.fmu-kf .fmu-kf-n {
+  font-size: 16px;
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  color: var(--colours-ui-text-strong);
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.fmu-kf .fmu-kf-ek {
+  font-size: 12px;
+  color: var(--colours-ui-text-soft);
+  margin: 0 1px 1px 1px;
+  padding: 0;
+  white-space: pre;
+}
+
+.fmu-kf .fmu-kf-rm {
+  flex-direction: column;
+  align-self: stretch;
+  flex-grow: 0;
+}
+
+.fmu-kf .fmu-kf-cubuk {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  align-self: stretch;
+  flex-shrink: 0;
+  height: 4px;
+  min-height: 4px;
+  margin: 0 0 8px 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: var(--colours-alpha-light-12);
+}
+
+.fmu-kf .fmu-kf-cubuk * {
+  border-width: 0;
+}
+
+.fmu-kf .fmu-kf-cubuk .progress-bar-value,
+.fmu-kf .fmu-kf-cubuk .unity-progress-bar__progress {
+  background-color: var(--hollyman-primary);
+  border-radius: 2px;
+}
+
+.fmu-kf .fmu-kf-cubuk .progress-bar-track,
+.fmu-kf .fmu-kf-cubuk .unity-progress-bar__background {
+  background-color: rgba(0, 0, 0, 0);
+  height: 4px;
+  min-height: 4px;
+}
+
+.fmu-kf .fmu-kf-cubuk .unity-progress-bar__title-container {
+  display: none;
+}
+
+/* Maçın Oyuncusu kartı: aktif Hollyman tema rengiyle sol şerit */
+.fmu-kf .fmu-kf-alt {
+  flex-direction: row;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-top-width: 0;
+  border-left-width: 3px;
+  border-left-color: var(--hollyman-primary);
+  border-radius: 6px;
+  background-color: var(--colours-alpha-light-8);
+}
+
+.fmu-kf .fmu-kf-bil {
+  flex-direction: column;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fmu-kf .fmu-kf-bil-e {
+  font-size: 11px;
+  color: var(--colours-ui-text-soft);
+  margin: 0 0 2px 0;
+  padding: 0;
+}
+
+.fmu-kf .fmu-kf-bil-d {
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.fmu-kf .fmu-kf-bil-d .fmu-kf-n {
+  font-size: 15px;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fmu-kf .fmu-kf-kun {
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.fmu-kf .fmu-kf-kun .fmu-kf-n {
+  font-size: 14px;
+  -unity-font-definition: var(--typography-family-primary);
+  -unity-font-style: normal;
+  color: var(--colours-ui-text-strong);
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fmu-kf .fmu-kf-kun .fmu-kf-ek {
+  margin-bottom: 0;
+}

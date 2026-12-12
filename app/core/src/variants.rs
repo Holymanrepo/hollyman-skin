@@ -16,6 +16,18 @@ use crate::state::State;
 use crate::util;
 
 pub const DEFAULT_VARIANT: &str = "hollyman-crown-gold";
+pub const DEFAULT_PITCH: &str = "pitch-1";
+
+pub const PITCH_IDS: &[&str] = &[
+    "fm-default",
+    "pitch-1",
+    "pitch-2",
+    "pitch-3",
+    "pitch-4",
+    "pitch-5",
+    "pitch-6",
+    "pitch-7",
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -66,6 +78,7 @@ pub struct ThemeVariant {
 #[serde(rename_all = "camelCase")]
 pub struct VariantStatus {
     pub active: String,
+    pub active_pitch: String,
     pub skin_installed: bool,
     pub variants: Vec<ThemeVariant>,
 }
@@ -431,8 +444,13 @@ pub fn status(ctx: &Context<'_>) -> VariantStatus {
         .active_variant
         .filter(|s| find(s).is_some())
         .unwrap_or_else(|| DEFAULT_VARIANT.to_string());
+    let active_pitch = state
+        .active_pitch
+        .filter(|p| PITCH_IDS.contains(&p.as_str()))
+        .unwrap_or_else(|| DEFAULT_PITCH.to_string());
     VariantStatus {
         active,
+        active_pitch,
         skin_installed,
         variants: all(),
     }
@@ -847,7 +865,70 @@ pub fn write_variant_files(skin_dir: &Path, variant: &ThemeVariant, state: &mut 
             update_recorded_hash(state, "main-menu.uss", &util::sha256_bytes(&menu_bytes));
         }
     }
+
+    // Preserve user's chosen default tactics pitch across installs/variant switches
+    let pitch_id = state
+        .active_pitch
+        .as_deref()
+        .filter(|p| PITCH_IDS.contains(p))
+        .unwrap_or(DEFAULT_PITCH);
+    write_pitch_file(skin_dir, pitch_id, state)?;
     Ok(())
+}
+
+/// Renders `pitch.uss` so the user's chosen tactics pitch is active on every FM27 launch
+/// without needing BepInEx, while keeping the in-game bottom-right switcher working for all 8 pitches.
+pub fn render_pitch_uss(pitch_id: &str) -> String {
+    let (bg_col, bg_img, line_col) = match pitch_id {
+        "fm-default" => ("var(--hollyman-surface-dark)", "none", "rgba(216, 228, 240, 0.36)"),
+        "pitch-2" => ("rgb(24, 66, 38)", "url(\"assets/tactics-pitch-2.png\")", "rgba(218, 238, 222, 0.46)"),
+        "pitch-3" => ("rgb(22, 62, 36)", "url(\"assets/tactics-pitch-3.png\")", "rgba(218, 240, 222, 0.48)"),
+        "pitch-4" => ("rgb(14, 42, 26)", "url(\"assets/tactics-pitch-4.png\")", "rgba(206, 232, 214, 0.44)"),
+        "pitch-5" => ("rgb(32, 84, 44)", "url(\"assets/tactics-pitch-5.png\")", "rgba(235, 248, 235, 0.52)"),
+        "pitch-6" => ("rgb(19, 58, 36)", "url(\"assets/tactics-pitch-6.png\")", "rgba(216, 238, 222, 0.46)"),
+        "pitch-7" => ("rgb(18, 46, 32)", "url(\"assets/tactics-pitch-7.png\")", "rgba(210, 234, 218, 0.42)"),
+        _ => ("rgb(20, 56, 33)", "url(\"assets/tactics-pitch-1.png\")", "rgba(214, 236, 218, 0.46)"),
+    };
+    format!(
+        "/* Hollyman Skin — Default Tactics Pitch ({pitch_id}) */\n\
+.tactics-pitch-block,\n\
+.tactics-collapsable-pitch-grass-colour,\n\
+.rr-rj2ptib .tactics-pitch-block,\n\
+.rr-rj2ptib .tactics-collapsable-pitch-grass-colour {{\n\
+  background-color: {bg_col};\n\
+  background-image: {bg_img};\n\
+  -unity-background-scale-mode: scale-and-crop;\n\
+  --pitch-line-color: {line_col};\n\
+}}\n"
+    )
+}
+
+pub fn write_pitch_file(skin_dir: &Path, pitch_id: &str, state: &mut State) -> Result<()> {
+    let pitch_path = skin_dir.join("pitch.uss");
+    let bytes = render_pitch_uss(pitch_id).into_bytes();
+    util::write_atomic(&pitch_path, &bytes)?;
+    update_recorded_hash(state, "pitch.uss", &util::sha256_bytes(&bytes));
+    Ok(())
+}
+
+/// Applies the chosen default tactics pitch to `skin/hollyman-27/pitch.uss` and persists it in state.
+pub fn apply_pitch(ctx: &Context<'_>, pitch_id: &str) -> Result<VariantStatus> {
+    if !PITCH_IDS.contains(&pitch_id) {
+        return Err(Error::other(format!("Unknown tactics pitch preset: {pitch_id}")));
+    }
+    let mut state = State::load(&ctx.dirs);
+    state.active_pitch = Some(pitch_id.to_string());
+
+    if let Some(user_dir) = state.user_dir.clone() {
+        let skin_dir = plan::skin_dir(&user_dir);
+        if skin_dir.is_dir() && !plan::is_dev_copy(&skin_dir) {
+            write_pitch_file(&skin_dir, pitch_id, &mut state)?;
+            ctx.log(format!("Applied default tactics pitch '{pitch_id}' to {}", skin_dir.display()));
+        }
+    }
+
+    state.save(&ctx.dirs)?;
+    Ok(status(ctx))
 }
 
 fn swap_intro_panel_bg(uss: &str, menu_bg: &str, menu_tint: &str) -> String {

@@ -1,7 +1,7 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "Sheets": [
     "styles/theme.uss",
     "styles/base.uss",

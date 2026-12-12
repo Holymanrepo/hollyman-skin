@@ -2,6 +2,11 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.2.3] - 2026-12-12
+
+### Fixed
+- **Kulüp Profili → Tesisler Stadyum Düzeni:** Tesisler sayfasındaki stadyum fotoğrafının (`#single-stadium-container > .fmu-stad-resim`) alttaki stadyum bilgilerini sıkıştırıp üst üste bindirmesi giderildi; görsel üstte temiz `200px` yuvarlatılmış banner olarak sabitlendi, altındaki tüm stadyum bilgileri okunaklı hale getirildi.
+
 ## [1.2.2] - 2026-12-12
 
 ### Added & Fixed

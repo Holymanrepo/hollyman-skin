@@ -2,6 +2,13 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.2.4] - 2026-12-12
+
+### Added & Improved
+- **Portal → Genel Bakış: Retro CRT Televizyon İçinde Gelecek Maç Ekranı:** Yalnızca ana Portal ekranındaki gelecek maç kartı, ceviz ahşap kasalı, kırmızı LED + `CH 27` ekranlı, VHF/UHF döner düğmeli ve hoparlör ızgaralı orijinal **Retro CRT TV** (`assets/retro-tv-frame.png` + `assets/retro-tv-glass.png`) içerisine entegre edildi. Stadyum arka planı, 2 satır taşma korumalı takım adları, armalar, saat, 5'li form rozetleri (`form-win/draw/loss.png`), maç oranları, hava durumu, hakem ve sezon arası fallback görünümü tüm 17 temada sıfır kesilmeyle çalışır.
+- **Takvim → Fikstür & Sağ Maç Detay Kartı (17 Temaya Uyumlu):** Üstte yatay Turnuva/Saha filtre şeridi, solda ferah 46px fikstür listesi (kesilmeyen kulüp armaları, golcüler/kalan gün, G/B/M sonuç hapları, seçili satır vurgu şeridi) ve sağda 11+9 geniş ızgaralı **Maç Detay Kartı** (stadyum başlığı, simetrik golcüler, asla `...` ile kesilmeyen istatistik rakamları, tema renkli Maçın Oyuncusu kutusu ve tam boy oyuncu puanları) eklendi.
+- **Taktik Ekranı: Biçilmiş Yeşil Çim Saha + Oyuncu Yüz Portreleri + Tema Uyumlu Çerçeveler:** FM27'nin sabit camgöbeği taktik panelleri tüm 17 Hollyman temasına uyarlandı; koyu zümrüt yeşili biçilmiş stadyum çimi (`assets/tactics-pitch.png`), dengeli mevki rozetleri ve saha üzerinde kulüp formasıyla yan yana **oyuncu yüz portreleri** eklendi.
+
 ## [1.2.3] - 2026-12-12
 
 ### Fixed

@@ -181,6 +181,14 @@ pub fn apply_club_overview(
             }
         };
 
+        // Look up any earlier clean vanilla backup so upgrading an already-patched object
+        // (e.g. v1.2.4 -> v1.2.5 ClubSiteBlock layout swap) can re-derive cleanly from vanilla.
+        let existing_backup = state
+            .placed(&bundle_patch.name)
+            .and_then(|placed| placed.backup.clone())
+            .filter(|hash| ctx.dirs.backup_file(ctx.platform, hash).is_file());
+        let mut backup_bundle: Option<(FsBundle, usize)> = None;
+
         let mut all_patched = true;
         let mut all_compatible = true;
         let mut replacements: HashMap<i64, Vec<u8>> = HashMap::new();
@@ -195,11 +203,36 @@ pub fn apply_club_overview(
                 continue;
             }
             all_patched = false;
-            if cur_sha != obj_patch.original_sha {
+            let patched_obj = if cur_sha == obj_patch.original_sha {
+                apply_delta(obj_bytes, &obj_patch.delta)?
+            } else if let Some(ref bk_hash) = existing_backup {
+                if backup_bundle.is_none() {
+                    let bk_raw = fs::read(ctx.dirs.backup_file(ctx.platform, bk_hash))
+                        .ctx(|| format!("Could not read backup for {}", bundle_patch.name))?;
+                    let bk_fs = FsBundle::parse(&bk_raw)?;
+                    let bk_ci = bk_fs.cab_node_index()?;
+                    let bk_sz = bk_fs.nodes[bk_ci].size as usize;
+                    if bk_fs.nodes[bk_ci].offset != 0 || bk_sz > bk_fs.data.len() {
+                        all_compatible = false;
+                        break;
+                    }
+                    backup_bundle = Some((bk_fs, bk_sz));
+                }
+                let (ref bk_fs, bk_sz) = *backup_bundle.as_ref().unwrap();
+                let bk_sf = SerializedFile::parse(&bk_fs.data[..bk_sz])?;
+                let Some(bk_obj) = bk_sf.object_bytes(obj_patch.path_id) else {
+                    all_compatible = false;
+                    break;
+                };
+                if sha256_array(bk_obj) != obj_patch.original_sha {
+                    all_compatible = false;
+                    break;
+                }
+                apply_delta(bk_obj, &obj_patch.delta)?
+            } else {
                 all_compatible = false;
                 break;
-            }
-            let patched_obj = apply_delta(obj_bytes, &obj_patch.delta)?;
+            };
             if sha256_array(&patched_obj) != obj_patch.result_sha {
                 return Err(Error::other(format!(
                     "Club Overview patch verification failed for {} (PathID {}).",
@@ -222,11 +255,6 @@ pub fn apply_club_overview(
             continue;
         }
 
-        // Preserve any earlier clean vanilla backup if upgrading from an older Hollyman patch.
-        let existing_backup = state
-            .placed(&bundle_patch.name)
-            .and_then(|placed| placed.backup.clone())
-            .filter(|hash| ctx.dirs.backup_file(ctx.platform, hash).is_file());
         let backup_hash = if let Some(prev) = existing_backup {
             prev
         } else {
@@ -850,6 +878,6 @@ mod tests {
         let set = PatchSet::parse(EMBEDDED_PATCH).expect("embedded patch parses");
         assert_eq!(set.bundles.len(), 3);
         let total: usize = set.bundles.iter().map(|b| b.objects.len()).sum();
-        assert_eq!(total, 23);
+        assert_eq!(total, 33);
     }
 }

@@ -30,6 +30,9 @@ pub struct State {
     /// Selected colour/club theme variant slug (e.g. `hollyman-crown-gold`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub active_variant: Option<String>,
+    /// Selected default tactics pitch preset (`fm-default` or `pitch-1`..`pitch-7`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_pitch: Option<String>,
     /// Whether the 25-league fixture art stylesheet is enabled.
     #[serde(default = "default_true")]
     pub fixture_art_enabled: bool,
@@ -48,6 +51,7 @@ impl Default for State {
             installed: None,
             trophy_dirs: Vec::new(),
             active_variant: None,
+            active_pitch: None,
             fixture_art_enabled: true,
         }
     }

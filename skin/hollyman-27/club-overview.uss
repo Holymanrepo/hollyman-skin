@@ -35,14 +35,14 @@
   display: none;
 }
 
-/* ---- Sol Sütun (30%): Stadyum (üst) + Şehir (alt) ---- */
+/* ---- Sol Sütun (28%): Eşit Ölçülü Stadyum (üst %50) + Şehir (alt %50) — 3D Tema Çerçeveli ---- */
 .fmu-kg-sol {
   flex-grow: 0;
   flex-shrink: 0;
-  flex-basis: 30%;
-  width: 30%;
-  min-width: 30%;
-  max-width: 30%;
+  flex-basis: 28%;
+  width: 28%;
+  min-width: 28%;
+  max-width: 28%;
   height: auto;
   flex-direction: column;
   margin: 0;
@@ -54,25 +54,36 @@
   display: none;
 }
 
-/* Stadyum kartı */
+/* Stadyum kartı (üst %50 — Şehir kartı ile birebir aynı ölçü & 3D tema çerçevesi) */
 .fmu-kg-sol > .fmu-kulup-sag-ust {
   position: relative;
-  flex-grow: 0;
-  flex-shrink: 0;
-  flex-basis: auto;
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
   width: 100%;
-  height: 244px;
-  min-height: 244px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
   margin: 0;
   padding: 0;
-  border-width: 0;
-  background-color: rgba(0, 0, 0, 0);
+  border-radius: 14px;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-right-width: 6px;
+  border-bottom-width: 7px;
+  border-top-color: var(--hollyman-primary);
+  border-left-color: var(--hollyman-primary);
+  border-right-color: rgba(4, 6, 12, 0.88);
+  border-bottom-color: rgba(4, 6, 12, 0.95);
+  background-color: var(--hollyman-surface);
   background-image: none;
+  overflow: hidden;
 }
 
 .fmu-kg-sol > .fmu-kulup-sag-ust > .fmu-kulup-ust {
   width: 100%;
   height: 100%;
+  flex-grow: 1;
   margin: 0;
   padding: 0;
   border-width: 0;
@@ -82,6 +93,9 @@
 
 .fmu-kulup-ust #Frame,
 .fmu-kulup-sag-ust > .fmu-kulup-ust #Frame.border-color-layout-modules-block-border-colour {
+  width: 100%;
+  height: 100%;
+  flex-grow: 1;
   background-color: rgba(0, 0, 0, 0);
   background-image: none;
   border-width: 0;
@@ -91,10 +105,12 @@
 
 .fmu-kulup-ust #single-stadium-container {
   position: relative;
-  border-radius: 12px;
+  width: 100%;
+  height: 100%;
+  flex-grow: 1;
+  border-radius: 9px;
   overflow: hidden;
-  border-width: 1px;
-  border-color: var(--hollyman-glass-border);
+  border-width: 0;
   background-color: var(--hollyman-surface);
   background-image: url("assets/stadium-fallback.png");
   -unity-background-scale-mode: scale-and-crop;
@@ -130,14 +146,15 @@
   min-height: 0;
 }
 
+/* Kulüp → Genel Bakış Stadyum fotoğrafı: çerçeveyi 4 kenardan sıfır boşlukla tam doldurur */
 .fmu-kulup-ust #single-stadium-container > .fmu-stad-resim {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -40%;
-  right: -40%;
-  width: auto;
-  height: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   max-height: none;
   margin-bottom: 0;
@@ -149,6 +166,10 @@
   background-position-y: center;
 }
 
+/* Genel Bakış Stadyum kartındaki fazlalık başlık ("Stadyum | Kiralık") ve "İsim" etiketini gizle */
+.fmu-kulup-ust #single-stadium-container > #container-header,
+.fmu-kulup-ust #single-stadium-container > #layout-divider-solid-horizontal-1,
+.fmu-kulup-ust #name > #left-side,
 .fmu-kulup-ust #stadium-plans,
 .fmu-kulup-ust #rent,
 .fmu-kulup-ust #year-rebuilt,
@@ -160,14 +181,20 @@
   display: none;
 }
 
+/* Stadyum 3D iç çerçeve gölgesi + alt karartma + çakışmasız stadyum adı */
 .fmu-kg-sol .fmu-kulup-ust #single-stadium-container > #container-main {
   position: absolute;
   left: 0;
+  top: 0;
   right: 0;
-  bottom: -10px;
-  padding: 96px 18px 14px 18px;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0 116px 14px 16px;
   background-color: rgba(0, 0, 0, 0);
-  background-image: url("assets/card-bottom-scrim.png");
+  background-image: url("assets/card-3d-overlay.png");
   -unity-background-scale-mode: stretch-to-fill;
 }
 
@@ -177,7 +204,12 @@
 
 .fmu-kg-sol .fmu-kulup-ust #single-stadium-container > #container-main > #name {
   display: flex;
-  margin-top: 0;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
 }
 
 .fmu-kulup-ust #name .primary-text-colour,
@@ -189,13 +221,14 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.90);
 }
 
 /* Stadyum kartı sağ alt: Antrenman & Altyapı puanları */
 .fmu-kulup-sag-ust > .fmu-kg-tesis2 {
   position: absolute;
-  right: 22px;
-  bottom: 16px;
+  right: 14px;
+  bottom: 12px;
   width: auto;
   margin: 0;
   padding: 0;
@@ -210,7 +243,7 @@
   flex-basis: auto;
   align-items: flex-end;
   justify-content: flex-end;
-  margin: 0 0 0 18px;
+  margin: 0 0 0 14px;
   padding: 0;
   border-left-width: 0;
   background-color: rgba(0, 0, 0, 0);
@@ -218,10 +251,11 @@
 
 .fmu-kulup-sag-ust > .fmu-kg-tesis2 .fmu-kg-tesis2-et {
   font-size: var(--typography-size-10);
-  color: rgba(235, 242, 250, 0.72);
+  color: rgba(235, 242, 250, 0.78);
   -unity-text-align: middle-right;
   white-space: nowrap;
   margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.90);
 }
 
 .fmu-kulup-sag-ust > .fmu-kg-tesis2 .fmu-kg-tesis2-sayi {
@@ -230,37 +264,49 @@
   color: var(--hollyman-primary);
   -unity-text-align: middle-right;
   margin: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.90);
 }
 
 .fmu-kulup-sag-ust > .fmu-kg-forma {
   display: none;
 }
 
-/* Şehir kartı (Sol sütun alt) */
+/* Şehir kartı (alt %50 — Stadyum kartı ile birebir aynı ölçü & 3D tema çerçevesi) */
 .fmu-kg-sol > .fmu-kg-sehir {
   position: relative;
   flex-grow: 1;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  flex-basis: 0;
   width: 100%;
-  min-height: 226px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
   margin: 14px 0 0 0;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 14px;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-right-width: 6px;
+  border-bottom-width: 7px;
+  border-top-color: var(--hollyman-primary);
+  border-left-color: var(--hollyman-primary);
+  border-right-color: rgba(4, 6, 12, 0.88);
+  border-bottom-color: rgba(4, 6, 12, 0.95);
   overflow: hidden;
-  border-width: 1px;
-  border-color: var(--hollyman-glass-border);
   background-color: var(--hollyman-surface);
 }
 
 .fmu-kg-sehir > .fmu-kg-sehir-ad {
   position: absolute;
   left: 0;
+  top: 0;
   right: 0;
   bottom: 0;
-  height: 44%;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  padding: 0 18px 14px 18px;
-  background-image: url("assets/card-bottom-scrim.png");
+  padding: 0 16px 14px 16px;
+  background-image: url("assets/card-3d-overlay.png");
   -unity-background-scale-mode: stretch-to-fill;
   -unity-text-align: lower-left;
   font-size: var(--typography-size-18);
@@ -271,6 +317,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.90);
 }
 
 .fmu-kg-sehir > .fmu-kg-sehir-ad #Underline,
@@ -355,14 +402,14 @@
   min-height: 0;
 }
 
-/* ---- Orta Sütun (Esnek ~40%): Hollyman Koyu Modern Kupa Vitrini / Hedefler / Finans ---- */
+/* ---- Sağ Sütun (36%): Hollyman Koyu Modern Kupa Vitrini / Hedefler / Finans ---- */
 .fmu-kulup-blok .fmu-kg-kupa-panel {
-  flex-grow: 1;
-  flex-shrink: 1;
-  flex-basis: 0;
-  width: auto;
-  min-width: 0;
-  max-width: none;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: 36%;
+  width: 36%;
+  min-width: 36%;
+  max-width: 36%;
   height: auto;
   min-height: 0;
   margin: 0;
@@ -641,18 +688,21 @@
   border-top-color: var(--hollyman-glass-border);
 }
 
-/* ---- Sağ Sütun (30%): As Takım Kadrosu / Lig Tablosu / Fikstürler ---- */
+/* ---- Orta Sütun (Esnek ~36%): As Takım Kadrosu / Lig Tablosu / Fikstürler ---- */
 .fmu-kulup-sag {
-  flex-grow: 0;
-  flex-shrink: 0;
-  flex-basis: 30%;
-  width: 30%;
-  min-width: 30%;
-  max-width: 30%;
-  margin-left: 18px;
-  padding-left: 18px;
-  border-left-width: 1px;
-  border-left-color: var(--hollyman-glass-border);
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 18px;
+  padding-left: 0;
+  padding-right: 18px;
+  border-left-width: 0;
+  border-right-width: 1px;
+  border-right-color: var(--hollyman-glass-border);
 }
 
 .fmu-kulup-sag > .fmu-kg-sag-panel {
@@ -1168,12 +1218,307 @@
   height: 34px;
 }
 
-/* Kombine saha kartında ekstra krampon ikonlarını gizle (temiz görünüm) */
-.fmu-ayak-sol,
-.fmu-ayak-sag,
+/* ============================================================================
+   Taktik · Oyuncu Ayak Gücü Görseli (1-A: Mevcut Yüz + Forma Yan Yana Korunur)
+   Tüm 4 sekmede (Tümü, Topa Sahipken, Top Rakipteyken, İkisi de) çalışır.
+   6 kademeli trafik ışığı rengi: Çok Güçlü Yeşil → Makul Sarı → Zayıf Kırmızı
+   ============================================================================ */
+
+/* Tümü sekmesi: yıldız satırının tam sol ve sağ köşesine sıfır çakışmayla yerleştir */
+.tactics-visualiser-player-role-ability {
+  position: relative;
+  width: 100%;
+  justify-content: center;
+  overflow: visible;
+}
+
 .fmu-ayak-s,
 .fmu-ayak-g {
+  display: flex;
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  min-height: 15px;
+  background-color: rgba(10, 16, 28, 0.78);
+  border-radius: 4px;
+  border-width: 0;
+  -unity-background-scale-mode: scale-to-fit;
+  --unity-image-tint-color: rgba(0, 0, 0, 0);
+}
+
+.fmu-ayak-s {
+  margin-left: -46px;
+  background-image: url("assets/foot-left.png");
+}
+
+.fmu-ayak-g {
+  margin-left: 31px;
+  background-image: url("assets/foot-right.png");
+}
+
+/* Tümü sekmesinde (koyu oyuncu kartı içi, yıldızların sol ve sağında) */
+.tactics-visualiser-player-role-ability > .fmu-ayak-s,
+.tactics-visualiser-player-role-ability > .fmu-ayak-g {
+  top: 0;
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  margin-left: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-radius: 0;
+}
+
+.tactics-visualiser-player-role-ability > .fmu-ayak-s {
+  left: 2px;
+  right: auto;
+}
+
+.tactics-visualiser-player-role-ability > .fmu-ayak-g {
+  left: auto;
+  right: 2px;
+}
+
+/* 6 Kademeli Trafik Işığı Renkleri (FM27 FootednessDataCollection StyleClass) */
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-very-high,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-very-high {
+  -unity-background-image-tint-color: rgb(46, 232, 118);
+  opacity: 1;
+}
+
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-high,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-high {
+  -unity-background-image-tint-color: rgb(114, 224, 116);
+  opacity: 0.96;
+}
+
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-above-average,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-above-average {
+  -unity-background-image-tint-color: rgb(250, 210, 68);
+  opacity: 0.94;
+}
+
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-below-average,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-below-average {
+  -unity-background-image-tint-color: rgb(246, 148, 56);
+  opacity: 0.9;
+}
+
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-low,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-low {
+  -unity-background-image-tint-color: rgb(236, 76, 76);
+  opacity: 0.86;
+}
+
+.fmu-ayak-s.data_display-graphs-stepper-step_indicator-type-checked-size-small-very-low,
+.fmu-ayak-g.data_display-graphs-stepper-step_indicator-type-checked-size-small-very-low {
+  -unity-background-image-tint-color: rgb(198, 60, 68);
+  opacity: 0.68;
+}
+
+/* ============================================================================
+   Taktik · Seçilebilir 8 Saha (FM Sahası + 7 Çim Görseli + Sağ Alt Düğme)
+   Sıfır BepInEx — Windows & macOS %100 uyumlu
+   ============================================================================ */
+
+/* Ayakları aç/kapa düğmesi kapalıysa (.rr-nyabuorn aktifken) ayak ikonlarını gizle */
+.rr-nyabuorn .fmu-ayak-s,
+.rr-nyabuorn .fmu-ayak-g {
   display: none;
+}
+
+/* Sağ alt saha değiştirme düğmesi (0..7 döngüsel — inlineStyle konumu korunur) */
+.rr-f46ce {
+  border-radius: 6px;
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  align-items: center;
+  justify-content: center;
+  transition-property: scale;
+  transition-duration: 0.09s;
+  transition-timing-function: ease-out;
+}
+
+.rr-f46ce:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+.rr-f46ce:active {
+  scale: 0.9 0.9;
+}
+
+.rr-f46ce SIImage,
+.rr-f46ce .ui-concepts-refresh_small {
+  -unity-background-image-tint-color: var(--hollyman-primary);
+}
+
+/* 8 Seçilebilir Saha Zemini (rrpitch = 0: FM Varsayılanı, 1..7: 7 Özgün Çim) */
+.rr-rj2ptib .tactics-pitch-block,
+.rr-rj2ptib .tactics-collapsable-pitch-grass-colour {
+  background-color: var(--hollyman-surface-dark);
+  background-image: none;
+  --pitch-line-color: rgba(216, 228, 240, 0.36);
+}
+
+.rr-oeeke65 .tactics-pitch-block,
+.rr-oeeke65 .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(20, 56, 33);
+  background-image: url("assets/tactics-pitch-1.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(214, 236, 218, 0.46);
+}
+
+.rr-u70wicz .tactics-pitch-block,
+.rr-u70wicz .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(24, 66, 38);
+  background-image: url("assets/tactics-pitch-2.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(218, 238, 222, 0.46);
+}
+
+.rr-c22v5gd .tactics-pitch-block,
+.rr-c22v5gd .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(22, 62, 36);
+  background-image: url("assets/tactics-pitch-3.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(218, 240, 222, 0.48);
+}
+
+.rr-k5t3z3c .tactics-pitch-block,
+.rr-k5t3z3c .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(14, 42, 26);
+  background-image: url("assets/tactics-pitch-4.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(206, 232, 214, 0.44);
+}
+
+.rr-xgt1ty2 .tactics-pitch-block,
+.rr-xgt1ty2 .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(32, 84, 44);
+  background-image: url("assets/tactics-pitch-5.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(235, 248, 235, 0.52);
+}
+
+.rr-dqcjwzy .tactics-pitch-block,
+.rr-dqcjwzy .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(19, 58, 36);
+  background-image: url("assets/tactics-pitch-6.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(216, 238, 222, 0.46);
+}
+
+.rr-b30zwpy .tactics-pitch-block,
+.rr-b30zwpy .tactics-collapsable-pitch-grass-colour {
+  background-color: rgb(18, 46, 32);
+  background-image: url("assets/tactics-pitch-7.png");
+  -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(210, 234, 218, 0.42);
+}
+
+/* ============================================================================
+   Üst Alt-Bar: Hızlı Tarih İlerletme Şeridi (7 Gün | 30 Gün | Sonraki Maç)
+   Tüm 17 Hollyman temasıyla uyumlu + güvenlik onay penceresi
+   ============================================================================ */
+
+/* RR-Skin gizli yardımcı elemanları (Devam etiketi + tarih binding tetikleyicileri) */
+.rr-rnca97,
+.rr-fl4wv5c .rr-rnca97 {
+  display: none;
+}
+
+#RRhgh02r5i,
+#RRsmgp90b7,
+#RRczdxvy74,
+#RRe89hsp4i,
+#RRum05b4uq {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Alt-bar yüzeyi ve kenarlıkları 17 Hollyman temasına uyarla */
+.rr-udvs1bhmhscdd8v0 {
+  background-color: var(--hollyman-surface-dark);
+}
+
+.rr-mrmtr10v5ot0rsmc {
+  border-color: var(--hollyman-glass-border);
+}
+
+/* 7 Gün | 30 Gün | Sonraki Maç yatay buton grubu */
+#RRi69izq1 {
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+#RRi69izq1 > SIFloatingPopupWidget,
+#RRi69izq1 > SIButton,
+#RRsilkzikj4,
+#RRxn29rtuh3,
+#RRvggahkfo9,
+#RRf07r03ppm63eb7w > SIButton {
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  padding: 0 9px;
+  margin: 0 2px;
+  border-radius: 5px;
+  background-color: var(--hollyman-surface-raised);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  align-items: center;
+  justify-content: center;
+}
+
+#RRi69izq1 > SIFloatingPopupWidget:hover,
+#RRi69izq1 > SIButton:hover,
+#RRsilkzikj4:hover,
+#RRxn29rtuh3:hover,
+#RRvggahkfo9:hover,
+#RRf07r03ppm63eb7w > SIButton:hover {
+  background-color: var(--hollyman-primary);
+  border-color: var(--hollyman-primary);
+}
+
+#RRi69izq1 > SIFloatingPopupWidget .sitext,
+#RRi69izq1 > SIButton .sitext,
+#RRsilkzikj4 .sitext,
+#RRxn29rtuh3 .sitext,
+#RRvggahkfo9 .sitext,
+#RRf07r03ppm63eb7w > SIButton .sitext {
+  color: var(--colours-ui-text-strong);
+  font-size: var(--typography-size-11);
+  -unity-font-style: bold;
+}
+
+#RRi69izq1 > SIFloatingPopupWidget:hover .sitext,
+#RRi69izq1 > SIButton:hover .sitext,
+#RRsilkzikj4:hover .sitext,
+#RRxn29rtuh3:hover .sitext,
+#RRvggahkfo9:hover .sitext,
+#RRf07r03ppm63eb7w > SIButton:hover .sitext {
+  color: var(--hollyman-on-primary);
+}
+
+/* Onay penceresi ("Bir daha gösterme" güvenlik diyalogu) */
+.rr-hodctawn {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-radius: 12px;
+  padding: 18px 22px;
 }
 
 /* ============================================================================

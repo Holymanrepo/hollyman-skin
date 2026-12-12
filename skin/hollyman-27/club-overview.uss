@@ -442,7 +442,9 @@
   scale: 1 1;
 }
 
-.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-logo {
+.fmu-muze-genel .fmu-muze-liste .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-logo,
+.fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-logo,
+.fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-gorsel {
   display: none;
 }
 
@@ -675,4 +677,258 @@
 
 .fmu-kg-lt-icerik #tile_states_fixture_schedule_large .align-items-start {
   align-items: stretch;
+}
+
+/* ============================================================================
+   Kulüp → Kulüp Tarihi → Kupalar (4 Sütunlu Hollyman Koyu Modern Kupa Müzesi)
+   Seçili Hollyman tema rengine (--hollyman-*) otomatik uyarlanır.
+   ============================================================================ */
+
+.fmu-kupa-plak {
+  display: none;
+}
+
+.fmu-muze.fmu-muze-dolap {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.fmu-muze-dolap .fmu-muze-liste {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-grow: 1;
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.fmu-muze-dolap .fmu-muze-liste > * {
+  width: 25%;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.fmu-muze-dolap .fmu-muze-liste > * > .fmu-muze-oge,
+.fmu-muze-dolap .fmu-muze-oge {
+  width: 100%;
+  margin: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+.fmu-muze-dolap .fmu-kupa-kart.fmu-muze-kart {
+  position: relative;
+  height: 446px;
+  min-height: 446px;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 14px 0;
+  border-width: 0;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+  border-radius: 0;
+  background-color: var(--hollyman-surface);
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > * {
+  margin-left: 0;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #Row.fmu-kupa-vitrin {
+  height: 276px;
+  min-height: 276px;
+  flex-shrink: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 26px 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background-color: var(--hollyman-surface-raised);
+  background-image: url("assets/trophy-showcase-cell.png");
+  -unity-background-scale-mode: stretch-to-fill;
+  border-width: 0;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-resim-buyuk {
+  width: 148px;
+  height: 174px;
+  min-width: 148px;
+  max-width: 148px;
+  flex-shrink: 0;
+  margin: 0 0 -4px 0;
+  scale: 1 1;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #Row.fmu-kupa-vitrin > .fmu-kupa-plak {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  height: 28px;
+  min-width: 146px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 4px;
+  background-color: var(--hollyman-background-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+}
+
+.fmu-muze-dolap .fmu-kupa-plak > .fmu-kupa-plak-say,
+.fmu-muze-dolap .fmu-kupa-plak > .fmu-kupa-plak-et,
+.fmu-muze-dolap .fmu-kupa-plak > #Winners.fmu-kupa-plak-et,
+.fmu-muze-dolap .fmu-kupa-plak > #FmuPlakSay.fmu-kupa-plak-say {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 16px;
+  color: var(--hollyman-primary);
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  letter-spacing: 0.4px;
+}
+
+.fmu-muze-dolap .fmu-kupa-plak > .fmu-kupa-plak-say,
+.fmu-muze-dolap .fmu-kupa-plak > #FmuPlakSay.fmu-kupa-plak-say {
+  margin-right: 6px;
+}
+
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: auto;
+  margin: 14px 14px 0 14px;
+  padding: 0 0 6px 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik * {
+  overflow: visible;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik SIImage,
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik #CompRatioFitter,
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik #CompImage {
+  display: none;
+}
+
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik .sitext,
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik #primary-text,
+.fmu-muze-dolap .fmu-muze-kart .fmu-kupa-baslik NavigableLink Label {
+  -unity-font-definition: var(--typography-family-thematic);
+  -unity-font-style: bold;
+  font-size: 19px;
+  letter-spacing: 0.3px;
+  color: var(--colours-ui-text-strong);
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+  overflow: visible;
+  padding-bottom: 4px;
+}
+
+.fmu-muze-dolap .fmu-muze-kart #SIVisible_StageName,
+.fmu-muze-dolap .fmu-muze-kart #Divider1,
+.fmu-muze-dolap .fmu-muze-kart #SIVisible_Winners #Label1,
+.fmu-muze-dolap .fmu-muze-kart #Values2,
+.fmu-muze-dolap .fmu-muze-kart #Values3 {
+  display: none;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_Winners {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+  margin: 4px 22px 36px 22px;
+  overflow: hidden;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_Winners > #Row {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.fmu-muze-dolap .fmu-muze-kart #SIVisible_Winners #WinnerYears {
+  font-size: 12px;
+  color: var(--colours-ui-text-soft);
+  -unity-text-align: upper-center;
+  white-space: normal;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_RunnerUps {
+  position: absolute;
+  left: 0;
+  width: 50%;
+  bottom: 12px;
+  margin: 0;
+  padding: 0 8px 0 12px;
+  align-items: flex-end;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_TrirdPlaces {
+  position: absolute;
+  left: 50%;
+  width: 50%;
+  bottom: 12px;
+  margin: 0;
+  padding: 0 12px 0 8px;
+  align-items: flex-start;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_RunnerUps > #Row {
+  width: auto;
+  max-width: none;
+  flex-grow: 0;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_TrirdPlaces > #Row {
+  width: auto;
+  max-width: none;
+  flex-grow: 0;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_RunnerUps > #Row > .honours_labels,
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_TrirdPlaces > #Row > .honours_labels {
+  width: auto;
+  max-width: none;
+  flex-grow: 0;
+  align-items: center;
+}
+
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_RunnerUps Label,
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_RunnerUps .sitext,
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_TrirdPlaces Label,
+.fmu-muze-dolap .fmu-muze-kart > #SIVisible_TrirdPlaces .sitext {
+  font-size: 11px;
+  color: var(--colours-ui-text-soft);
 }

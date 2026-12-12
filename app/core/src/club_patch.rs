@@ -222,15 +222,24 @@ pub fn apply_club_overview(
             continue;
         }
 
-        // Back up clean original file before writing anything.
-        let backup_path = ctx.dirs.backup_file(ctx.platform, &orig_file_sha);
-        if !backup_path.is_file() {
-            let part = util::with_suffix(&backup_path, ".part");
-            fs::write(&part, &raw)
-                .ctx(|| format!("Could not write backup {}", part.display()))?;
-            util::rename_retry(&part, &backup_path)?;
-            ctx.log(format!("Backed up {} as {}", bundle_patch.name, orig_file_sha));
-        }
+        // Preserve any earlier clean vanilla backup if upgrading from an older Hollyman patch.
+        let existing_backup = state
+            .placed(&bundle_patch.name)
+            .and_then(|placed| placed.backup.clone())
+            .filter(|hash| ctx.dirs.backup_file(ctx.platform, hash).is_file());
+        let backup_hash = if let Some(prev) = existing_backup {
+            prev
+        } else {
+            let backup_path = ctx.dirs.backup_file(ctx.platform, &orig_file_sha);
+            if !backup_path.is_file() {
+                let part = util::with_suffix(&backup_path, ".part");
+                fs::write(&part, &raw)
+                    .ctx(|| format!("Could not write backup {}", part.display()))?;
+                util::rename_retry(&part, &backup_path)?;
+                ctx.log(format!("Backed up {} as {}", bundle_patch.name, orig_file_sha));
+            }
+            orig_file_sha
+        };
 
         // Rebuild SerializedFile with ONLY the target objects replaced.
         let rebuilt_cab = sf.rebuild(&replacements)?;
@@ -264,7 +273,7 @@ pub fn apply_club_overview(
             installed.bundles.push(PlacedBundle {
                 name: bundle_patch.name.clone(),
                 sha256: patched_file_sha,
-                backup: Some(orig_file_sha),
+                backup: Some(backup_hash),
             });
         }
 
@@ -841,6 +850,6 @@ mod tests {
         let set = PatchSet::parse(EMBEDDED_PATCH).expect("embedded patch parses");
         assert_eq!(set.bundles.len(), 2);
         let total: usize = set.bundles.iter().map(|b| b.objects.len()).sum();
-        assert_eq!(total, 5);
+        assert_eq!(total, 6);
     }
 }

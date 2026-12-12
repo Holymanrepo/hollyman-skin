@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-12
+
+### Fixed
+- **Club Profile → Facilities Stadium Card Layout:** Fixed the stadium image (`#single-stadium-container > .fmu-stad-resim`) overlapping the stadium details rows on the Facilities screen by framing it as a crisp `200px` rounded top banner with full vertical room for capacity, pitch, and stadium metadata underneath.
+
 ## [1.2.2] - 2026-12-12
 
 ### Added & Fixed

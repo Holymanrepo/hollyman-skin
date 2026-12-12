@@ -105,13 +105,43 @@
   border-width: 0;
 }
 
+/* Kulüp Profili → Tesisler: stadyum fotoğrafı üstte temiz 200px banner olur,
+   altındaki tüm stadyum bilgileri (kapasite, zemin, ısıtma, ölçüler) üst üste binmeden tam görünür. */
+#single-stadium-container > .fmu-stad-resim {
+  width: 100%;
+  height: 200px;
+  min-height: 200px;
+  max-height: 200px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  --unity-image-size: scale-and-crop;
+  -unity-background-scale-mode: scale-and-crop;
+  background-size: cover;
+  background-position-x: center;
+  background-position-y: center;
+}
+
+#single-stadium-container > #container-main {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+}
+
 .fmu-kulup-ust #single-stadium-container > .fmu-stad-resim {
   position: absolute;
   top: 0;
   bottom: 0;
   left: -40%;
   right: -40%;
+  width: auto;
   height: auto;
+  min-height: 0;
+  max-height: none;
+  margin-bottom: 0;
+  border-radius: 0;
   --unity-image-size: scale-and-crop;
   -unity-background-scale-mode: scale-and-crop;
   background-size: cover;

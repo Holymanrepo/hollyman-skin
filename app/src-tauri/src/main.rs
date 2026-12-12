@@ -355,6 +355,17 @@ async fn apply_variant(shared: tauri::State<'_, Arc<Shared>>, slug: String) -> U
 }
 
 #[tauri::command]
+async fn apply_pitch(shared: tauri::State<'_, Arc<Shared>>, pitch: String) -> UiResult<VariantStatus> {
+    let shared = shared.inner().clone();
+    blocking(move || {
+        let _busy = Busy::claim(&shared)?;
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(variants::apply_pitch(&ctx, &pitch)?)
+    })
+    .await
+}
+
+#[tauri::command]
 async fn fixture_art_status() -> UiResult<FixtureArtStatus> {
     blocking(move || {
         let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
@@ -698,6 +709,7 @@ fn main() {
             set_user_dir,
             list_variants,
             apply_variant,
+            apply_pitch,
             fixture_art_status,
             set_fixture_art,
             open_folder,

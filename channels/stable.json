@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "version": "1.2.0",
-  "release": "files-1.2.0",
-  "published": "2026-12-11T20:48:49Z",
+  "version": "1.2.2",
+  "release": "files-1.2.2",
+  "published": "2026-12-12T00:10:53Z",
   "min_app": "1.2.0",
   "skin": {
-    "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.2.0/hollyman-27-skin-1.2.0.zip",
-    "sha256": "12a614fe6afb4e3e40a8dfa0c859974ab338d1831e98930d2465892ccca7d6de",
-    "size": 22585593
+    "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-1.2.2/hollyman-27-skin-1.2.2.zip",
+    "sha256": "fb88da62d74cf469eaa462a84363caebb40759b24c1f58aa8bf49013ef8e390f",
+    "size": 22586507
   },
   "platforms": {
     "windows": {

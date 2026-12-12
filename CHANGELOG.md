@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [1.2.2] - 2026-12-12
+
+### Added & Fixed
+- **Kulüp → Kulüp Tarihi → Kupalar (4 Sütunlu Hollyman Koyu Modern Kupa Müzesi):** Çift kupa görünme sorunu tamamen giderildi; Kulüp Tarihi → Kupalar ekranı da tüm 17 Hollyman tema varyantının renklerine otomatik uyum sağlayan 4 sütunlu koyu modern vitrin düzenine (tek kupa, tema renkli plaka, ortalanmış turnuva adı, şampiyonluk yılları, ikincilik/üçüncülük) geçirildi.
+- **Güvenli Yükseltme Yedek Koruması:** `1.2.0` → `1.2.2` geçişinde orijinal temiz FM27 bundle yedekleri korunur.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

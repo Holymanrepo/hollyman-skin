@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-12
+
+### Added & Fixed
+- **Club History → Trophies (4-Column Theme-Adaptive Trophy Museum):** Fixed the duplicate stacked trophies on Club History → Trophies by including `ClubHistoryHonoursBlock` (6th object in `club-overview.hmpatch`) and adding full 4-column dark modern showcase styling in `club-overview.uss` that adapts automatically to all 17 Hollyman themes.
+- **Safe Upgrade Backup Preservation:** Upgrading from `1.2.0` to `1.2.2` preserves the original vanilla FM27 bundle backup hash for clean Restore/Uninstall.
+
 ## [1.2.1] - 2026-12-12
 
 ### Updated

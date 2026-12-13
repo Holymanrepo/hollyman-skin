@@ -1,22 +1,16 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "1.2.5",
+  "version": "2.0.0-alpha.1",
   "Sheets": [
     "styles/theme.uss",
-    "styles/base.uss",
     "styles/attributes.uss",
-    "styles/controls.uss",
-    "styles/header.uss",
-    "styles/tiles.uss",
-    "styles/modals.uss",
-    "styles/screens/conversations.uss",
-    "styles/screens/tactics.uss",
-    "styles/screens/portal.uss",
+    "styles/hm-surfaces.uss",
+    "styles/hm-controls.uss",
+    "styles/hm-screens.uss",
     "styles/fixture-art.uss",
     "styles/custom.uss",
     "backdrop.uss",
-    "club-overview.uss",
     "pitch.uss",
     "main-menu.uss"
   ]

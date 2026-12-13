@@ -60,10 +60,3 @@
   --unity-image-tint-color: rgba(0, 0, 0, 0);
   opacity: 1;
 }
-
-/* Trophy fallback icon resolved from skin root */
-.hollyman-trophy-fallback {
-  background-image: url("assets/trophy-fallback.png");
-  -unity-background-scale-mode: scale-to-fit;
-  -unity-background-image-tint-color: rgb(255, 255, 255);
-}

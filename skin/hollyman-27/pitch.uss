@@ -1,10 +1,8 @@
-/* Hollyman Skin — Varsayılan Taktik Sahası (Companion → Temalar üzerinden seçilir)
-   Değerler: fm-default | pitch-1 .. pitch-7 */
+/* Hollyman Skin 2.0 — Default Tactics Pitch (pitch-1) */
 .tactics-pitch-block,
-.tactics-collapsable-pitch-grass-colour,
-.rr-rj2ptib .tactics-pitch-block,
-.rr-rj2ptib .tactics-collapsable-pitch-grass-colour {
+.tactics-collapsable-pitch-grass-colour {
   background-color: rgb(20, 56, 33);
   background-image: url("assets/tactics-pitch-1.png");
   -unity-background-scale-mode: scale-and-crop;
+  --pitch-line-color: rgba(214, 236, 218, 0.46);
 }

@@ -1,13 +1,14 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "Sheets": [
     "styles/theme.uss",
     "styles/attributes.uss",
     "styles/hm-surfaces.uss",
     "styles/hm-controls.uss",
     "styles/hm-screens.uss",
+    "styles/hm-responsive.uss",
     "styles/fixture-art.uss",
     "styles/custom.uss",
     "backdrop.uss",

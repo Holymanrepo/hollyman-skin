@@ -891,11 +891,9 @@ pub fn render_pitch_uss(pitch_id: &str) -> String {
         _ => ("rgb(20, 56, 33)", "url(\"assets/tactics-pitch-1.png\")", "rgba(214, 236, 218, 0.46)"),
     };
     format!(
-        "/* Hollyman Skin — Default Tactics Pitch ({pitch_id}) */\n\
+        "/* Hollyman Skin 2.0 — Default Tactics Pitch ({pitch_id}) */\n\
 .tactics-pitch-block,\n\
-.tactics-collapsable-pitch-grass-colour,\n\
-.rr-rj2ptib .tactics-pitch-block,\n\
-.rr-rj2ptib .tactics-collapsable-pitch-grass-colour {{\n\
+.tactics-collapsable-pitch-grass-colour {{\n\
   background-color: {bg_col};\n\
   background-image: {bg_img};\n\
   -unity-background-scale-mode: scale-and-crop;\n\

@@ -192,9 +192,7 @@ pub fn inspect(ctx: &Context<'_>, path: &Path) -> TrophyFolder {
 /// up. Files already there are kept unless the pack has one of the same name.
 pub fn install(ctx: &Context<'_>, source: &Path) -> Result<TrophyReport> {
     let user_dir = State::load(&ctx.dirs).user_dir.ok_or(Error::NoUserDir)?;
-    let report = install_into(ctx, source, &default_dir(&user_dir))?;
-    let _ = crate::media_packs::sync_trophy_placeholders(&user_dir);
-    Ok(report)
+    install_into(ctx, source, &default_dir(&user_dir))
 }
 
 /// Sets up a folder that is already inside the user's `graphics` folder.
@@ -213,7 +211,6 @@ pub fn setup(ctx: &Context<'_>, path: &Path) -> Result<TrophyReport> {
         state.trophy_dirs.push(path.to_path_buf());
         state.save(&ctx.dirs)?;
     }
-    let _ = crate::media_packs::sync_trophy_placeholders(&user_dir);
     Ok(report)
 }
 

@@ -372,11 +372,6 @@ pub fn install(
             let _ = crate::fixture_art::apply_toggle(&skin_target, false, &mut state);
         }
     }
-    // Apply minimal Club Overview object patch (Stadium + City + Modern Trophy Showcase)
-    // when game bundles are writable and compatible; fails softly on read-only/newer builds.
-    let club_report = crate::club_patch::apply_club_overview(ctx, game, Some(&skin_target), &mut state)
-        .unwrap_or_default();
-    let _ = crate::media_packs::sync_trophy_placeholders(user_dir);
     state.save(dirs)?;
     journal.committed = true;
     journal.save(dirs)?;
@@ -387,12 +382,7 @@ pub fn install(
     let _ = util::remove_dir_retry(&staging);
     prune_backups(ctx, manifest, &state);
 
-    let mut replaced_names: Vec<String> = jobs.iter().map(|job| job.bundle.name.clone()).collect();
-    for name in club_report.patched {
-        if !replaced_names.contains(&name) {
-            replaced_names.push(name);
-        }
-    }
+    let replaced_names: Vec<String> = jobs.iter().map(|job| job.bundle.name.clone()).collect();
     let mut skipped_names: Vec<String> = plan
         .bundles
         .iter()
@@ -644,25 +634,15 @@ pub fn install_local_skin(
         let _ = crate::variants::write_variant_files(&skin_target, variant, &mut state);
     }
     let _ = crate::fixture_art::apply_toggle(&skin_target, state.fixture_art_enabled, &mut state);
-    let club_report = if let Some(game) = game {
-        if !process::game_running(&game.root) {
-            crate::club_patch::apply_club_overview(ctx, game, Some(&skin_target), &mut state)
-                .unwrap_or_default()
-        } else {
-            Default::default()
-        }
-    } else {
-        Default::default()
-    };
-    let _ = crate::media_packs::sync_trophy_placeholders(user_dir);
+    let _ = game;
     state.save(dirs)?;
     ctx.log(format!("Installed bundled Hollyman Skin {version} into {}", skin_target.display()));
     ctx.progress(Step::Finishing, "", 100.0, false);
 
     Ok(InstallReport {
         version: version.to_string(),
-        replaced: club_report.patched,
-        skipped: club_report.already_current,
+        replaced: Vec::new(),
+        skipped: Vec::new(),
         skin_replaced: true,
         skin_dev_copy: false,
     })

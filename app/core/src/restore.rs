@@ -21,9 +21,9 @@ use crate::{process, util};
 pub struct RestoreReport {
     /// Bundles put back from backup.
     pub restored: Vec<String>,
-    /// Bundles that are no longer CTRL's patched files, so were not touched.
+    /// Bundles that are no longer Hollyman's patched files, so were not touched.
     pub left_alone: Vec<String>,
-    /// CTRL bundles with no backup. Steam's Verify integrity of game files
+    /// Patched bundles with no backup. Steam's Verify integrity of game files
     /// restores these.
     pub missing_backup: Vec<String>,
     /// Skin files removed (uninstall only).
@@ -37,7 +37,7 @@ struct Target {
     backup: Option<String>,
 }
 
-/// Copies each backup back, but only over a file that is still CTRL's
+/// Copies each backup back, but only over a file that is still Hollyman's
 /// patched version. A file the game has already replaced is left alone.
 pub fn restore(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest>) -> Result<RestoreReport> {
     let dirs = &ctx.dirs;
@@ -70,10 +70,10 @@ pub fn restore(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest
         };
         let placed = state.placed(&name);
         let listed = release.and_then(|r| r.bundles.iter().find(|b| b.name == name));
-        let is_ctrl = placed.is_some_and(|p| p.sha256 == on_disk)
+        let is_ours = placed.is_some_and(|p| p.sha256 == on_disk)
             || listed.is_some_and(|b| b.patched == on_disk)
             || manifest.is_some_and(|m| m.history_version(ctx.platform, &name, &on_disk).is_some());
-        if !is_ctrl {
+        if !is_ours {
             report.left_alone.push(name);
             continue;
         }

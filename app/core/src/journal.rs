@@ -1,10 +1,10 @@
 //! A small journal that lets an interrupted swap be undone on next launch.
 //!
 //! The swap works on siblings of each target: the new file is written as
-//! `<name>.ctrl-new`, the current file is renamed to `<name>.ctrl-old`, and
+//! `<name>.hollyman-new`, the current file is renamed to `<name>.hollyman-old`, and
 //! the new file is renamed into place. The journal is written before the
 //! first rename and marked committed after the last. Until it is committed,
-//! recovery puts every `.ctrl-old` back. Once committed, recovery only
+//! recovery puts every `.hollyman-old` back. Once committed, recovery only
 //! clears leftovers.
 
 use std::fs;

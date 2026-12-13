@@ -50,16 +50,9 @@ fn graphics_dir(user_dir: &Path) -> PathBuf {
     user_dir.join("graphics")
 }
 
-/// The key Hollyman Skin looks a competition's trophy up by (legacy CTRL key).
+/// The secondary trophy key FM27 competition badges can resolve against.
 fn trophy_key(id: &str) -> String {
     format!("graphics/pictures/comp/trophy{id}/logo")
-}
-
-/// The Club Overview Trophy Showcase key (`ResourceType::Continent = 11`).
-/// Continent IDs 1..=7 are reserved for real continents and never overridden.
-fn showcase_trophy_key(id: &str) -> Option<String> {
-    let n: u64 = id.parse().ok()?;
-    (n > 7).then(|| format!("graphics/pictures/continent/{id}/logo"))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -339,8 +332,8 @@ fn normalise_id(digits: &str) -> Option<String> {
     Some(if trimmed.is_empty() { "0" } else { trimmed }.to_string())
 }
 
-/// The competition ID in a trophy mapping. Understands `.../comp/<id>/trophy`,
-/// `.../comp/trophy<id>/logo`, and the Club Overview `.../continent/<id>/logo`.
+/// The competition ID in a trophy mapping. Understands `.../comp/<id>/trophy`
+/// and `.../comp/trophy<id>/logo`.
 fn id_from_target(to: &str) -> Option<String> {
     let lower = to.to_ascii_lowercase().replace('\\', "/");
     if let Some(pos) = lower.find("pictures/comp/") {
@@ -353,18 +346,6 @@ fn id_from_target(to: &str) -> Option<String> {
             None if second.starts_with("trophy") => normalise_id(first),
             None => None,
         };
-    }
-    if let Some(pos) = lower.find("pictures/continent/") {
-        let rest = &lower[pos + "pictures/continent/".len()..];
-        let mut parts = rest.split('/');
-        let first = parts.next()?;
-        let second = parts.next().unwrap_or("");
-        if second == "logo" {
-            let id = normalise_id(first)?;
-            if id.parse::<u64>().unwrap_or(0) > 7 {
-                return Some(id);
-            }
-        }
     }
     None
 }
@@ -434,12 +415,7 @@ fn scan_dir(dir: &Path) -> DirScan {
     let have: BTreeSet<(&str, &str)> = records.iter().map(|(from, to)| (from.as_str(), to.as_str())).collect();
     scan.config_ok = scan.ids().iter().all(|id| {
         let from = format!("{id}{SUFFIX}");
-        let has_legacy = have.contains(&(from.as_str(), trophy_key(id).as_str()));
-        let has_showcase = match showcase_trophy_key(id) {
-            Some(key) => have.contains(&(from.as_str(), key.as_str())),
-            None => true,
-        };
-        has_legacy && has_showcase
+        have.contains(&(from.as_str(), trophy_key(id).as_str()))
     });
     let mut seen = BTreeSet::new();
     for (from, to) in &records {
@@ -595,12 +571,9 @@ fn render_config(scan: &DirScan) -> String {
     ));
     text.push_str("  <boolean id=\"preload\" value=\"false\" />\n  <boolean id=\"amap\" value=\"false\" />\n  <list id=\"maps\">\n");
     for id in scan.ids() {
-        // Map vanilla trophy path, legacy trophy key, and Club Overview Showcase key.
+        // Map official FM27 competition trophy keys.
         text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"graphics/pictures/comp/{id}/trophy\" />\n"));
         text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"{}\" />\n", trophy_key(id)));
-        if let Some(showcase) = showcase_trophy_key(id) {
-            text.push_str(&format!("    <record from=\"{id}{SUFFIX}\" to=\"{showcase}\" />\n"));
-        }
     }
     for (from, to) in &scan.kept {
         text.push_str(&format!("    <record from=\"{}\" to=\"{}\" />\n", escape(from), escape(to)));

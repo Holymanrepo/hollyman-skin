@@ -21,8 +21,8 @@ pub enum BundleStatus {
     Original,
     /// Already the patched file of the target release. Skip.
     Installed,
-    /// The patched file of an older CTRL release. Replace.
-    OlderCtrl { version: String },
+    /// The patched file of an older Hollyman release. Replace.
+    OlderRelease { version: String },
     /// Anything else: the game updated, or another mod changed it.
     Unknown,
     /// The game folder does not have this file at all.
@@ -134,7 +134,7 @@ pub fn build(
             Some(hash) if hash == bundle.patched => BundleStatus::Installed,
             Some(hash) if bundle.original.iter().any(|original| original == hash) => BundleStatus::Original,
             Some(hash) => match manifest.history_version(ctx.platform, &bundle.name, hash) {
-                Some(version) => BundleStatus::OlderCtrl {
+                Some(version) => BundleStatus::OlderRelease {
                     version: version.to_string(),
                 },
                 None => BundleStatus::Unknown,

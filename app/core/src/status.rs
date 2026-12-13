@@ -286,19 +286,19 @@ fn home_state(bundles: &[BundlePlan], skin: SkinStatus, state: &State, manifest:
     if all_installed && !skin.needs_replacing() {
         return HomeState::UpToDate;
     }
-    let any_ctrl_bundle = bundles
+    let any_skin_bundle = bundles
         .iter()
-        .any(|b| matches!(b.status, BundleStatus::Installed | BundleStatus::OlderCtrl { .. }));
+        .any(|b| matches!(b.status, BundleStatus::Installed | BundleStatus::OlderRelease { .. }));
     let recorded = state.installed.as_ref().map(|i| i.version.as_str());
-    if recorded.is_none() && !any_ctrl_bundle && skin == SkinStatus::NotInstalled {
+    if recorded.is_none() && !any_skin_bundle && skin == SkinStatus::NotInstalled {
         return HomeState::NotInstalled;
     }
-    let older = bundles.iter().any(|b| matches!(b.status, BundleStatus::OlderCtrl { .. }));
+    let older = bundles.iter().any(|b| matches!(b.status, BundleStatus::OlderRelease { .. }));
     match recorded {
         Some(version) if version != manifest.skin.version => HomeState::UpdateAvailable,
         None if older => HomeState::UpdateAvailable,
-        // Nothing of CTRL in the game folder, only a skin folder of unknown origin.
-        None if !any_ctrl_bundle => HomeState::NotInstalled,
+        // Nothing from Hollyman in the game folder, only a skin folder of unknown origin.
+        None if !any_skin_bundle => HomeState::NotInstalled,
         _ => HomeState::Repair,
     }
 }
@@ -315,7 +315,7 @@ fn inferred_version(bundles: &[BundlePlan], manifest: &Manifest) -> Option<Strin
     bundles
         .iter()
         .filter_map(|b| match &b.status {
-            BundleStatus::OlderCtrl { version } => semver::Version::parse(version).ok(),
+            BundleStatus::OlderRelease { version } => semver::Version::parse(version).ok(),
             _ => None,
         })
         .max()

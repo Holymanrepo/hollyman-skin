@@ -28,7 +28,7 @@ pub struct Manifest {
     pub skin: SkinRelease,
     #[serde(default)]
     pub platforms: BTreeMap<String, PlatformRelease>,
-    /// Patched hashes of older CTRL releases, so files they left behind are
+    /// Patched hashes of older Hollyman releases, so files they left behind are
     /// recognised, including manual installs.
     #[serde(default)]
     pub history: Vec<HistoryEntry>,
@@ -105,7 +105,7 @@ impl Manifest {
         self.platforms.get(platform.key())
     }
 
-    /// The older CTRL release that produced this hash for this bundle, if any.
+    /// The older Hollyman release that produced this hash for this bundle, if any.
     pub fn history_version(&self, platform: Platform, name: &str, sha256: &str) -> Option<&str> {
         self.history.iter().find_map(|entry| {
             let hash = entry.patched.get(platform.key())?.get(name)?;

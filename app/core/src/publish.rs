@@ -34,7 +34,7 @@ pub struct BaselineFile {
 
 /// Hashes every bundle in `bundle_dir` whose name starts with one of `prefixes`.
 ///
-/// `known_patched` holds hashes of CTRL's own files. Finding one means the
+/// `known_patched` holds hashes of Hollyman's own files. Finding one means the
 /// install is not clean, and the baseline is refused: a baseline taken from
 /// patched files would make the app treat them as originals.
 pub fn record_baseline(

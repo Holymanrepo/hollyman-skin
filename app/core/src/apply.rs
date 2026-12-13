@@ -225,7 +225,7 @@ pub fn install(
                     }
                     Some(hash.clone())
                 }
-                // An earlier CTRL file: the backup was made when it was first replaced.
+                // An earlier Hollyman release file: the backup was made when it was first replaced.
                 _ => known_backup(ctx, &state, job.bundle),
             };
             backups.push((name.clone(), backup));

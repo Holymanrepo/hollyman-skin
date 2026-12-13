@@ -1531,14 +1531,7 @@ pub fn write_variant_files(skin_dir: &Path, variant: &ThemeVariant, state: &mut 
         }
     }
 
-    // Preserve user's chosen default tactics pitch across installs/variant switches
-    let pitch_id = state
-        .active_pitch
-        .as_deref()
-        .filter(|p| PITCH_IDS.contains(p))
-        .unwrap_or(DEFAULT_PITCH)
-        .to_string();
-    write_pitch_file(skin_dir, &pitch_id, state)?;
+    // Preserve the skin's cyclic pitch.uss (.hm-pitch-1..5 & .hm-pitch-switch) untouched.
     Ok(())
 }
 
@@ -1600,7 +1593,9 @@ fn swap_intro_panel_bg(uss: &str, menu_bg: &str, menu_tint: &str) -> String {
     let mut in_intro = false;
     for line in uss.split_inclusive('\n') {
         let trimmed = line.trim();
-        if trimmed.starts_with("#intro-panel") {
+        // Match ONLY the fullscreen wallpaper rule (`#intro-panel,` or `#intro-panel {`),
+        // NEVER descendant rules such as `#intro-panel #MarketingBanner,` (FEA SKIN logo).
+        if trimmed == "#intro-panel," || trimmed == "#intro-panel {" || trimmed == "#intro-panel" {
             in_intro = true;
         }
         if in_intro && trimmed.starts_with("background-image:") {
@@ -1617,6 +1612,20 @@ fn swap_intro_panel_bg(uss: &str, menu_bg: &str, menu_tint: &str) -> String {
         out.push_str(line);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn swap_intro_panel_bg_preserves_fea_skin_banner_logo() {
+        let sample = include_str!("../../../skin/hollyman-27/main-menu.uss");
+        let swapped = swap_intro_panel_bg(sample, "assets/clubs/mancity-etihad.jpg", "#ffffff");
+        assert!(swapped.contains("background-image: url(\"assets/clubs/mancity-etihad.jpg\");"));
+        assert!(swapped.contains("background-image: url(\"assets/fea-skin-logo.png\");"));
+        assert!(swapped.contains("-unity-background-image-tint-color: var(--hollyman-primary);"));
+    }
 }
 
 pub(crate) fn update_recorded_hash(state: &mut State, rel_path: &str, sha256: &str) {

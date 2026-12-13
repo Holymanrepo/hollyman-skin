@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.4] - 2026-12-14
+
+### Hotfix
+- **Preserve Main Menu `FEA SKIN` Logo Across Theme Switches:** Fixed `swap_intro_panel_bg` in `hollyman-core` so switching club/signature themes in Companion updates only `#intro-panel` wallpaper and never overwrites `#intro-panel #MarketingBanner` (`assets/fea-skin-logo.png`).
+- **Preserve Cyclic Tactics Pitch Switcher (`pitch.uss`):** Stopped `write_variant_files` from overwriting the skin's cyclic `.hm-pitch-1..5` & `.hm-pitch-switch` rules when applying a theme variant.
+
 ## [2.0.0-alpha.3] - 2026-12-14
 
 ### Companion & Skin Highlights

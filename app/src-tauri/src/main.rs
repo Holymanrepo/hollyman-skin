@@ -11,9 +11,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use hollyman_core::apply::{self, InstallOptions, InstallReport};
 use hollyman_core::fixture_art::{self, FixtureArtStatus};
 use hollyman_core::manifest::{self, Manifest};
-use hollyman_core::media_packs::{
-    self, MediaKind, MediaPackReport, MediaPackStatus, MediaPackUndoReport,
-};
 use hollyman_core::paths::AppDirs;
 use hollyman_core::report::{Context, Progress, Reporter};
 use hollyman_core::restore::{self, RestoreReport};
@@ -474,65 +471,6 @@ fn open_trophy_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
         .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
 }
 
-#[tauri::command]
-async fn media_pack_status(kind: MediaKind) -> UiResult<MediaPackStatus> {
-    blocking(move || {
-        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-        Ok(media_packs::status(&ctx, kind))
-    })
-    .await
-}
-
-#[tauri::command]
-async fn install_media_pack(
-    app: AppHandle,
-    shared: tauri::State<'_, Arc<Shared>>,
-    kind: MediaKind,
-    source: PathBuf,
-) -> UiResult<MediaPackReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| {
-        media_packs::install(ctx, kind, &source)
-    })
-    .await
-}
-
-#[tauri::command]
-async fn scan_media_pack(
-    app: AppHandle,
-    shared: tauri::State<'_, Arc<Shared>>,
-    kind: MediaKind,
-) -> UiResult<MediaPackReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| {
-        media_packs::scan_graphics(ctx, kind)
-    })
-    .await
-}
-
-#[tauri::command]
-async fn undo_media_pack(
-    app: AppHandle,
-    shared: tauri::State<'_, Arc<Shared>>,
-    kind: MediaKind,
-) -> UiResult<MediaPackUndoReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| {
-        media_packs::undo(ctx, kind)
-    })
-    .await
-}
-
-#[tauri::command]
-fn open_media_pack_folder(app: AppHandle, kind: MediaKind) -> UiResult<()> {
-    let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-    let status = media_packs::status(&ctx, kind);
-    let path = status
-        .default_dir
-        .filter(|dir| dir.is_dir())
-        .ok_or_else(|| UiError::other("That folder does not exist yet."))?;
-    app.opener()
-        .open_path(path.to_string_lossy(), None::<&str>)
-        .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
-}
-
 /// Strict parsed-URL allowlist (prevents prefix/userinfo bypass attacks).
 fn is_allowed_external_url(raw: &str) -> bool {
     let Ok(parsed) = url::Url::parse(raw) else {
@@ -722,11 +660,6 @@ fn main() {
             setup_trophies,
             undo_trophies,
             open_trophy_folder,
-            media_pack_status,
-            install_media_pack,
-            scan_media_pack,
-            undo_media_pack,
-            open_media_pack_folder,
         ])
         .run(tauri::generate_context!())
         .expect("Hollyman Skin Companion could not start");

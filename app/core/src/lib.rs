@@ -17,6 +17,7 @@ pub mod plan;
 pub mod platform;
 pub mod process;
 pub mod publish;
+pub mod quick_advance;
 pub mod report;
 pub mod restore;
 pub mod state;

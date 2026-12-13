@@ -1,0 +1,141 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Club, Squad, Data Tables & Calendar / Fixtures
+   100% clean-room "Tactical Broadcast Slate" styling built exclusively against
+   vanilla FM27 (Unity 6000.3.18f1) Table, Club, Squad & Calendar tokens.
+   ============================================================================ */
+
+/* ---- 1. GLOBAL DATA TABLES, CALENDAR & CLUB TOKENS (:root) ---- */
+:root {
+  /* Unified Data Tables across Squad, Club, League Table, Scouting & Schedule */
+  --data-tables-background: var(--hollyman-surface-dark);
+  --data-tables-background-odd: rgba(255, 255, 255, 0.025);
+  --data-tables-background-hover: var(--hollyman-surface-raised);
+  --data-tables-background-selected: var(--hollyman-surface-light);
+  --data-tables-background-focus-cell: var(--hollyman-surface-raised);
+  --data-tables-border: var(--hollyman-glass-border);
+  --data-tables-border-selected: var(--hollyman-primary);
+
+  /* Data Table Status Accents */
+  --data-tables-accent-green: rgb(34, 197, 94);
+  --data-tables-accent-blue: rgb(56, 189, 248);
+  --data-tables-accent-orange: rgb(245, 158, 11);
+  --data-tables-accent-red: rgb(239, 68, 68);
+  --data-tables-accent-purple: rgb(167, 139, 250);
+
+  /* Calendar Day Surfaces */
+  --calendar-surface-past: rgba(6, 14, 31, 0.65);
+  --calendar-surface-present: var(--hollyman-surface-raised);
+  --calendar-surface-future: var(--hollyman-surface-dark);
+  --calendar-training-border-colour: var(--hollyman-glass-border);
+  --calendar-training-border-soft-colour: rgba(255, 255, 255, 0.08);
+
+  /* Club & Player Status Accents */
+  --club-nation-info-badge-background: var(--hollyman-surface-raised);
+  --status-player-status-manager-club: var(--hollyman-primary);
+  --status-manager-border: var(--hollyman-primary);
+  --status-shortlist-border: rgb(56, 189, 248);
+  --status-loaned-in-border: rgb(34, 197, 94);
+  --status-loaned-out-border: rgb(245, 158, 11);
+}
+
+/* ---- 2. CALENDAR & SCHEDULE ---- */
+.calendar-day-current {
+  background-color: var(--hollyman-surface-raised);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-top-width: 3px;
+  border-top-color: var(--hollyman-primary);
+  border-radius: 8px;
+}
+
+.calendar-day-current .calendar-day-text,
+.calendar-date-labels-default-active .calendar-day-text {
+  color: var(--hollyman-primary);
+  -unity-font-style: bold;
+}
+
+.calendar-day-highlighted {
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-radius: 8px;
+}
+
+.calendar-day-future {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 8px;
+}
+
+.calendar-day-passed {
+  opacity: 0.78;
+}
+
+.calendar-event-border {
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 6px;
+}
+
+.calendar-fixtures-table-cell-border {
+  border-color: var(--hollyman-glass-border);
+}
+
+/* Fixtures Table W / D / L Outcome Badges */
+#FixturesTable #Cells {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-win_small {
+  background-color: rgba(34, 197, 94, 0.30);
+  border-radius: 4px;
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-draw_small {
+  background-color: rgba(148, 163, 184, 0.26);
+  border-radius: 4px;
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-defeat_small {
+  background-color: rgba(239, 68, 68, 0.30);
+  border-radius: 4px;
+}
+
+/* ---- 3. CLUB FACILITIES, HONOURS & SQUAD DEPTH ---- */
+.honours_labels {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+.club-facilities-rating-text-colour-10 {
+  color: rgb(52, 211, 153);
+  -unity-font-style: bold;
+}
+
+.fmc-squad-depth-good {
+  background-color: rgba(34, 197, 94, 0.22);
+  border-color: rgb(34, 197, 94);
+  border-radius: 6px;
+}
+
+.fmc-squad-depth-reasonable {
+  background-color: rgba(245, 158, 11, 0.22);
+  border-color: rgb(245, 158, 11);
+  border-radius: 6px;
+}
+
+.fmc-squad-depth-lacking {
+  background-color: rgba(239, 68, 68, 0.22);
+  border-color: rgb(239, 68, 68);
+  border-radius: 6px;
+}
+
+/* Squad Planner Active Data Points */
+.input-squad-planner-data-point-regular-type-ability-mode-mixed-active-true,
+.input-squad-planner-data-point-regular-type-depth-mode-mixed-active-true,
+.input-squad-planner-data-point-regular-type-position-mode-mixed-active-true {
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-radius: 6px;
+}

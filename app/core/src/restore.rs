@@ -118,6 +118,14 @@ pub fn restore(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest
         ctx.log(format!("Restored {}", target.name));
         report.restored.push(target.name);
     }
+    if crate::quick_advance::restore_if_patched(ctx, game, &mut state)? {
+        let qa_path = game.bundle_dir.join(crate::quick_advance::BUNDLE_NAME);
+        cache.forget(&qa_path);
+        ctx.log(format!("Restored {}", crate::quick_advance::BUNDLE_NAME));
+        if !report.restored.iter().any(|n| n == crate::quick_advance::BUNDLE_NAME) {
+            report.restored.push(crate::quick_advance::BUNDLE_NAME.to_string());
+        }
+    }
     cache.save(dirs);
 
     if let Some(installed) = &mut state.installed {

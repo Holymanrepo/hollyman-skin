@@ -12,9 +12,6 @@
   --layout-surfaces-modal-surface: var(--hollyman-surface);
   --layout-surfaces-modules-modal: var(--hollyman-surface);
   --cards-background: var(--hollyman-surface-dark);
-  --theme-header-bar-background-color: var(--hollyman-background-dark);
-  --theme-header-bar-background-color-hover: var(--hollyman-surface-raised);
-  --theme-header-bar-border-color: var(--hollyman-glass-border);
   --brand-theme-primary: var(--hollyman-primary);
   --brand-theme-accent: var(--hollyman-secondary);
   --colours-feature-tactics-base-20: var(--hollyman-surface-dark);

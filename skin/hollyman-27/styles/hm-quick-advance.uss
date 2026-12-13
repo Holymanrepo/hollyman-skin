@@ -1,0 +1,74 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Clean-Room Quick Advance Bar (hm-quick-advance.uss)
+   Built-in left-side 7D | 30D | Next Match quick-advance strip inside
+   SecondaryNavigationBar (100% original Hollyman USS, Windows & macOS).
+   ============================================================================ */
+
+.hm-qa-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  margin-left: 6px;
+  margin-right: 10px;
+  padding: 0px;
+  background-color: transparent;
+}
+
+.hm-qa-btn {
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  min-width: 36px;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  margin-left: 0px;
+  margin-right: 4px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 5px;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(10, 14, 24, 0.62);
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  flex-shrink: 0;
+  transition-property: background-color, border-color;
+  transition-duration: 0.12s;
+}
+
+.hm-qa-btn:hover {
+  background-color: var(--hollyman-primary);
+  border-color: var(--hollyman-primary);
+}
+
+.hm-qa-btn:active {
+  background-color: var(--hollyman-secondary);
+  border-color: var(--hollyman-secondary);
+}
+
+.hm-qa-match {
+  margin-right: 0px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-color: var(--hollyman-primary);
+  background-color: rgba(10, 14, 24, 0.78);
+}
+
+.hm-qa-label {
+  color: #f8fafc;
+  font-size: 11px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+  padding: 0px;
+  margin: 0px;
+}
+
+.hm-qa-btn:hover .hm-qa-label,
+.hm-qa-btn:active .hm-qa-label {
+  color: var(--hollyman-on-primary);
+}

@@ -1,0 +1,83 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Portal, Messages Inbox & Upcoming Match Cards
+   100% clean-room "Tactical Broadcast Slate" styling built exclusively against
+   vanilla FM27 (Unity 6000.3.18f1) Portal & Messages selectors.
+   ============================================================================ */
+
+/* ---- 1. PORTAL MESSAGES CONTAINER ---- */
+.messages-tile-background {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 10px;
+}
+
+/* Unread inbox row: sharp left theme stripe + elevated surface */
+.portal-messages-item-default-style-unread-property-1-message-property-2-default {
+  background-color: var(--hollyman-surface);
+  border-left-width: 3px;
+  border-left-color: var(--hollyman-primary);
+  border-radius: 6px;
+}
+
+.portal-messages-item-message-text-unread,
+.portal-messages-sender-unread .portal-messages-sender-text {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+.portal-messages-item-message-text-read,
+.portal-messages-sender-read .portal-messages-sender-text {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+/* Active / selected message item */
+.tool-messages-list .message-last-selected {
+  background-color: var(--hollyman-surface-light);
+  border-left-width: 3px;
+  border-left-color: var(--hollyman-primary);
+  border-radius: 6px;
+}
+
+.tool-messages-list .message-last-selected .portal-messages-item-message-text-read {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+/* Message date divider & header */
+.portal-messages-date-separator {
+  background-color: var(--hollyman-background-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+  border-radius: 4px;
+}
+
+.portal-messages-header-text {
+  color: #ffffff;
+  -unity-font-style: bold;
+}
+
+/* Message reading pane action bar */
+.portal-messages-content-actions-bar {
+  background-color: var(--hollyman-surface);
+  border-top-width: 1px;
+  border-top-color: var(--hollyman-glass-border);
+}
+
+/* ---- 2. PORTAL UPCOMING MATCH & FIXTURE CARDS ---- */
+.calendar-fixture-card {
+  background-color: var(--hollyman-surface-dark);
+  border-radius: 10px;
+}
+
+.calendar-fixture-card .fixture-background-border,
+.calendar-fixture-card-border {
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 10px;
+}
+
+.fixture-card-team-name {
+  color: #ffffff;
+  -unity-font-style: bold;
+}

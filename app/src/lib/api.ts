@@ -8,6 +8,7 @@ import type {
   FolderKind,
   InstallReport,
   Progress,
+  QuickAdvanceStatus,
   RestoreReport,
   Snapshot,
   TrophyFolder,
@@ -31,6 +32,9 @@ export interface Api {
   applyPitch(pitch: string): Promise<VariantStatus>;
   fixtureArtStatus(): Promise<FixtureArtStatus>;
   setFixtureArt(enabled: boolean): Promise<FixtureArtStatus>;
+  quickAdvanceStatus(): Promise<QuickAdvanceStatus>;
+  setQuickAdvanceEnabled(enabled: boolean): Promise<QuickAdvanceStatus>;
+  setQuickAdvanceButtons(show7d: boolean, show30d: boolean, showMatch: boolean): Promise<QuickAdvanceStatus>;
   pickFolder(title: string, startAt?: string | null): Promise<string | null>;
   pickFile(title: string, extensions: string[], startAt?: string | null): Promise<string | null>;
   openFolder(which: FolderKind): Promise<void>;
@@ -89,6 +93,14 @@ async function tauriApi(): Promise<Api> {
     applyPitch: (pitch) => invoke<VariantStatus>("apply_pitch", { pitch }),
     fixtureArtStatus: () => invoke<FixtureArtStatus>("fixture_art_status"),
     setFixtureArt: (enabled) => invoke<FixtureArtStatus>("set_fixture_art", { enabled }),
+    quickAdvanceStatus: () => invoke<QuickAdvanceStatus>("quick_advance_status"),
+    setQuickAdvanceEnabled: (enabled) => invoke<QuickAdvanceStatus>("set_quick_advance_enabled", { enabled }),
+    setQuickAdvanceButtons: (show7d, show30d, showMatch) =>
+      invoke<QuickAdvanceStatus>("set_quick_advance_buttons", {
+        show7d,
+        show30d,
+        showMatch,
+      }),
     pickFolder: async (title, startAt) => {
       const picked = await dialog.open({ directory: true, multiple: false, title, defaultPath: startAt ?? undefined });
       return typeof picked === "string" ? picked : null;

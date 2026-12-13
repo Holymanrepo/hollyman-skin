@@ -36,6 +36,21 @@ pub struct State {
     /// Whether the 25-league fixture art stylesheet is enabled.
     #[serde(default = "default_true")]
     pub fixture_art_enabled: bool,
+    /// Optional Quick Advance bar state (7D | 30D | Next Match on left of secondary nav).
+    #[serde(default)]
+    pub quick_advance_enabled: bool,
+    #[serde(default = "default_true")]
+    pub quick_advance_7d: bool,
+    #[serde(default = "default_true")]
+    pub quick_advance_30d: bool,
+    #[serde(default = "default_true")]
+    pub quick_advance_match: bool,
+    /// SHA-256 of the clean vanilla bundle backed up before enabling Quick Advance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quick_advance_backup: Option<String>,
+    /// SHA-256 of the patched bundle placed by Quick Advance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quick_advance_patched_sha: Option<String>,
 }
 
 fn default_true() -> bool {
@@ -53,6 +68,12 @@ impl Default for State {
             active_variant: None,
             active_pitch: None,
             fixture_art_enabled: true,
+            quick_advance_enabled: false,
+            quick_advance_7d: true,
+            quick_advance_30d: true,
+            quick_advance_match: true,
+            quick_advance_backup: None,
+            quick_advance_patched_sha: None,
         }
     }
 }

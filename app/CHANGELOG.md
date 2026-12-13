@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.3] - 2026-12-14
+
+### Companion & Skin Highlights
+- **Leagues Browser with 6 League Logos & 42 Club Crests:** Rebuilt the Club Themes section into 6 League folders (*Bundesliga, Premier League, Serie A, La Liga, Süper Lig, Brasileirão Série A*) featuring distortion-free dark-mode league emblems and all 42 club crests across 47 total theme variants.
+- **Dynamic FEA SKIN Brand Signature:** Added a theme-aware **FEA SKIN** brand mark to the Companion Home screen that automatically adapts its colors to whichever skin/club variant is active.
+- **Built-In Quick Advance & Cyclic Tactics Pitch Switcher:** Integrated pure-Rust clean-room UnityFS delta installation & automatic SHA-256 backup/restore for the in-game `7D | 30D | Next Fixture` Quick Advance bar and the live 6-state cyclic Tactics pitch switcher (`FM → 1/5 .. 5/5`) on both Windows & macOS — simplifying the Companion UI by removing redundant manual pitch/advance toggles.
+- **Clean-Room & Stability Fixes:** Cleaned `fixture-art.uss` for zero FM27 USS decoder warnings, polished FM27 dark transition screens, and verified 60/60 Rust core tests and TypeScript/Vite production builds.
+
 ## [2.0.0-alpha.2] - 2026-12-13
 
 ### Multi-Resolution & License

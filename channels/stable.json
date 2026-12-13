@@ -1,20 +1,47 @@
 {
   "schema": 1,
-  "version": "2.0.0-alpha.2",
-  "release": "files-2.0.0-alpha.2",
-  "published": "2026-12-13T15:37:30Z",
-  "min_app": "1.2.0",
+  "channel": "stable",
   "skin": {
-    "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.2/hollyman-27-skin-2.0.0-alpha.2.zip",
-    "sha256": "7e493d0de09d1e69da3da9c52661de98a1cf4b44b16d698cf42b29a543f29ad3",
-    "size": 22962628
+    "version": "2.0.0-alpha.3",
+    "date": "2026-12-14",
+    "notes": "6 Leagues & 47 theme variants with league/club crests, cyclic in-game Tactics pitch switcher (FM + 5 custom turfs), left-side 7D | 30D | Next Fixture Quick Advance bar, dynamic FEA SKIN branding, dark transition screen, zero BepInEx.",
+    "minApp": "2.0.0-alpha.3",
+    "folder": {
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.3/hollyman-27-skin-2.0.0-alpha.3.zip",
+      "sha256": "9f8c0ed6048369fabd98d23c989996b1cb30b2654d60f8372764d618fb73cbee",
+      "size": 44110400
+    }
   },
   "platforms": {
-    "windows": {
+    "win": {
+      "gameBuilds": [
+        "27.2.0"
+      ],
       "bundles": []
     },
-    "macos": {
+    "mac": {
+      "gameBuilds": [
+        "27.2.0"
+      ],
       "bundles": []
     }
-  }
+  },
+  "history": [],
+  "changelog": [
+    {
+      "version": "2.0.0-alpha.3",
+      "date": "2026-12-14",
+      "body": "- 6 Leagues & 47 theme variants (42 club stadium themes + 2 Signature + 3 Special) with crisp league & club crests.\n- Cyclic in-game Tactics pitch switcher (FM Default + 5 original seamless grass turfs) synced across both pitches.\n- Left-side 7D | 30D | Next Fixture instant Quick Advance bar built purely with native FM27 bindings (zero BepInEx).\n- Dynamic theme-colored FEA SKIN branding on FM27 Main Menu and Companion Home screen.\n- Custom dark transition screen & zero FM27 USS warnings."
+    },
+    {
+      "version": "2.0.0-alpha.2",
+      "date": "2026-12-13",
+      "body": "- Multi-resolution & DPI responsive USS engine (720p to 4K, 80%-160% zoom).\n- Responsive Companion layout and MIT License."
+    },
+    {
+      "version": "2.0.0-alpha.1",
+      "date": "2026-12-13",
+      "body": "- Complete clean-room Hollyman 2.0 Tactical Broadcast Slate foundation."
+    }
+  ]
 }

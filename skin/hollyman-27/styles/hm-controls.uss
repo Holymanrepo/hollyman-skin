@@ -46,30 +46,47 @@
   border-color: var(--hollyman-primary);
 }
 
-/* Segmented Tabs & Active Pills */
-.buttongroup__button {
-  background-color: var(--hollyman-surface);
-  border-width: 1px;
-  border-color: var(--hollyman-glass-border);
-  border-radius: 6px;
-  margin: 0 2px;
+/* Slim, Borderless Navigation & Segmented Tabs (no chunky boxed chrome) */
+.buttongroup__button,
+.navigation-tab-default-default--active-false,
+.navigation-tab-regular-default--active-false,
+.navigation-tab-small-default--active-false {
+  background-color: transparent;
+  border-width: 0px;
+  border-bottom-width: 2px;
+  border-bottom-color: transparent;
+  border-radius: 4px;
+  margin-left: 0px;
+  margin-right: 0px;
+  transition-property: background-color, border-bottom-color;
+  transition-duration: 0.12s;
 }
 
-.buttongroup__button:hover {
-  background-color: var(--hollyman-surface-raised);
-  border-color: var(--hollyman-primary);
+.buttongroup__button:hover,
+.navigation-tab-default-default--active-false:hover,
+.navigation-tab-regular-default--active-false:hover,
+.navigation-tab-small-default--active-false:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(255, 255, 255, 0.28);
 }
 
 .buttongroup__button--active,
-.buttongroup__button--active:hover {
-  background-color: var(--hollyman-primary);
-  border-color: var(--hollyman-primary);
-  color: var(--hollyman-on-primary);
+.buttongroup__button--active:hover,
+.navigation-tab-default-default--active-true,
+.navigation-tab-regular-default--active-true,
+.navigation-tab-small-default--active-true {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-width: 0px;
+  border-bottom-width: 2px;
+  border-bottom-color: var(--hollyman-primary);
+  border-radius: 4px;
 }
 
 .buttongroup__button--active .sitext,
-.buttongroup__button--active Label {
-  color: var(--hollyman-on-primary);
+.buttongroup__button--active Label,
+.navigation-tab-default-default--active-true .sitext,
+.navigation-tab-regular-default--active-true .sitext {
+  color: #ffffff;
   -unity-font-style: bold;
 }
 
@@ -87,6 +104,39 @@
 .dropdown-base-regular-trailing-icon-label:hover,
 .dropdown-base-regular-leading-icon-label:hover {
   border-color: var(--hollyman-primary);
+}
+
+/* Keep Primary & Secondary Top Navigation Bar dropdowns completely flat & borderless
+   (prevents thick boxy chrome around PORTAL | SQUAD | TACTICS | TRANSFER | TRAINING | CLUB) */
+.navigation-tab-dropdown,
+.navigation-tab-dropdown .unity-base-field__input,
+.navigation-tab-dropdown .si-dropdown__selection-field,
+.navigation-tab-portal-default-active-false,
+.navigation-tab-portal-default-active-true,
+.secondary-navigation-tab-dropdown,
+.secondary-navigation-tab-dropdown .unity-base-field__input,
+.secondary-navigation-tab-dropdown .si-dropdown__selection-field {
+  background-color: transparent;
+  border-width: 0px;
+  border-color: transparent;
+  border-radius: 4px;
+}
+
+.navigation-tab-dropdown:hover,
+.navigation-tab-dropdown .unity-base-field__input:hover,
+.navigation-tab-dropdown .si-dropdown__selection-field:hover,
+.secondary-navigation-tab-dropdown:hover,
+.secondary-navigation-tab-dropdown .unity-base-field__input:hover,
+.secondary-navigation-tab-dropdown .si-dropdown__selection-field:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-width: 0px;
+  border-color: transparent;
+}
+
+.navigation-tab-portal-default-active-true .navigation-tab-dropdown,
+.navigation-tab-portal-default-active-true .si-dropdown__selection-field {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-width: 0px;
 }
 
 /* Keyboard Focus Accessibility Ring */

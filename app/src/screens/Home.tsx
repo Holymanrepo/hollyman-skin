@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import heroEmblem from "../assets/home/hero-emblem.png";
 import heroPlate from "../assets/home/hero-plate.png";
+import feaSkinMask from "../assets/home/fea-skin-mask.png";
 import { Button, CheckIcon, InfoIcon, Notice, Spinner, WarningIcon } from "../components/ui";
 import { useI18n, type Strings } from "../i18n";
 import { BRAND } from "../lib/brand";
@@ -350,27 +351,51 @@ export function Home(props: HomeProps) {
           </div>
         </div>
 
-        {snapshot && snapshot.home !== "needsFolders" && (
-          <dl className="mt-4 grid shrink-0 grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px] sm:text-[13px] md:grid-cols-[auto_auto_auto_1fr] md:gap-x-8">
-            <Fact label={t.home.facts.installed} value={snapshot.installedVersion ?? t.common.none} />
-            <Fact
-              label={t.home.facts.latest}
-              value={
-                snapshot.latestVersion
-                  ? snapshot.releaseDate
-                    ? t.home.facts.latestOn(snapshot.latestVersion, formatDate(snapshot.releaseDate, lang))
-                    : snapshot.latestVersion
-                  : snapshot.appVersion
-              }
+        <div className="mt-4 flex flex-col gap-3 shrink-0">
+          {/* Dynamic FEA SKIN brand signature — automatically follows the active skin's colors */}
+          <div className="flex items-center">
+            <div
+              role="img"
+              aria-label="FEA SKIN"
+              className="h-7 w-[140px] shrink-0 sm:h-8 sm:w-[160px]"
+              style={{
+                background:
+                  "linear-gradient(100deg, var(--hollyman-primary) 0%, var(--hollyman-primary) 62%, color-mix(in srgb, var(--hollyman-secondary) 78%, white) 100%)",
+                WebkitMaskImage: `url(${feaSkinMask})`,
+                maskImage: `url(${feaSkinMask})`,
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "left center",
+                maskPosition: "left center",
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                filter: "drop-shadow(0 2px 10px color-mix(in srgb, var(--hollyman-primary) 32%, transparent))",
+              }}
             />
-            <Fact label={t.home.facts.gameVersion} value={snapshot.gameVersion ?? t.common.unknown} />
-            <Fact
-              label={snapshot.game ? t.home.facts.gameFrom(t.stores[snapshot.game.store]) : t.home.facts.game}
-              value={snapshot.game?.root ?? t.common.notFound}
-              path
-            />
-          </dl>
-        )}
+          </div>
+
+          {snapshot && snapshot.home !== "needsFolders" && (
+            <dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px] sm:text-[13px] md:grid-cols-[auto_auto_auto_1fr] md:gap-x-8">
+              <Fact label={t.home.facts.installed} value={snapshot.installedVersion ?? t.common.none} />
+              <Fact
+                label={t.home.facts.latest}
+                value={
+                  snapshot.latestVersion
+                    ? snapshot.releaseDate
+                      ? t.home.facts.latestOn(snapshot.latestVersion, formatDate(snapshot.releaseDate, lang))
+                      : snapshot.latestVersion
+                    : snapshot.appVersion
+                }
+              />
+              <Fact label={t.home.facts.gameVersion} value={snapshot.gameVersion ?? t.common.unknown} />
+              <Fact
+                label={snapshot.game ? t.home.facts.gameFrom(t.stores[snapshot.game.store]) : t.home.facts.game}
+                value={snapshot.game?.root ?? t.common.notFound}
+                path
+              />
+            </dl>
+          )}
+        </div>
       </div>
     </div>
   );

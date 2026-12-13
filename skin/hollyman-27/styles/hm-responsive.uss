@@ -9,6 +9,11 @@
 
 /* ---- 1. UNIVERSAL ASPECT-RATIO & OVERFLOW PROTECTION (16:9 / 16:10 / 21:9) ---- */
 #intro-panel,
+.startScreen_background_texuture,
+.manager-creator-bg,
+.components-persona-bg,
+.panel-fade #Background.modal-sheet-background,
+#fullscreen-center.panel-fade,
 #GameWorldBackground,
 #Card-frame,
 .tool-background-image,
@@ -97,9 +102,9 @@
 .resolution-low .buttongroup__button,
 .compact .buttongroup__button,
 .adaptive-scaling-settings-narrow .buttongroup__button {
-  border-radius: 4px;
-  margin-left: 1px;
-  margin-right: 1px;
+  border-radius: 3px;
+  margin-left: 0px;
+  margin-right: 0px;
 }
 
 /* Tactics pitch & subs: preserve dual-pitch + selection table legibility on 768p/900p */
@@ -186,9 +191,9 @@
 }
 
 .resolution-high .buttongroup__button {
-  border-radius: 8px;
-  margin-left: 3px;
-  margin-right: 3px;
+  border-radius: 4px;
+  margin-left: 0px;
+  margin-right: 0px;
 }
 
 .resolution-high .startScreenTile #layout-tile-interaction-button,
@@ -219,8 +224,8 @@
 .scale-12 .buttongroup__button,
 .scale-14 .buttongroup__button,
 .scale-16 .buttongroup__button {
-  margin-left: 1px;
-  margin-right: 1px;
+  margin-left: 0px;
+  margin-right: 0px;
 }
 
 .scale-12 .attributes-key-ip,

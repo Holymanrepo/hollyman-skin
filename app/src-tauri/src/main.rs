@@ -12,6 +12,7 @@ use hollyman_core::apply::{self, InstallOptions, InstallReport};
 use hollyman_core::fixture_art::{self, FixtureArtStatus};
 use hollyman_core::manifest::{self, Manifest};
 use hollyman_core::paths::AppDirs;
+use hollyman_core::quick_advance::{self, QuickAdvanceStatus};
 use hollyman_core::report::{Context, Progress, Reporter};
 use hollyman_core::restore::{self, RestoreReport};
 use hollyman_core::state::State;
@@ -383,6 +384,56 @@ async fn set_fixture_art(shared: tauri::State<'_, Arc<Shared>>, enabled: bool) -
 }
 
 #[tauri::command]
+async fn quick_advance_status(app: AppHandle) -> UiResult<QuickAdvanceStatus> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        let bundled = resolve_bundled_skin(&app);
+        Ok(quick_advance::status(&ctx, bundled.as_deref()))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_quick_advance_enabled(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    enabled: bool,
+) -> UiResult<QuickAdvanceStatus> {
+    let shared = shared.inner().clone();
+    blocking(move || {
+        let _busy = Busy::claim(&shared)?;
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        let bundled = resolve_bundled_skin(&app);
+        Ok(quick_advance::set_enabled(&ctx, enabled, bundled.as_deref())?)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_quick_advance_buttons(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    show_7d: bool,
+    show_30d: bool,
+    show_match: bool,
+) -> UiResult<QuickAdvanceStatus> {
+    let shared = shared.inner().clone();
+    blocking(move || {
+        let _busy = Busy::claim(&shared)?;
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        let bundled = resolve_bundled_skin(&app);
+        Ok(quick_advance::set_buttons(
+            &ctx,
+            show_7d,
+            show_30d,
+            show_match,
+            bundled.as_deref(),
+        )?)
+    })
+    .await
+}
+
+#[tauri::command]
 fn open_folder(app: AppHandle, which: String) -> UiResult<()> {
     let dirs = dirs()?;
     let state = State::load(&dirs);
@@ -650,6 +701,9 @@ fn main() {
             apply_pitch,
             fixture_art_status,
             set_fixture_art,
+            quick_advance_status,
+            set_quick_advance_enabled,
+            set_quick_advance_buttons,
             open_folder,
             open_link,
             relaunch_elevated,

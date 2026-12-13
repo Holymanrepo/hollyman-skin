@@ -372,6 +372,9 @@ pub fn install(
             let _ = crate::fixture_art::apply_toggle(&skin_target, false, &mut state);
         }
     }
+    if skin_target.is_dir() {
+        let _ = crate::quick_advance::ensure_installed(ctx, game, &skin_target, &mut state);
+    }
     state.save(dirs)?;
     journal.committed = true;
     journal.save(dirs)?;
@@ -629,7 +632,9 @@ pub fn install_local_skin(
         let _ = crate::variants::write_variant_files(&skin_target, variant, &mut state);
     }
     let _ = crate::fixture_art::apply_toggle(&skin_target, state.fixture_art_enabled, &mut state);
-    let _ = game;
+    if let Some(g) = game {
+        let _ = crate::quick_advance::ensure_installed(ctx, g, &skin_target, &mut state);
+    }
     state.save(dirs)?;
     ctx.log(format!("Installed bundled Hollyman Skin {version} into {}", skin_target.display()));
     ctx.progress(Step::Finishing, "", 100.0, false);

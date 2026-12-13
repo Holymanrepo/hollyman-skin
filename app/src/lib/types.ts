@@ -144,11 +144,20 @@ export interface EngineError {
 
 export type VariantCategory = "signature" | "club" | "special";
 
+export type LeagueId =
+  | "bundesliga"
+  | "premier-league"
+  | "serie-a"
+  | "la-liga"
+  | "super-lig"
+  | "brasileirao";
+
 export interface ThemeVariant {
   slug: string;
   name: string;
   subtitle: string;
   category: VariantCategory;
+  league: LeagueId | null;
   bgDark: string;
   bg: string;
   surfaceDark: string;
@@ -185,6 +194,19 @@ export interface FixtureArtStatus {
   folder: string | null;
   customImages: number;
   competitions: CompetitionArt[];
+}
+
+// Optional Quick Advance Bar (core/src/quick_advance.rs)
+
+export interface QuickAdvanceStatus {
+  enabled: boolean;
+  show7d: boolean;
+  show30d: boolean;
+  showMatch: boolean;
+  gameDetected: boolean;
+  skinInstalled: boolean;
+  deltaAvailable: boolean;
+  canRestore: boolean;
 }
 
 // Trophy packs (core/src/trophies.rs)

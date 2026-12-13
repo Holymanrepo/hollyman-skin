@@ -2,6 +2,16 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [2.0.0-alpha.3] - 2026-12-14
+
+### Major Clean-Room Additions (Zero BepInEx, Windows & macOS)
+- **6 Leagues & 47 Theme Variants (42 Clubs + 2 Signature + 3 Special):** Reorganized Club themes into **Leagues** (*Bundesliga, Premier League, Serie A, La Liga, Süper Lig, Brasileirão Série A*) with 42 custom stadium wallpapers, club-tailored palettes, and crisp league & club crests across the Companion app.
+- **In-Game Cyclic Tactics Pitch Switcher (`FM → 1/5 → 2/5 → 3/5 → 4/5 → 5/5`):** Built purely with native FM27 `BindableSwitchElement` + `SIStyleSetter` and 5 original seamless procedural grass textures (`tactics-pitch-1..5.png`). Switch pitch styles live on the Tactics screen (synced across both pitches in Dual/Both view) and persist across the session without reloading the skin.
+- **Left-Side Instant Quick Advance Bar (`7D | 30D | Next Fixture`):** Built purely with native FM27 `BindingRemapper` (`human.GoOnHoliday`), `BindingSetter` hover pre-selection, `SIEnabled` (`holiday.CanConfirm`), and `GoOnHolidayEvent`. One-click 7-day, 30-day, or automatic Next Matchday advance directly from the secondary navigation bar — localized automatically into every FM27 language.
+- **Dynamic FEA SKIN Branding:** Theme-colored **FEA SKIN** emblem on the FM27 Main Menu and dynamically color-synced **FEA SKIN** signature on the Companion Home screen.
+- **Custom Dark Transition & Loading Experience:** Eliminated bright default FM27 magenta/pink flash when loading saves or returning to the Main Menu while preserving the animated spinning FM ball, and fixed player shirt number clipping (`...`) on the Tactics pitch.
+- **Clean-Room Rust Delta Engine & Zero Warnings:** Pure-Rust UnityFS v8 / SerializedFile v22 delta patcher (`hm-quick-advance.json`, 0 Sports Interactive assets redistributed) with automatic SHA-256 backup and 1-click restore on Windows & macOS; cleaned `fixture-art.uss` so FM27 decodes every stylesheet with zero USS errors.
+
 ## [2.0.0-alpha.2] - 2026-12-13
 
 ### Multi-Resolution & License

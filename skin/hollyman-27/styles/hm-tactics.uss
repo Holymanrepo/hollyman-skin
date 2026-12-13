@@ -1,0 +1,153 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Tactics Pitch Chrome, Positions & Suitability Scale
+   100% clean-room "Tactical Broadcast Slate" styling built exclusively against
+   vanilla FM27 (Unity 6000.3.18f1) Tactics tokens & selectors.
+   Pairs with all 8 selectable Tactics Pitches (FM Default + 7 Hollyman pitches).
+   ============================================================================ */
+
+/* ---- 1. VANILLA FM27 TACTICS & POSITION TOKENS (:root) ---- */
+:root {
+  /* Pitch frame & tactical lines */
+  --visualiser-pitch-accent-border: var(--hollyman-primary);
+  --visualiser-pitch-thematic-pitch-lines: rgba(226, 232, 240, 0.44);
+  --colours-tactics-teaminstruction-background: var(--hollyman-surface);
+  --colours-tactics-phase-highlight-background: rgba(56, 189, 248, 0.14);
+  --colours-tactics-tweak-pending: var(--hollyman-primary);
+  --colours-tactics-tweak-pending-background: rgba(255, 200, 0, 0.14);
+
+  /* Unified WCAG-readable Position Palette (GK / DEF / DM / MID / AM / ST) */
+  --colours-tactics-goalkeeper-background: rgb(44, 54, 72);
+  --colours-tactics-goalkeeper-foreground: rgb(241, 245, 249);
+  --colours-tactics-defender-background: rgb(22, 68, 66);
+  --colours-tactics-defender-foreground: rgb(204, 251, 241);
+  --colours-tactics-defensive-midfield-background: rgb(26, 70, 44);
+  --colours-tactics-defensive-midfield-foreground: rgb(220, 252, 231);
+  --colours-tactics-midfield-background: rgb(28, 52, 84);
+  --colours-tactics-midfield-foreground: rgb(219, 234, 254);
+  --colours-tactics-attacking-midfield-background: rgb(62, 36, 78);
+  --colours-tactics-attacking-midfield-foreground: rgb(243, 232, 255);
+  --colours-tactics-striker-background: rgb(88, 34, 56);
+  --colours-tactics-striker-foreground: rgb(255, 228, 230);
+
+  --data-player-position-defensive-midfield-background: rgb(26, 70, 44);
+  --data-player-position-defensive-midfield-foreground: rgb(220, 252, 231);
+  --data-player-position-midfield-background: rgb(28, 52, 84);
+  --data-player-position-midfield-foreground: rgb(219, 234, 254);
+  --data-player-position-attacking-midfield-background: rgb(62, 36, 78);
+  --data-player-position-attacking-midfield-foreground: rgb(243, 232, 255);
+
+  /* Player Role Suitability Ramp (clearly legible on all 7 grass surfaces) */
+  --tactics-visualiser-player-suitability-natural: rgb(34, 197, 94);
+  --tactics-visualiser-player-suitability-accomplished: rgb(74, 222, 128);
+  --tactics-visualiser-player-suitability-competent: rgb(56, 189, 248);
+  --tactics-visualiser-player-suitability-unconvincing: rgb(250, 204, 21);
+  --tactics-visualiser-player-suitability-awkward: rgb(251, 146, 60);
+  --tactics-visualiser-player-suitability-makeshift: rgb(248, 113, 113);
+  --tactics-visualiser-player-suitability-poor: rgb(220, 38, 38);
+}
+
+/* ---- 2. TACTICS CONTAINERS & PITCH FRAME ---- */
+.layout-block-tactics,
+.tactics-collapsable-pitch-header,
+.tactics-collapsable-pitch-container,
+.tactics-visualiser-pitch,
+.tactics-pitch-tile-background-colour,
+.tactics-subs-block {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--hollyman-glass-border);
+}
+
+.tactics-collapsable-pitch-container,
+.tactics-subs-block {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.tactics-collapsable-pitch-grass-colour.tactics-planner-pitch-grass {
+  --grass-colour: rgba(0, 0, 0, 0);
+}
+
+/* ---- 3. POSITION BADGES ---- */
+.tactics-visualiser-player-position-type-gk,
+.tactics-visualiser-player-position-type-gk-colour {
+  background-color: rgb(44, 54, 72);
+}
+
+.tactics-visualiser-player-position-type-defenders,
+.tactics-visualiser-player-position-type-defenders-colour {
+  background-color: rgb(22, 68, 66);
+}
+
+.tactics-visualiser-player-position-type-defensive-midfield,
+.tactics-visualiser-player-position-type-defensive-midfield-colour {
+  background-color: rgb(26, 70, 44);
+}
+
+.tactics-visualiser-player-position-type-midfield,
+.tactics-visualiser-player-position-type-midfield-colour {
+  background-color: rgb(28, 52, 84);
+}
+
+.tactics-visualiser-player-position-type-attacking-midfield,
+.tactics-visualiser-player-position-type-attacking-midfield-colour {
+  background-color: rgb(62, 36, 78);
+}
+
+.tactics-visualiser-player-position-type-striker,
+.tactics-visualiser-player-position-type-striker-colour {
+  background-color: rgb(88, 34, 56);
+}
+
+/* ---- 4. TACTICS PICKED POSITION & PHASE SEGMENTED CONTROLS ---- */
+.buttons-button-tactics-picked-position {
+  border-radius: 6px;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+}
+
+.buttons-button-tactics-picked-position-hover-element:hover {
+  border-color: var(--hollyman-primary);
+}
+
+.buttons-tactics-segmented-button-row-regular-small-placement-leading,
+.buttons-tactics-segmented-button-row-regular-small-placement-trailing {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+}
+
+.buttons-tactics-segmented-button-row-active-small-placement-leading,
+.buttons-tactics-segmented-button-row-active-small-placement-trailing {
+  background-color: var(--hollyman-primary);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+}
+
+.buttons-tactics-segmented-button-row-active-small-placement-leading .sitext,
+.buttons-tactics-segmented-button-row-active-small-placement-trailing .sitext,
+.buttons-tactics-segmented-button-row-active-small-placement-leading Label,
+.buttons-tactics-segmented-button-row-active-small-placement-trailing Label {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+/* ---- 5. SUBSTITUTES BENCH ---- */
+.tactics-subs-block-cell {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 6px;
+  transition-property: background-color, border-color;
+  transition-duration: 0.12s;
+}
+
+.tactics-subs-block-cell:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+.tactics-subs-block-cell-selected {
+  background-color: var(--hollyman-surface-raised);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+}

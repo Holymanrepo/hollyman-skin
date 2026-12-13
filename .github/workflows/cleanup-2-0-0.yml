@@ -1,0 +1,58 @@
+name: Cleanup 2.0.0
+on:
+  push:
+    paths:
+      - ".github/workflows/cleanup-2-0-0.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Remove third-party files
+        run: |
+          rm -f \
+            app/core/data/stadium-clubs.txt \
+            app/core/data/nation-ids.txt \
+            app/core/data/league-ids.txt \
+            app/core/data/club-overview.hmpatch \
+            app/core/data/trophy-placeholder.png \
+            app/core/src/club_patch.rs \
+            app/core/src/media_packs.rs \
+            skin/hollyman-27/club-overview.uss \
+            skin/hollyman-27/patches/club-overview.hmpatch \
+            scripts/Prova-ClubOverview.ps1 \
+            skin/hollyman-27/assets/card-3d-overlay.png \
+            skin/hollyman-27/assets/card-bottom-scrim.png \
+            skin/hollyman-27/assets/retro-tv-frame.png \
+            skin/hollyman-27/assets/retro-tv-glass.png \
+            skin/hollyman-27/assets/stadium-fallback.png \
+            skin/hollyman-27/assets/trophy-fallback.png \
+            skin/hollyman-27/assets/trophy-placeholder.png \
+            skin/hollyman-27/assets/trophy-showcase-cell.png \
+            skin/hollyman-27/assets/form-win.png \
+            skin/hollyman-27/assets/form-draw.png \
+            skin/hollyman-27/assets/form-loss.png \
+            skin/hollyman-27/assets/foot-left.png \
+            skin/hollyman-27/assets/foot-right.png \
+            skin/hollyman-27/assets/tactics-pitch.png \
+            skin/hollyman-27/styles/base.uss \
+            skin/hollyman-27/styles/controls.uss \
+            skin/hollyman-27/styles/header.uss \
+            skin/hollyman-27/styles/modals.uss \
+            skin/hollyman-27/styles/tiles.uss \
+            skin/hollyman-27/styles/screens/conversations.uss \
+            skin/hollyman-27/styles/screens/portal.uss \
+            skin/hollyman-27/styles/screens/tactics.uss \
+            .github/workflows/cleanup-2-0-0.yml
+          git config user.name "Holymanrepo"
+          git config user.email "Holymanrepo@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: remove third-party files before 2.0.0-alpha.1 clean-room release"
+            git push origin main
+          fi

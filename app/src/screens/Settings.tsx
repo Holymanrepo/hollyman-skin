@@ -29,7 +29,7 @@ export function Settings(props: SettingsProps) {
     (snapshot.installedVersion !== null ||
       snapshot.skin === "current" ||
       snapshot.skin === "modified" ||
-      snapshot.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderCtrl"));
+      snapshot.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderRelease"));
   const busyGame = snapshot?.gameRunning ?? false;
 
   const copyMacCmd = () => {

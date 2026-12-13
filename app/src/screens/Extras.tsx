@@ -30,8 +30,8 @@ export function Extras(props: ExtrasProps) {
   const competitions = fixtureArt?.competitions ?? [];
 
   return (
-    <div className="scroll-area min-h-0 flex-1 px-10 py-8">
-      <div className="mx-auto max-w-[780px]">
+    <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
+      <div className="mx-auto max-w-[840px]">
         <h1 className="title">{t.extras.title}</h1>
 
         <div className="mt-6 space-y-4">
@@ -169,7 +169,7 @@ export function Extras(props: ExtrasProps) {
               />
             </ol>
 
-            <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
               <p className="min-w-0 flex-1 text-[13px] text-text-soft">{t.extras.ownFolder}</p>
               <Button size="sm" variant="ghost" disabled={noUserDir} onClick={props.onChooseTrophyFolder}>
                 {t.extras.useFolder}
@@ -184,7 +184,7 @@ export function Extras(props: ExtrasProps) {
 
 function Step({ number, title, body, button }: { number: number; title: ReactNode; body: string; button: ReactNode }) {
   return (
-    <li className="flex items-center gap-4 py-3 first:pt-1 last:pb-1">
+    <li className="flex flex-wrap items-center gap-3 py-3 first:pt-1 last:pb-1 sm:flex-nowrap sm:gap-4">
       <span
         className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fill text-[13px] font-semibold tabular-nums text-text"
         aria-hidden

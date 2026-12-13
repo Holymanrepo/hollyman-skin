@@ -192,13 +192,13 @@ export function Home(props: HomeProps) {
     <div className="relative flex min-h-0 flex-1 overflow-hidden">
       {/* Original Hollyman backdrop + brand emblem */}
       <img src={heroPlate} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex w-[52%] items-center justify-center pr-6 [animation:fade_450ms_ease-out]">
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex w-[46%] items-center justify-center pr-4 opacity-30 transition-opacity duration-200 sm:opacity-70 lg:w-[52%] lg:pr-6 lg:opacity-100 [animation:fade_450ms_ease-out]">
         <img
           src={heroEmblem}
           alt=""
           aria-hidden
           draggable={false}
-          className="max-h-[82%] max-w-[90%] object-contain drop-shadow-[0_24px_50px_rgba(0,0,0,0.65)]"
+          className="max-h-[78%] max-w-[90%] object-contain drop-shadow-[0_24px_50px_rgba(0,0,0,0.65)] lg:max-h-[82%]"
         />
       </div>
       <div
@@ -210,9 +210,9 @@ export function Home(props: HomeProps) {
         }}
       />
 
-      <div className="relative z-10 flex min-h-0 w-full flex-col justify-between px-10 pb-6 pt-8">
-        <div className="scroll-area my-auto min-h-0 max-w-[440px] pr-2">
-          <h1 className="display text-[68px] text-white">
+      <div className="relative z-10 flex min-h-0 w-full flex-col justify-between px-5 pb-5 pt-6 sm:px-8 md:px-10 md:pb-6 md:pt-8">
+        <div className="scroll-area my-auto min-h-0 max-w-[460px] pr-2 xl:max-w-[540px]">
+          <h1 className="display text-[44px] leading-none text-white sm:text-[56px] md:text-[68px]">
             {BRAND.skinWordmarkPrefix} <span className="text-primary">{BRAND.skinWordmarkAccent}</span>
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -351,7 +351,7 @@ export function Home(props: HomeProps) {
         </div>
 
         {snapshot && snapshot.home !== "needsFolders" && (
-          <dl className="mt-4 grid shrink-0 grid-cols-[auto_auto_auto_1fr] gap-x-8 text-[13px]">
+          <dl className="mt-4 grid shrink-0 grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px] sm:text-[13px] md:grid-cols-[auto_auto_auto_1fr] md:gap-x-8">
             <Fact label={t.home.facts.installed} value={snapshot.installedVersion ?? t.common.none} />
             <Fact
               label={t.home.facts.latest}

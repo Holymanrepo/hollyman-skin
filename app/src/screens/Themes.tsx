@@ -53,16 +53,16 @@ export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch,
   ];
 
   return (
-    <div className="scroll-area min-h-0 flex-1 px-10 py-8">
-      <div className="mx-auto max-w-[880px]">
+    <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
+      <div className="mx-auto max-w-[1160px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h1 className="title">{t.themes.title}</h1>
             <p className="mt-1 text-text-soft">{t.themes.subtitle}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-button bg-surface p-1" role="tablist" aria-label={t.themes.filterLabel}>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex flex-wrap rounded-button bg-surface p-1" role="tablist" aria-label={t.themes.filterLabel}>
               {filters.map((item) => {
                 const selected = filter === item.id;
                 return (
@@ -72,7 +72,7 @@ export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch,
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setFilter(item.id)}
-                    className={`rounded-[7px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                    className={`rounded-[7px] px-2.5 py-1.5 text-[12px] font-medium transition-colors sm:px-3 ${
                       selected ? "bg-primary text-on-primary" : "text-text-soft hover:text-text"
                     }`}
                   >
@@ -88,7 +88,7 @@ export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch,
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.themes.searchPlaceholder}
               aria-label={t.themes.searchPlaceholder}
-              className="h-9 w-48 rounded-button border border-line bg-surface px-3 text-[13px] text-text placeholder:text-text-faint focus:border-primary focus:outline-none"
+              className="h-9 w-full rounded-button border border-line bg-surface px-3 text-[13px] text-text placeholder:text-text-faint focus:border-primary focus:outline-none sm:w-48"
             />
           </div>
         </div>
@@ -117,8 +117,8 @@ export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch,
               </h2>
               <p className="mt-0.5 text-[12px] text-text-soft">
                 {isTr
-                  ? "FM27 açıldığında seçili çim otomatik yüklenir; oyun içinde sahanın sağ altındaki düğmeden 8 saha arasında anlık geçiş yapabilirsin."
-                  : "Loads automatically on FM27 startup; switch live between all 8 pitches anytime using the bottom-right pitch button in-game."}
+                  ? "FM27 açıldığında seçili çim otomatik yüklenir; istediğin zaman buradan 8 farklı saha stili arasında tek tıkla geçiş yapabilirsin."
+                  : "Loads automatically on FM27 startup; switch anytime between all 8 pitch styles with one click here."}
               </p>
             </div>
           </div>
@@ -152,7 +152,7 @@ export function Themes({ status, applying, applyingPitch, onApply, onApplyPitch,
           </div>
         </Card>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((variant) => {
             const isActive = variant.slug === activeSlug;
             const isBusy = applying === variant.slug;

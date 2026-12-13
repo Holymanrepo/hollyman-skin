@@ -9,9 +9,9 @@ export function Changelog({ snapshot, onOpenLink }: { snapshot: Snapshot | null;
   const entries = snapshot?.changelog ?? [];
 
   return (
-    <div className="scroll-area min-h-0 flex-1 px-10 py-8">
-      <div className="mx-auto max-w-[720px]">
-        <div className="flex items-center justify-between gap-4">
+    <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
+      <div className="mx-auto max-w-[760px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="title">{t.changelog.title}</h1>
           {snapshot?.notesUrl && (
             <Button variant="ghost" size="sm" onClick={() => onOpenLink(snapshot.notesUrl!)}>

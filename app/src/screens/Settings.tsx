@@ -40,8 +40,8 @@ export function Settings(props: SettingsProps) {
   };
 
   return (
-    <div className="scroll-area min-h-0 flex-1 px-10 py-8">
-      <div className="mx-auto max-w-[720px]">
+    <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
+      <div className="mx-auto max-w-[760px]">
         <h1 className="title">{t.settings.title}</h1>
 
         <div className="mt-6 space-y-3">

@@ -25,8 +25,8 @@ export function FirstRun({
   const needsUser = !snapshot.userDir;
 
   return (
-    <div className="scroll-area min-h-0 flex-1 px-10 py-8">
-      <div className="mx-auto max-w-[620px]">
+    <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
+      <div className="mx-auto max-w-[660px]">
         <h1 className="title">{t.firstRun.title}</h1>
         <p className="mt-2 text-text-soft">
           {needsGame
@@ -70,7 +70,7 @@ export function FirstRun({
                   ))}
                 </ul>
               )}
-              <div className="mt-3 flex items-center justify-between gap-4">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[13px] text-text-soft">
                   {snapshot.platform === "mac"
                     ? t.firstRun.pickMac
@@ -93,7 +93,7 @@ export function FirstRun({
                 <span className="selectable truncate font-mono text-[12px] text-text-soft">{snapshot.userDir}</span>
               </p>
             ) : (
-              <div className="mt-2 flex items-center justify-between gap-4">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[13px] text-text-soft">
                   {t.firstRun.userHelp}
                 </p>

@@ -383,17 +383,12 @@ pub fn install(
     prune_backups(ctx, manifest, &state);
 
     let replaced_names: Vec<String> = jobs.iter().map(|job| job.bundle.name.clone()).collect();
-    let mut skipped_names: Vec<String> = plan
+    let skipped_names: Vec<String> = plan
         .bundles
         .iter()
         .filter(|b| b.status == BundleStatus::Installed)
         .map(|b| b.name.clone())
         .collect();
-    for name in club_report.already_current {
-        if !skipped_names.contains(&name) {
-            skipped_names.push(name);
-        }
-    }
 
     let report = InstallReport {
         version: manifest.skin.version.clone(),

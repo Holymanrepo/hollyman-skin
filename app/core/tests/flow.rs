@@ -126,7 +126,7 @@ impl Fixture {
         fs::create_dir_all(skin.join("styles").join("screens")).unwrap();
         fs::write(skin.join("skin.json"), br#"{"Name":"Hollyman Skin","Sheets":["main.uss"]}"#).unwrap();
         fs::write(skin.join("main.uss"), format!("/* Hollyman Skin {version} */")).unwrap();
-        fs::write(skin.join("styles/theme.uss"), b":root { --ctrl-primary: #fbc500; }").unwrap();
+        fs::write(skin.join("styles/theme.uss"), b":root { --hollyman-primary: #ffc800; }").unwrap();
         fs::write(skin.join("styles/screens/club.uss"), b".club { }").unwrap();
         fs::write(skin.join("styles/TESTING.uss"), b"/* nothing active */").unwrap();
     }
@@ -204,7 +204,7 @@ impl Fixture {
         for dir in [self.game.bundle_dir.clone(), self.user_dir.join("skins")] {
             for entry in fs::read_dir(dir).unwrap().flatten() {
                 let name = entry.file_name().to_string_lossy().into_owned();
-                if name.ends_with(NEW) || name.ends_with(OLD) || name.contains(".ctrl-write-test") {
+                if name.ends_with(NEW) || name.ends_with(OLD) || name.contains(".hollyman-write-test") {
                     found.push(name);
                 }
             }

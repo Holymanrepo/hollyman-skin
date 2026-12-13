@@ -1,0 +1,102 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Original "Tactical Broadcast Slate" Surface Architecture
+   Clean-room USS built exclusively against vanilla FM27 (Unity 6000.3.18f1)
+   native tokens. Zero third-party classes, layouts, or styles.
+   ============================================================================ */
+
+:root {
+  --layout-modules-tiles-background: var(--hollyman-surface-dark);
+  --layout-modules-tiles-border-color: var(--hollyman-glass-border);
+  --layout-modules-tiles-border-radius: 10px;
+  --layout-modules-tiles-border-thickness: 1px;
+  --layout-surfaces-modal-surface: var(--hollyman-surface);
+  --layout-surfaces-modules-modal: var(--hollyman-surface);
+  --cards-background: var(--hollyman-surface-dark);
+  --theme-header-bar-background-color: var(--hollyman-background-dark);
+  --theme-header-bar-background-color-hover: var(--hollyman-surface-raised);
+  --theme-header-bar-border-color: var(--hollyman-glass-border);
+  --brand-theme-primary: var(--hollyman-primary);
+  --brand-theme-accent: var(--hollyman-secondary);
+  --colours-feature-tactics-base-20: var(--hollyman-surface-dark);
+  --colours-feature-tactics-base-40: var(--hollyman-surface);
+  --colours-feature-tactics-base-50: var(--hollyman-surface-raised);
+  --colours-feature-tactics-base-60: var(--hollyman-surface-light);
+  --colours-feature-tactics-base-80: var(--hollyman-surface-hover);
+  --colours-tactics-base-00: var(--hollyman-background-dark);
+  --colours-tactics-base-20: var(--hollyman-surface-dark);
+  --colours-tactics-base-40: var(--hollyman-surface);
+  --colours-tactics-base-50: var(--hollyman-surface-raised);
+  --colours-tactics-base-60: var(--hollyman-surface-light);
+  --colours-tactics-base-80: var(--hollyman-surface-hover);
+}
+
+/* Primary & Secondary Navigation Bars — sharp Broadcast Slate framing */
+.primary-navigation-bar,
+.navigation-bar-primary {
+  background-color: var(--hollyman-background-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+.secondary-navigation-bar,
+.navigation-bar-secondary {
+  background-color: var(--hollyman-surface-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+/* Tile & Card Surfaces — crisp 1px architectural grid */
+.si-tile,
+.layout-tile-base-container,
+.layout-block-base-container {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 10px;
+}
+
+.layout-tile-interaction-button {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 10px;
+  transition-property: background-color, border-color;
+  transition-duration: 0.14s;
+}
+
+.layout-tile-interaction-button:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+/* Modal Dialogs & Floating Popups */
+.modal-dialog,
+.notifications-modal-dialog-default-default,
+.notifications-modal-large-default-default {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-radius: 12px;
+}
+
+/* Data Tables — alternating subtle slate rows + high-contrast active indicator */
+.streamed-table__header {
+  background-color: var(--hollyman-background-dark);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+.virtualised-list__item--odd {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.virtualised-list__item:hover {
+  background-color: var(--hollyman-surface-raised);
+}
+
+.virtualised-list__item--selected,
+.virtualised-list__item--selected:hover {
+  background-color: var(--hollyman-surface-light);
+  border-left-width: 3px;
+  border-left-color: var(--hollyman-primary);
+}

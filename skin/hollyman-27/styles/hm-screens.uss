@@ -1,0 +1,103 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Phase 1 Screens (Portal, Tactics, Player, Club, Squad, Calendar)
+   100% original Tactical Broadcast Slate styling on vanilla FM27 selectors.
+   ============================================================================ */
+
+/* ---- 1. TACTICS SCREEN: Theme-Adaptive Chrome + Clean Position Badges ---- */
+.layout-block-tactics,
+.tactics-collapsable-pitch-header,
+.tactics-collapsable-pitch-container,
+.tactics-visualiser-pitch,
+.tactics-pitch-tile-background-colour,
+.tactics-subs-block {
+  background-color: var(--hollyman-surface-dark);
+  border-color: var(--hollyman-glass-border);
+}
+
+.tactics-collapsable-pitch-container,
+.tactics-subs-block {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.tactics-collapsable-pitch-grass-colour.tactics-planner-pitch-grass {
+  --grass-colour: rgba(0, 0, 0, 0);
+}
+
+.tactics-subs-block-cell {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+.tactics-subs-block-cell-selected {
+  background-color: var(--hollyman-surface-raised);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+}
+
+/* Balanced, WCAG-readable position badge palette */
+.tactics-visualiser-player-position-type-gk,
+.tactics-visualiser-player-position-type-gk-colour {
+  background-color: rgb(44, 54, 72);
+}
+
+.tactics-visualiser-player-position-type-defenders,
+.tactics-visualiser-player-position-type-defenders-colour {
+  background-color: rgb(22, 68, 66);
+}
+
+.tactics-visualiser-player-position-type-defensive-midfield,
+.tactics-visualiser-player-position-type-defensive-midfield-colour {
+  background-color: rgb(26, 70, 44);
+}
+
+.tactics-visualiser-player-position-type-midfield,
+.tactics-visualiser-player-position-type-midfield-colour {
+  background-color: rgb(28, 52, 84);
+}
+
+.tactics-visualiser-player-position-type-attacking-midfield,
+.tactics-visualiser-player-position-type-attacking-midfield-colour {
+  background-color: rgb(62, 36, 78);
+}
+
+.tactics-visualiser-player-position-type-striker,
+.tactics-visualiser-player-position-type-striker-colour {
+  background-color: rgb(82, 34, 56);
+}
+
+/* ---- 2. PLAYER PROFILE & 1-20 ATTRIBUTE RATINGS ---- */
+:root {
+  --colours-data-ratings-average-rating-excellent: rgb(34, 197, 94);
+  --colours-data-ratings-average-rating-good: rgb(56, 189, 248);
+  --colours-data-ratings-average-rating-bad: rgb(239, 68, 68);
+  --colours-data-ratings-star: var(--hollyman-primary);
+}
+
+/* ---- 3. PORTAL & MESSAGES ---- */
+.messages-tile-background {
+  background-color: var(--hollyman-surface-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 10px;
+}
+
+/* ---- 4. CALENDAR & FIXTURES ---- */
+#FixturesTable #Cells {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-win_small {
+  background-color: rgba(34, 197, 94, 0.28);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-draw_small {
+  background-color: rgba(148, 163, 184, 0.24);
+}
+
+#FixturesTable #CellButton #IconStyleSetter.game-concepts-defeat_small {
+  background-color: rgba(239, 68, 68, 0.28);
+}

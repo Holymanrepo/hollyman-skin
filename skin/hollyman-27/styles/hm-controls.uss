@@ -1,0 +1,112 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Original Interactive Controls & Focus States
+   Clean-room USS built exclusively from vanilla FM27 control selectors.
+   ============================================================================ */
+
+/* Primary Action Buttons (including Continue) */
+.buttons-button-primary-default,
+.continue-button {
+  background-color: var(--hollyman-primary);
+  color: var(--hollyman-on-primary);
+  border-radius: 6px;
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  transition-property: background-color, border-color;
+  transition-duration: 0.14s;
+}
+
+.buttons-button-primary-default .sitext,
+.buttons-button-primary-default Label,
+.continue-button .sitext,
+.continue-button Label {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+.buttons-button-primary-default:hover,
+.continue-button:hover {
+  background-color: var(--hollyman-secondary);
+  border-color: var(--hollyman-secondary);
+}
+
+/* Secondary & Utility Buttons */
+.buttons-button-secondary-default,
+.buttons-button-primary-tactics {
+  background-color: var(--hollyman-surface-raised);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 6px;
+  transition-property: background-color, border-color;
+  transition-duration: 0.14s;
+}
+
+.buttons-button-secondary-default:hover,
+.buttons-button-primary-tactics:hover {
+  background-color: var(--hollyman-surface-light);
+  border-color: var(--hollyman-primary);
+}
+
+/* Segmented Tabs & Active Pills */
+.buttongroup__button {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 6px;
+  margin: 0 2px;
+}
+
+.buttongroup__button:hover {
+  background-color: var(--hollyman-surface-raised);
+  border-color: var(--hollyman-primary);
+}
+
+.buttongroup__button--active,
+.buttongroup__button--active:hover {
+  background-color: var(--hollyman-primary);
+  border-color: var(--hollyman-primary);
+  color: var(--hollyman-on-primary);
+}
+
+.buttongroup__button--active .sitext,
+.buttongroup__button--active Label {
+  color: var(--hollyman-on-primary);
+  -unity-font-style: bold;
+}
+
+/* Dropdowns & Inputs */
+.unity-base-field__input,
+.dropdown-base-regular-trailing-icon-label,
+.dropdown-base-regular-leading-icon-label {
+  background-color: var(--hollyman-surface);
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  border-radius: 6px;
+}
+
+.unity-base-field__input:hover,
+.dropdown-base-regular-trailing-icon-label:hover,
+.dropdown-base-regular-leading-icon-label:hover {
+  border-color: var(--hollyman-primary);
+}
+
+/* Keyboard Focus Accessibility Ring */
+.buttons-button-primary-default:focus,
+.buttons-button-secondary-default:focus,
+.buttongroup__button:focus,
+.unity-base-field__input:focus {
+  border-color: var(--hollyman-primary);
+}
+
+/* Slim Scrollbars */
+.unity-scroller--vertical {
+  width: 8px;
+}
+
+.unity-scroller__slider .unity-base-slider__dragger {
+  background-color: var(--hollyman-surface-light);
+  border-radius: 4px;
+}
+
+.unity-scroller__slider .unity-base-slider__dragger:hover {
+  background-color: var(--hollyman-primary);
+}

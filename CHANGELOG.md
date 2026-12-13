@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [2.0.0-alpha.4] - 2026-12-14
+
+### Hotfixes
+- **Pre-Match Team Sheet Contrast Fix (`styles/hm-club-calendar.uss`):** Restored vanilla transparent `--data-tables-background` and explicitly protected `.me-team-sheet-body-licensed` starter & substitute list rows so the white-paper Match Team Sheet renders crisp black-on-white player names with zero dark navy bars.
+- **Companion Theme-Switch Preservation (`hollyman-core`):** Fixed `swap_intro_panel_bg` so switching club themes never overwrites the Main Menu `FEA SKIN` emblem (`#intro-panel #MarketingBanner`), and prevented variant switches from overwriting the live cyclic Tactics pitch switcher rules (`pitch.uss`).
+
 ## [2.0.0-alpha.3] - 2026-12-14
 
 ### Major Clean-Room Additions (Zero BepInEx, Windows & macOS)

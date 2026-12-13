@@ -6,8 +6,10 @@
 
 /* ---- 1. GLOBAL DATA TABLES, CALENDAR & CLUB TOKENS (:root) ---- */
 :root {
-  /* Unified Data Tables across Squad, Club, League Table, Scouting & Schedule */
-  --data-tables-background: var(--hollyman-surface-dark);
+  /* Unified Data Tables across Squad, Club, League Table, Scouting & Schedule
+     Keep base row transparent (vanilla FM27 behaviour) so white-paper surfaces like
+     the Pre-Match Team Sheet never get solid dark bars over dark player text. */
+  --data-tables-background: rgba(0, 0, 0, 0);
   --data-tables-background-odd: rgba(255, 255, 255, 0.025);
   --data-tables-background-hover: var(--hollyman-surface-raised);
   --data-tables-background-selected: var(--hollyman-surface-light);
@@ -138,4 +140,16 @@
   border-width: 1px;
   border-color: var(--hollyman-primary);
   border-radius: 6px;
+}
+
+/* ---- 4. PRE-MATCH TEAM SHEET (WHITE PAPER CARD CONTRAST PROTECTION) ---- */
+.me-team-sheet-body-licensed .virtualised-list__item,
+.me-team-sheet-body-licensed .virtualised-list__item--odd,
+.me-team-sheet-body-licensed .streamed-table__row {
+  background-color: transparent;
+}
+
+.me-team-sheet-body-licensed .virtualised-list__item:hover,
+.me-team-sheet-body-licensed .virtualised-list__item--odd:hover {
+  background-color: rgba(15, 23, 42, 0.07);
 }

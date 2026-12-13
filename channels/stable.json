@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.3",
+    "version": "2.0.0-alpha.4",
     "date": "2026-12-14",
-    "notes": "6 Leagues & 47 theme variants with league/club crests, cyclic in-game Tactics pitch switcher (FM + 5 custom turfs), left-side 7D | 30D | Next Fixture Quick Advance bar, dynamic FEA SKIN branding, dark transition screen, zero BepInEx.",
-    "minApp": "2.0.0-alpha.3",
+    "notes": "Hotfix: Fixed Pre-Match Team Sheet black-on-white row contrast, preserved Main Menu FEA SKIN emblem and cyclic Tactics pitch switcher across Companion theme switches.",
+    "minApp": "2.0.0-alpha.4",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.3/hollyman-27-skin-2.0.0-alpha.3.zip",
-      "sha256": "9f8c0ed6048369fabd98d23c989996b1cb30b2654d60f8372764d618fb73cbee",
-      "size": 44110400
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.4/hollyman-27-skin-2.0.0-alpha.4.zip",
+      "sha256": "f5064aac4dfa48590d58421376622f8efd5a6860f655e281e5cd3b762d98a44f",
+      "size": 44110647
     }
   },
   "platforms": {
@@ -29,9 +29,14 @@
   "history": [],
   "changelog": [
     {
+      "version": "2.0.0-alpha.4",
+      "date": "2026-12-14",
+      "body": "- Fixed Pre-Match Team Sheet (white paper card) starter & substitute rows showing dark navy bars over dark player text.\n- Fixed Companion theme switching overwriting the Main Menu FEA SKIN emblem and cyclic Tactics pitch switcher styles (pitch.uss)."
+    },
+    {
       "version": "2.0.0-alpha.3",
       "date": "2026-12-14",
-      "body": "- 6 Leagues & 47 theme variants (42 club stadium themes + 2 Signature + 3 Special) with crisp league & club crests.\n- Cyclic in-game Tactics pitch switcher (FM Default + 5 original seamless grass turfs) synced across both pitches.\n- Left-side 7D | 30D | Next Fixture instant Quick Advance bar built purely with native FM27 bindings (zero BepInEx).\n- Dynamic theme-colored FEA SKIN branding on FM27 Main Menu and Companion Home screen.\n- Custom dark transition screen & zero FM27 USS warnings."
+      "body": "- 6 Leagues & 47 theme variants (42 club stadium themes + 2 Signature + 3 Special) with crisp league & club crests.\n- Cyclic in-game Tactics pitch switcher (FM Default + 5 original seamless grass turfs) synced across both pitches.\n- Left-side 7D | 30D | Next Fixture instant Quick Advance bar built purely with native FM27 bindings (zero BepInEx).\n- Dynamic theme-colored FEA SKIN branding on FM27 Main Menu and Companion Home screen."
     },
     {
       "version": "2.0.0-alpha.2",

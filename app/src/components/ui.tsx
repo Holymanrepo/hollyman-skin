@@ -165,7 +165,7 @@ export function Row({
   actions: ReactNode;
 }) {
   return (
-    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0">
+    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0 sm:flex-nowrap sm:gap-4">
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-text">
           {title}
@@ -184,7 +184,7 @@ export function Row({
 /** Something the user can do, in a card: what it is, what it does, and its button. */
 export function Action({ title, body, button }: { title: ReactNode; body: string; button: ReactNode }) {
   return (
-    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">
+    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 sm:flex-nowrap sm:gap-4">
       <div className="min-w-0 flex-1">
         <p className="font-medium text-text">{title}</p>
         <p className="mt-0.5 text-[13px] text-text-soft">{body}</p>

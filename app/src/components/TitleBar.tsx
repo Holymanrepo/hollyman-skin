@@ -32,18 +32,18 @@ export function TitleBar({
   const { t } = useI18n();
   return (
     <header className="relative z-30 shrink-0 border-b border-line bg-bg-dark">
-      <div data-tauri-drag-region className={`flex h-12 items-stretch ${mac ? "pl-[84px]" : "pl-4"}`}>
-        <div data-tauri-drag-region className="flex items-center gap-2.5 pr-5">
+      <div data-tauri-drag-region className={`flex h-12 items-stretch ${mac ? "pl-[78px] sm:pl-[84px]" : "pl-3 sm:pl-4"}`}>
+        <div data-tauri-drag-region className="flex shrink-0 items-center gap-2 pr-3 sm:gap-2.5 sm:pr-5">
           <img src={logo} alt="" width={24} height={24} className="pointer-events-none object-contain" draggable={false} />
           <span
             data-tauri-drag-region
-            className={`whitespace-nowrap text-[13px] font-semibold text-text ${appUpdate ? "max-[940px]:sr-only" : ""}`}
+            className={`whitespace-nowrap text-[13px] font-semibold text-text ${appUpdate ? "max-[960px]:sr-only" : "max-[820px]:sr-only"}`}
           >
             {BRAND.appName}
           </span>
         </div>
 
-        <nav className="flex items-stretch" aria-label={t.nav.sections}>
+        <nav className="flex min-w-0 items-stretch overflow-x-auto" aria-label={t.nav.sections}>
           {tabs.map((id) => {
             const active = id === tab;
             return (
@@ -53,14 +53,14 @@ export function TitleBar({
                 disabled={tabsDisabled}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTab(id)}
-                className={`relative whitespace-nowrap px-3.5 text-[13px] font-medium transition-colors duration-150 disabled:text-text-faint ${
+                className={`relative shrink-0 whitespace-nowrap px-2.5 text-[12.5px] font-medium transition-colors duration-150 sm:px-3.5 sm:text-[13px] disabled:text-text-faint ${
                   active ? "text-text" : "text-text-faint hover:text-text"
                 }`}
               >
                 {t.nav[id]}
                 <span
                   aria-hidden
-                  className={`absolute inset-x-3.5 bottom-0 h-0.5 bg-primary transition-opacity duration-150 ${
+                  className={`absolute inset-x-2.5 bottom-0 h-0.5 bg-primary transition-opacity duration-150 sm:inset-x-3.5 ${
                     active ? "opacity-100" : "opacity-0"
                   }`}
                 />

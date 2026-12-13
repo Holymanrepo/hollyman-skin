@@ -1,0 +1,233 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Multi-Resolution & DPI Responsive Engine
+   100% clean-room Unity UI Toolkit (USS) built exclusively against vanilla
+   FM27 native breakpoint & scaling selectors (.low-res, .resolution-low,
+   .resolution-high, .adaptive-scaling-settings-narrow, .compact, .scale-*).
+   Supports 1280x720, 1366x768, 1600x900, 1920x1080, 16:10 MacBook Retina,
+   2560x1440, 3440x1440 Ultrawide, 3840x2160 4K, and 80%-150% UI scaling.
+   ============================================================================ */
+
+/* ---- 1. UNIVERSAL ASPECT-RATIO & OVERFLOW PROTECTION (16:9 / 16:10 / 21:9) ---- */
+#intro-panel,
+#GameWorldBackground,
+#Card-frame,
+.tool-background-image,
+.ios-messages-content-block {
+  -unity-background-scale-mode: scale-and-crop;
+  overflow: hidden;
+}
+
+.si-tile,
+.layout-tile-base-container,
+.layout-block-base-container,
+.messages-tile-background,
+.tactics-collapsable-pitch-container,
+.tactics-subs-block {
+  min-width: 0px;
+  min-height: 0px;
+  overflow: hidden;
+}
+
+.streamed-table__cell,
+.tactics-subs-block-cell,
+.startScreenTile #title-text,
+.startScreenTile #description,
+.startScreenTile #SubDescription {
+  min-width: 0px;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Horizontal scrollbar consistency alongside vertical scrollbar */
+.unity-scroller--horizontal {
+  height: 8px;
+}
+
+/* ---- 2. COMPACT / LOW-RESOLUTION & HIGH-DPI SCALING (720p / 768p / 900p / Narrow) ---- */
+.low-res,
+.resolution-low,
+.adaptive-scaling-settings-narrow,
+.compact {
+  --layout-modules-tiles-border-radius: 6px;
+  --layout-surfaces-containment-padding-standard-and-min: 6px;
+}
+
+.low-res .si-tile,
+.low-res .layout-tile-base-container,
+.low-res .layout-block-base-container,
+.low-res .layout-tile-interaction-button,
+.low-res .messages-tile-background,
+.resolution-low .si-tile,
+.resolution-low .layout-tile-base-container,
+.resolution-low .layout-block-base-container,
+.resolution-low .layout-tile-interaction-button,
+.resolution-low .messages-tile-background,
+.compact .si-tile,
+.compact .layout-tile-base-container,
+.compact .layout-block-base-container,
+.adaptive-scaling-settings-narrow .si-tile,
+.adaptive-scaling-settings-narrow .layout-tile-base-container {
+  border-radius: 6px;
+}
+
+.low-res .modal-dialog,
+.low-res .notifications-modal-dialog-default-default,
+.low-res .notifications-modal-large-default-default,
+.resolution-low .modal-dialog,
+.resolution-low .notifications-modal-dialog-default-default,
+.resolution-low .notifications-modal-large-default-default {
+  border-radius: 8px;
+}
+
+.low-res .buttons-button-primary-default,
+.low-res .buttons-button-secondary-default,
+.low-res .buttons-button-primary-tactics,
+.low-res .continue-button,
+.resolution-low .buttons-button-primary-default,
+.resolution-low .buttons-button-secondary-default,
+.resolution-low .buttons-button-primary-tactics,
+.resolution-low .continue-button,
+.compact .buttons-button-primary-default,
+.compact .buttons-button-secondary-default {
+  border-radius: 4px;
+}
+
+.low-res .buttongroup__button,
+.resolution-low .buttongroup__button,
+.compact .buttongroup__button,
+.adaptive-scaling-settings-narrow .buttongroup__button {
+  border-radius: 4px;
+  margin-left: 1px;
+  margin-right: 1px;
+}
+
+/* Tactics pitch & subs: preserve dual-pitch + selection table legibility on 768p/900p */
+.low-res .tactics-collapsable-pitch-container,
+.low-res .tactics-subs-block,
+.resolution-low .tactics-collapsable-pitch-container,
+.resolution-low .tactics-subs-block,
+.compact .tactics-collapsable-pitch-container,
+.compact .tactics-subs-block {
+  border-radius: 6px;
+}
+
+.low-res .tactics-subs-block-cell,
+.resolution-low .tactics-subs-block-cell,
+.compact .tactics-subs-block-cell {
+  border-radius: 4px;
+}
+
+/* Player attributes legend bar: tighter padding on compact screens */
+.low-res .attributes-key-ip,
+.resolution-low .attributes-key-ip,
+.compact .attributes-key-ip,
+.adaptive-scaling-settings-narrow .attributes-key-ip {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 4px;
+}
+
+/* Main Menu tiles: crisp proportion on 1280x720 / 1366x768 laptops */
+.low-res .startScreenTile #layout-tile-interaction-button,
+.low-res .startScreenTile .layout-tile-interaction-button.startscreenVar,
+.resolution-low .startScreenTile #layout-tile-interaction-button,
+.resolution-low .startScreenTile .layout-tile-interaction-button.startscreenVar {
+  border-radius: 8px;
+}
+
+.low-res #BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button,
+.resolution-low #BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button {
+  border-radius: 10px;
+}
+
+/* Slimmer 6px scrollbars on compact viewports so data tables keep column width */
+.low-res .unity-scroller--vertical,
+.resolution-low .unity-scroller--vertical,
+.compact .unity-scroller--vertical {
+  width: 6px;
+}
+
+.low-res .unity-scroller--horizontal,
+.resolution-low .unity-scroller--horizontal,
+.compact .unity-scroller--horizontal {
+  height: 6px;
+}
+
+/* ---- 3. HIGH-RESOLUTION, 1440p, 4K & ULTRAWIDE (2560x1440 / 3440x1440 / 3840x2160) ---- */
+.resolution-high {
+  --layout-modules-tiles-border-radius: 12px;
+  --layout-surfaces-containment-padding-max-res: 14px;
+}
+
+.resolution-high .si-tile,
+.resolution-high .layout-tile-base-container,
+.resolution-high .layout-block-base-container,
+.resolution-high .layout-tile-interaction-button,
+.resolution-high .messages-tile-background,
+.resolution-high .tactics-collapsable-pitch-container,
+.resolution-high .tactics-subs-block {
+  border-radius: 12px;
+}
+
+.resolution-high .modal-dialog,
+.resolution-high .notifications-modal-dialog-default-default,
+.resolution-high .notifications-modal-large-default-default {
+  border-radius: 14px;
+}
+
+.resolution-high .buttons-button-primary-default,
+.resolution-high .buttons-button-secondary-default,
+.resolution-high .buttons-button-primary-tactics,
+.resolution-high .continue-button {
+  border-radius: 8px;
+}
+
+.resolution-high .buttongroup__button {
+  border-radius: 8px;
+  margin-left: 3px;
+  margin-right: 3px;
+}
+
+.resolution-high .startScreenTile #layout-tile-interaction-button,
+.resolution-high .startScreenTile .layout-tile-interaction-button.startscreenVar {
+  border-radius: 14px;
+}
+
+.resolution-high #BindingExpect_MainMenuLoadMostRecentTile_8x4 #layout-tile-interaction-button {
+  border-radius: 16px;
+}
+
+/* Comfortable 10px scrollbar hit target on 1440p / 4K / Retina displays */
+.resolution-high .unity-scroller--vertical {
+  width: 10px;
+}
+
+.resolution-high .unity-scroller--horizontal {
+  height: 10px;
+}
+
+/* ---- 4. FM27 NATIVE IN-GAME UI SCALE OVERRIDES (80% - 160% Preferences Zoom) ---- */
+.scale-080 .si-tile,
+.scale-080 .layout-tile-base-container,
+.scale-080 .layout-block-base-container {
+  border-radius: 8px;
+}
+
+.scale-12 .buttongroup__button,
+.scale-14 .buttongroup__button,
+.scale-16 .buttongroup__button {
+  margin-left: 1px;
+  margin-right: 1px;
+}
+
+.scale-12 .attributes-key-ip,
+.scale-14 .attributes-key-ip,
+.scale-16 .attributes-key-ip {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 10px;
+  padding-right: 10px;
+}

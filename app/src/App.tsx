@@ -395,14 +395,14 @@ export function App() {
   };
 
   const askVerify = () => {
-    const hasCtrlBundles = snapshot?.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderCtrl") ?? false;
+    const hasSkinBundles = snapshot?.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderRelease") ?? false;
     setPrompt({
       title: d.verify.title,
       body: (
         <>
           <p>{d.verify.body}</p>
           <p>
-            {hasCtrlBundles ? d.verify.withCtrl : d.verify.withoutCtrl} {d.verify.untouched}
+            {hasSkinBundles ? d.verify.withSkin : d.verify.withoutSkin} {d.verify.untouched}
           </p>
         </>
       ),

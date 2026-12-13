@@ -28,7 +28,7 @@ export type Compatibility = "supported" | "newer" | "older" | "untested" | "unkn
 export type BundleStatus =
   | { kind: "original" }
   | { kind: "installed" }
-  | { kind: "olderCtrl"; version: string }
+  | { kind: "olderRelease"; version: string }
   | { kind: "unknown" }
   | { kind: "missing" };
 

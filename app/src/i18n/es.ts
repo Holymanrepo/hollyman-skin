@@ -1,4 +1,4 @@
-import en, { type Strings } from "./en";
+import type { Strings } from "./en";
 
 const n = (value: number) => value.toLocaleString("es");
 
@@ -372,9 +372,9 @@ const es: Strings = {
     verify: {
       title: "¿Verificar los archivos del juego con Steam?",
       body: "Steam comprueba todos los archivos de Football Manager 27 y descarga copias nuevas de los que falten o hayan cambiado.",
-      withCtrl:
+      withSkin:
         "Eso incluye los bundles de Hollyman Skin, que Steam cambia por los originales del juego. Después, vuelve a instalar Hollyman Skin aquí.",
-      withoutCtrl: "También se deshacen los cambios que otros mods hayan hecho en los archivos propios del juego.",
+      withoutSkin: "También se deshacen los cambios que otros mods hayan hecho en los archivos propios del juego.",
       untouched: "Tus partidas guardadas, tu carpeta de skins y tus copias de seguridad no se tocan.",
       confirm: "Verificar con Steam",
     },
@@ -507,7 +507,6 @@ const es: Strings = {
     openFolder: "Abrir carpeta de competiciones",
     customHint: "Opcional: añade imágenes JPG/PNG con el ID de la competición (ej. 130286.jpg) en assets/competitions.",
   },
-  mediaPacks: en.mediaPacks,
 };
 
 export default es;

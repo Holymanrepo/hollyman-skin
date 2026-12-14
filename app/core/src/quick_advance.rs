@@ -184,27 +184,31 @@ pub fn ensure_installed(
             .ctx(|| format!("Could not read {}", bundle_path.display()))?;
         let on_disk_sha = sha256_hex(&on_disk_bytes);
 
-        // Choose vanilla base: if on-disk is our previous patch, upgrade cleanly from saved vanilla backup
-        let (vanilla_bytes, vanilla_sha) =
+        // Choose base bundle: if on-disk is our previous patch and we still have the
+        // clean vanilla backup, upgrade cleanly from that backup. If an earlier alpha
+        // build pruned the backup, fall through to on-disk bytes so self-healing can
+        // keep already-current assets and patch any newly added vanilla assets!
+        let existing_backup_sha = get_bundle_backup(state, &delta.bundle);
+        let (base_bytes, recorded_vanilla_sha, should_save_backup) =
             if get_bundle_patched_sha(state, &delta.bundle).as_deref() == Some(on_disk_sha.as_str())
             {
-                if let Some(backup_sha) = get_bundle_backup(state, &delta.bundle) {
-                    let backup_path = ctx.dirs.backup_file(ctx.platform, &backup_sha);
+                if let Some(ref backup_sha) = existing_backup_sha {
+                    let backup_path = ctx.dirs.backup_file(ctx.platform, backup_sha);
                     if backup_path.is_file() {
                         let b = fs::read(&backup_path)
                             .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
-                        (b, backup_sha)
+                        (b, backup_sha.clone(), true)
                     } else {
-                        continue;
+                        (on_disk_bytes, backup_sha.clone(), false)
                     }
                 } else {
-                    continue;
+                    (on_disk_bytes, on_disk_sha.clone(), false)
                 }
             } else {
-                (on_disk_bytes, on_disk_sha.clone())
+                (on_disk_bytes, on_disk_sha.clone(), true)
             };
 
-        let patched_bytes = match patch_unityfs_bundle(&vanilla_bytes, delta) {
+        let patched_bytes = match patch_unityfs_bundle(&base_bytes, delta) {
             Ok(bytes) => bytes,
             Err(err) => {
                 ctx.log(format!(
@@ -220,14 +224,16 @@ pub fn ensure_installed(
             continue;
         }
 
-        // Back up clean vanilla bundle atomically before swapping
-        let backup_path = ctx.dirs.backup_file(ctx.platform, &vanilla_sha);
-        if !backup_path.is_file() {
-            util::write_atomic(&backup_path, &vanilla_bytes)?;
+        // Back up clean vanilla bundle atomically before swapping (only when base is vanilla)
+        if should_save_backup {
+            let backup_path = ctx.dirs.backup_file(ctx.platform, &recorded_vanilla_sha);
+            if !backup_path.is_file() {
+                util::write_atomic(&backup_path, &base_bytes)?;
+            }
         }
 
         util::write_atomic(&bundle_path, &patched_bytes)?;
-        set_bundle_state(state, &delta.bundle, vanilla_sha, patched_sha);
+        set_bundle_state(state, &delta.bundle, recorded_vanilla_sha, patched_sha);
         applied_any = true;
         ctx.log(format!(
             "Applied Hollyman UI enhancements to {}",
@@ -316,17 +322,34 @@ pub fn set_buttons(
     Ok(status(ctx, bundled_skin))
 }
 
+#[derive(Clone, Debug, Default)]
+pub struct QuickRestoreOutcome {
+    pub restored: Vec<String>,
+    pub missing_backup: Vec<String>,
+}
+
 /// Called by `restore::restore` and `restore::uninstall` so original game files are always put back.
-pub fn restore_if_patched(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
+/// Never aborts uninstall/restore if an earlier alpha pruned a backup — reports any missing backup gracefully instead.
+pub fn restore_if_patched(
+    ctx: &Context<'_>,
+    game: &GameInstall,
+    state: &mut State,
+) -> Result<QuickRestoreOutcome> {
     if state.quick_advance_patched_sha.is_none()
         && state.extra_bundle_patched_shas.is_empty()
         && !state.quick_advance_enabled
     {
-        return Ok(false);
+        return Ok(QuickRestoreOutcome::default());
     }
-    let restored = restore_bundle_inner(ctx, game, state)?;
+    let outcome = restore_bundles_graceful(ctx, game, state)?;
     state.quick_advance_enabled = false;
-    Ok(restored)
+    Ok(outcome)
+}
+
+enum OneRestore {
+    Restored,
+    MissingBackup,
+    NotNeeded,
 }
 
 fn restore_one_bundle(
@@ -335,62 +358,92 @@ fn restore_one_bundle(
     bundle_name: &str,
     backup_sha: Option<&str>,
     patched_sha: Option<&str>,
-) -> Result<bool> {
+) -> Result<OneRestore> {
     let bundle_path = game.bundle_dir.join(bundle_name);
+    if !bundle_path.is_file() {
+        return Ok(OneRestore::NotNeeded);
+    }
+    let on_disk = fs::read(&bundle_path)
+        .ctx(|| format!("Could not read {}", bundle_path.display()))?;
+    let on_disk_sha = sha256_hex(&on_disk);
+    if patched_sha != Some(on_disk_sha.as_str()) {
+        // Already vanilla or replaced by the game — no backup needed.
+        return Ok(OneRestore::NotNeeded);
+    }
     let Some(backup_sha) = backup_sha else {
-        return Ok(false);
+        return Ok(OneRestore::MissingBackup);
     };
     let backup_path = ctx.dirs.backup_file(ctx.platform, backup_sha);
     if !backup_path.is_file() {
-        return Err(Error::other(format!(
-            "The original game bundle backup for {bundle_name} is missing. Use Steam / Xbox Verify Game Files to restore it."
-        )));
+        return Ok(OneRestore::MissingBackup);
     }
-    if bundle_path.is_file() {
-        let on_disk = fs::read(&bundle_path)
-            .ctx(|| format!("Could not read {}", bundle_path.display()))?;
-        let on_disk_sha = sha256_hex(&on_disk);
-        if patched_sha == Some(on_disk_sha.as_str()) {
-            let orig = fs::read(&backup_path)
-                .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
-            util::write_atomic(&bundle_path, &orig)?;
-            return Ok(true);
-        }
-    }
-    Ok(false)
+    let orig = fs::read(&backup_path)
+        .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
+    util::write_atomic(&bundle_path, &orig)?;
+    Ok(OneRestore::Restored)
 }
 
-fn restore_bundle_inner(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
-    let mut restored_any = false;
+fn restore_bundles_graceful(
+    ctx: &Context<'_>,
+    game: &GameInstall,
+    state: &mut State,
+) -> Result<QuickRestoreOutcome> {
+    let mut outcome = QuickRestoreOutcome::default();
 
-    if restore_one_bundle(
+    match restore_one_bundle(
         ctx,
         game,
         BUNDLE_NAME,
         state.quick_advance_backup.as_deref(),
         state.quick_advance_patched_sha.as_deref(),
     )? {
-        restored_any = true;
+        OneRestore::Restored => {
+            outcome.restored.push(BUNDLE_NAME.to_string());
+            state.quick_advance_patched_sha = None;
+        }
+        OneRestore::MissingBackup => {
+            outcome.missing_backup.push(BUNDLE_NAME.to_string());
+        }
+        OneRestore::NotNeeded => {
+            state.quick_advance_patched_sha = None;
+        }
     }
-    state.quick_advance_patched_sha = None;
 
     let extra_keys: Vec<String> = state.extra_bundle_patched_shas.keys().cloned().collect();
     for bname in extra_keys {
         let backup_sha = state.extra_bundle_backups.get(&bname).cloned();
         let patched_sha = state.extra_bundle_patched_shas.get(&bname).cloned();
-        if restore_one_bundle(
+        match restore_one_bundle(
             ctx,
             game,
             &bname,
             backup_sha.as_deref(),
             patched_sha.as_deref(),
         )? {
-            restored_any = true;
+            OneRestore::Restored => {
+                outcome.restored.push(bname.clone());
+                state.extra_bundle_patched_shas.remove(&bname);
+            }
+            OneRestore::MissingBackup => {
+                outcome.missing_backup.push(bname);
+            }
+            OneRestore::NotNeeded => {
+                state.extra_bundle_patched_shas.remove(&bname);
+            }
         }
-        state.extra_bundle_patched_shas.remove(&bname);
     }
 
-    Ok(restored_any)
+    Ok(outcome)
+}
+
+fn restore_bundle_inner(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
+    let outcome = restore_bundles_graceful(ctx, game, state)?;
+    if let Some(missing) = outcome.missing_backup.first() {
+        return Err(Error::other(format!(
+            "The original game bundle backup for {missing} is missing. Use Steam / Xbox Verify Game Files to restore it."
+        )));
+    }
+    Ok(!outcome.restored.is_empty())
 }
 
 // ============================================================================
@@ -576,9 +629,11 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
     }
 
     // Apply every VTA patch entry via 8-byte-aligned append (zero disruption to other 10,285 objects)
+    let mut patched_count = 0usize;
     for entry in &delta.patches {
         let pid_le = entry.path_id.to_le_bytes();
         let mut found_entry: Option<(usize, usize, usize)> = None;
+        let mut already_patched = false;
         let mut search_from = 48usize;
         while search_from + 20 <= data_offset {
             if let Some(rel) = cab[search_from..data_offset]
@@ -596,8 +651,12 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
                     if let Some(abs_start) = data_offset.checked_add(bstart) {
                         if let Some(abs_end) = abs_start.checked_add(bsize) {
                             if abs_end <= cab.len() && bsize > 500 && bsize < 10_000_000 {
-                                if sha256_hex(&cab[abs_start..abs_end]) == entry.original_sha256 {
+                                let obj_sha = sha256_hex(&cab[abs_start..abs_end]);
+                                if obj_sha == entry.original_sha256 {
                                     found_entry = Some((entry_pos, abs_start, bsize));
+                                    break;
+                                } else if obj_sha == entry.patched_sha256 {
+                                    already_patched = true;
                                     break;
                                 }
                             }
@@ -608,6 +667,10 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
             } else {
                 break;
             }
+        }
+
+        if already_patched {
+            continue;
         }
 
         let (entry_pos, orig_abs, orig_len) = found_entry.ok_or_else(|| {
@@ -634,6 +697,11 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
 
         cab[entry_pos + 8..entry_pos + 16].copy_from_slice(&new_byte_start.to_le_bytes());
         cab[entry_pos + 16..entry_pos + 20].copy_from_slice(&new_byte_size.to_le_bytes());
+        patched_count += 1;
+    }
+
+    if patched_count == 0 {
+        return Ok(raw.to_vec());
     }
 
     let new_file_size = cab.len() as u64;
@@ -717,7 +785,7 @@ mod tests {
             let bundles = file.into_bundles();
             assert_eq!(bundles.len(), 3);
             assert_eq!(bundles[0].bundle, BUNDLE_NAME);
-            assert_eq!(bundles[0].patches.len(), 4);
+            assert_eq!(bundles[0].patches.len(), 6);
             assert_eq!(bundles[1].bundle, TILES_BUNDLE_NAME);
             assert_eq!(bundles[1].patches.len(), 5);
             assert_eq!(
@@ -733,6 +801,19 @@ mod tests {
                     let orig = fs::read(&vanilla).unwrap();
                     let patched = patch_unityfs_bundle(&orig, b).unwrap();
                     assert!(patched.len() > orig.len() / 2);
+                    // Self-healing idempotency: re-applying full delta to an already-patched bundle succeeds
+                    let repatched = patch_unityfs_bundle(&patched, b).unwrap();
+                    assert_eq!(repatched.len(), patched.len());
+                    // Self-healing upgrade from alpha.4 (first 3 patches only) -> full 7 patches
+                    if b.patches.len() > 3 {
+                        let partial = VtaDeltaBundle {
+                            bundle: b.bundle.clone(),
+                            patches: b.patches[..3].to_vec(),
+                        };
+                        let alpha4_bundle = patch_unityfs_bundle(&orig, &partial).unwrap();
+                        let healed = patch_unityfs_bundle(&alpha4_bundle, b).unwrap();
+                        assert!(healed.len() > alpha4_bundle.len());
+                    }
                     if let Ok(out_dir) = std::env::var("HM_QA_TEST_DIR") {
                         fs::write(Path::new(&out_dir).join(&b.bundle), &patched).unwrap();
                     }

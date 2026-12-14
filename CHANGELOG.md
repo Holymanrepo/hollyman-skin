@@ -2,6 +2,17 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [2.0.0-alpha.6] - 2026-12-14
+
+### Major Clean-Room Additions & Critical Fixes
+- **Redesigned Tactics Pitch Player Card (All 4 Views: Combined, In-Possession, Out-of-Possession, Dual):**
+  - Borderless cut-out player faces (`44x44px`) sitting flush on top of the role bar alongside tightly-tucked, **match-adaptive real 2D kits** (`Team.KitHome` / `Team.KitAway` switched live by match location + `Team.KitHomeGK` for goalkeepers) with crisp dark-outlined squad numbers.
+  - **Color-Coded Foot Strength Boots:** Original custom-drawn football boots dynamically colored **Green** (strong foot, 15–20), **Yellow** (reasonable/weak, 9–14), and **Red** (very weak/unused, 1–8) — positioned neatly below the player card for outfield players (never covering player names) and to the left of the face for goalkeepers.
+  - **Right-Stacked Role Movement Badges:** Both In-Possession (top) and Out-of-Possession (bottom) movement icons stack cleanly on the right edge of the 2D kit with zero overlap, while preserving full-size crisp vanilla 5-star ratings.
+- **All-in-One Graphics Hub in Companion Extras:** Fast non-blocking scanner across all 5 graphics categories (**Faces, 2D Kits, Stadiums, Cities, Trophies**) with 1-click **Auto-Scan & Configure All**, direct `sortitoutsi.net` pack links, and 1-click ZIP installer & configurator (7 languages).
+- **FEA TV Stadium Centering, Auto-Detection & Fallback Fixes:** Locked `ScaleAndCrop` (`ScaleMode = 1`) on both Portal and Calendar FEA TV stadium backgrounds so every stadium photo centers cleanly with zero stretching or half-crops; automatically hides the dynamic stadium layer (`hm-tv-stadium-mode.uss`) when no stadium pack is installed and binds a clean dark floodlit backdrop (`hm-tv-fallback.jpg`) for unmapped clubs so FM27 never draws a procedural 3D kit texture; fixed `stadiums.rs` ignoring stale `/kits/hmstadium` records so Club IDs (e.g. Como → *Stadio Giuseppe Sinigaglia*) always map to the real FM27 stadium; expanded auto-setup across `Stadium`, `Stadiums`, `Backgrounds`, and `pictures/stadiums`.
+- **Critical Backup Preservation, Self-Healing Upgrade & Graceful Restore:** Fixed `prune_backups()` in `apply.rs` so vanilla backups for `gameworld`, `tileslayouts`, and `global` are never deleted; added self-healing patching in `quick_advance.rs` so users upgrading from `alpha.4`/`alpha.5` receive Portal TV & Tactics cards automatically without Steam/Xbox Verify; made Uninstall/Restore recover gracefully without aborting on any missing legacy backup; tightened Companion Home vertical spacing.
+
 ## [2.0.0-alpha.5] - 2026-12-14
 
 ### Major Clean-Room Additions (Portal & Calendar FEA TV + Real Stadiums)

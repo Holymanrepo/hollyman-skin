@@ -151,3 +151,186 @@
   border-width: 1px;
   border-color: var(--hollyman-primary);
 }
+
+/* ============================================================================
+   6. CLEAN-ROOM TACTICS PITCH PLAYER CARD
+      Top Row: [GK-Only Boots] + [Borderless Cut-out Face] + [Tucked 2D Kit + #]
+               + [Right-Stacked IP (top) / OOP (bottom) Role Movement Badges]
+      Card:    100% Full-Size Crisp Vanilla Stars + Unobstructed Player Name
+      Bottom:  Outfield-Only Colored L+R Boots cleanly BELOW the card border
+   ============================================================================ */
+.hm-pitch-card-host {
+  position: relative;
+  overflow: visible;
+}
+
+/* Stacked Role Movement Icons (IP top, OOP bottom) tucked cleanly on RIGHT edge of 2D kit */
+.hm-pitch-role-icons-col {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: flex-end;
+  margin-left: -10px;
+  margin-bottom: 1px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.hm-pitch-role-item {
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  margin-bottom: 1px;
+  flex-shrink: 0;
+}
+
+.hm-pitch-hero-left {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  align-self: flex-end;
+  margin-right: -7px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.hm-pitch-empty {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* GK-only boots on left of face (never clips off bottom pitch edge) */
+.hm-pitch-gk-boots-switch {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.hm-pitch-boots-gk {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1px;
+  flex-shrink: 0;
+}
+
+/* Outfield-only boots floating cleanly directly BELOW the card border */
+.hm-pitch-boots-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 16px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.hm-pitch-bottom-boots-switch {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.hm-pitch-boots-pill {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(8, 13, 24, 0.84);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding-left: 4px;
+  padding-right: 4px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.hm-pitch-boot-slot {
+  width: 11px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hm-boot-icon {
+  width: 10px;
+  height: 14px;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Borderless Cut-out Player Face Portrait sitting flush on top of the role bar */
+.hm-pitch-face-remap {
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 0;
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hm-pitch-face-portrait {
+  width: 44px;
+  height: 44px;
+}
+
+/* Tightly-Tucked Match-Adaptive Real 2D Kit Overlay inside FMTacticsShirt */
+.hm-pitch-shirt-host {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.hm-pitch-shirt-host .fm-tactics-shirt-kit-image,
+.hm-pitch-shirt-host .fm-tactics-shirt-number {
+  opacity: 0;
+}
+
+.hm-pitch-kit-wrap,
+.hm-pitch-kit-switch,
+.hm-pitch-kit-outfield,
+.hm-pitch-kit-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-pitch-kit-2d {
+  width: 36px;
+  height: 36px;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.hm-pitch-kit-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  -unity-text-align: middle-center;
+  font-size: 12px;
+  -unity-font-style: bold;
+  color: #ffffff;
+  -unity-text-outline-width: 1px;
+  -unity-text-outline-color: rgba(0, 0, 0, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 1);
+}

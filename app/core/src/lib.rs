@@ -9,6 +9,7 @@ pub mod discover;
 pub mod error;
 pub mod fixture_art;
 pub mod gamever;
+pub mod graphics_packs;
 pub mod journal;
 pub mod manifest;
 pub mod net;

@@ -10,6 +10,8 @@ import type {
   EngineError,
   FixtureArtStatus,
   FolderKind,
+  GraphicsOverview,
+  PackCategory,
   Progress,
   RestoreReport,
   Snapshot,
@@ -59,6 +61,7 @@ export function App() {
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
   const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
+  const [graphics, setGraphics] = useState<GraphicsOverview | null>(null);
   const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
   const [stadiums, setStadiums] = useState<StadiumStatus | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
@@ -112,11 +115,13 @@ export function App() {
   const refreshTrophies = useCallback(async () => {
     try {
       const client = await api();
-      const [trophyData, stadiumData, fixtureData] = await Promise.all([
+      const [gfxData, trophyData, stadiumData, fixtureData] = await Promise.all([
+        client.graphicsOverview(),
         client.trophies(),
         client.stadiums(),
         client.fixtureArtStatus(),
       ]);
+      setGraphics(gfxData);
       setTrophies(trophyData);
       setStadiums(stadiumData);
       setFixtureArt(fixtureData);
@@ -650,6 +655,39 @@ export function App() {
     }
   };
 
+  const runAutoConfigureGraphics = () => {
+    void runTrophies("trophies", async (client) => {
+      const report = await client.autoConfigureGraphics();
+      setGraphics(report.overview);
+      return {
+        title: t.extras.gfxHubAutoDoneTitle,
+        body: <p>{t.extras.gfxHubAutoDoneBody(report.configuredCategories)}</p>,
+      };
+    });
+  };
+
+  const chooseGraphicsPackZip = async (category: PackCategory) => {
+    try {
+      const picked = await (await api()).pickFile(t.extras.gfxHubCategories[category], ["zip"]);
+      if (!picked) return;
+      void runTrophies("trophies", async (client) => {
+        const report = await client.installGraphicsPack(category, picked);
+        setGraphics(report.overview);
+        return {
+          title: t.extras.gfxHubInstallDoneTitle,
+          body: (
+            <>
+              <FileList names={[report.destination]} />
+              <p>{t.extras.gfxHubInstallDoneBody(report.filesInstalled)}</p>
+            </>
+          ),
+        };
+      });
+    } catch (failure) {
+      setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
   const openLink = (url: string) => void api().then((client) => client.openLink(url).catch(() => {}));
 
   const cancelTask = async () => {
@@ -723,11 +761,14 @@ export function App() {
         {tab === "extras" && (
           <Extras
             snapshot={snapshot}
+            graphics={graphics}
             trophies={trophies}
             stadiums={stadiums}
             fixtureArt={fixtureArt}
             togglingFixtureArt={togglingFixtureArt}
             onOpenLink={openLink}
+            onAutoConfigureGraphics={runAutoConfigureGraphics}
+            onInstallGraphicsPack={(cat) => void chooseGraphicsPackZip(cat)}
             onInstallTrophies={() => void chooseTrophyPack()}
             onChooseTrophyFolder={() => void chooseTrophyFolder()}
             onSetUpTrophies={askSetUpTrophies}

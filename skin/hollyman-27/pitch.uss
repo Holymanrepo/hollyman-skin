@@ -104,3 +104,31 @@
 .hm-pitch-btn:hover .hm-pitch-btn-label {
   color: var(--hollyman-on-primary);
 }
+
+/* ============================================================================
+   Colored Tactics Pitch Foot-Strength Boots (root-level url() for Win & macOS)
+   Green = Strong (15-20) | Yellow = Weak (9-14) | Red = Unused (1-8)
+   ============================================================================ */
+.special-icons-left-foot-size-xxl--128px--strength-strong .hm-boot-left {
+  background-image: url("assets/boots/left-green.png");
+}
+
+.special-icons-left-foot-size-xxl--128px--strength-weak .hm-boot-left {
+  background-image: url("assets/boots/left-yellow.png");
+}
+
+.special-icons-left-foot-size-xxl--128px--strength-unused .hm-boot-left {
+  background-image: url("assets/boots/left-red.png");
+}
+
+.special-icons-right-foot-size-xxl--128px--strength-strong .hm-boot-right {
+  background-image: url("assets/boots/right-green.png");
+}
+
+.special-icons-right-foot-size-xxl--128px--strength-weak .hm-boot-right {
+  background-image: url("assets/boots/right-yellow.png");
+}
+
+.special-icons-right-foot-size-xxl--128px--strength-unused .hm-boot-right {
+  background-image: url("assets/boots/right-red.png");
+}

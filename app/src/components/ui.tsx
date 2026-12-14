@@ -161,7 +161,7 @@ export function Row({
   title: string;
   status?: ReactNode;
   detail?: string;
-  value: string;
+  value?: string;
   actions: ReactNode;
 }) {
   return (
@@ -172,9 +172,11 @@ export function Row({
           {status}
           {detail && <span className="text-[13px] font-normal text-text-faint">{detail}</span>}
         </p>
-        <p className="selectable mt-0.5 truncate font-mono text-[12px] text-text-soft" title={value}>
-          {value}
-        </p>
+        {value && (
+          <p className="selectable mt-0.5 truncate font-mono text-[12px] text-text-soft" title={value}>
+            {value}
+          </p>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-2">{actions}</div>
     </div>

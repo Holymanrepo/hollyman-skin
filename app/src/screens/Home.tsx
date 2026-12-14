@@ -211,9 +211,9 @@ export function Home(props: HomeProps) {
         }}
       />
 
-      <div className="relative z-10 flex min-h-0 w-full flex-col justify-between px-5 pb-5 pt-6 sm:px-8 md:px-10 md:pb-6 md:pt-8">
+      <div className="relative z-10 flex min-h-0 w-full flex-col justify-between px-5 pb-4 pt-4 sm:px-8 md:px-10 md:pb-5 md:pt-5">
         <div className="scroll-area my-auto min-h-0 max-w-[460px] pr-2 xl:max-w-[540px]">
-          <h1 className="display text-[44px] leading-none text-white sm:text-[56px] md:text-[68px]">
+          <h1 className="display text-[42px] leading-none text-white sm:text-[52px] md:text-[62px]">
             {BRAND.skinWordmarkPrefix} <span className="text-primary">{BRAND.skinWordmarkAccent}</span>
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -242,22 +242,22 @@ export function Home(props: HomeProps) {
           </div>
 
           {!view ? (
-            <div className="mt-6 flex items-center gap-3 text-text-soft" role="status">
+            <div className="mt-4 flex items-center gap-3 text-text-soft" role="status">
               <Spinner />
               <span>{t.home.checking}</span>
             </div>
           ) : (
-            <div className="mt-5 [animation:rise_220ms_ease-out]" key={snapshot?.home}>
+            <div className="mt-3.5 [animation:rise_220ms_ease-out]" key={snapshot?.home}>
               <p className={`flex items-center gap-2 text-[13px] font-semibold ${toneClass[view.tone]}`}>
                 <span aria-hidden className="inline-flex shrink-0">
                   <StatusIcon tone={view.tone} />
                 </span>
                 {view.status}
               </p>
-              <h2 className="mt-1 text-[21px] font-semibold leading-tight text-text">{view.headline}</h2>
-              <p className="mt-2 text-text-soft [overflow-wrap:anywhere]">{view.body}</p>
+              <h2 className="mt-1 text-[20px] font-semibold leading-tight text-text">{view.headline}</h2>
+              <p className="mt-1.5 text-text-soft [overflow-wrap:anywhere]">{view.body}</p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 {view.primary && (
                   <Button
                     variant="primary"
@@ -291,7 +291,7 @@ export function Home(props: HomeProps) {
             </div>
           )}
 
-          <div className="mt-5 space-y-2">
+          <div className="mt-3.5 space-y-2">
             {error && (
               <Notice
                 tone="error"

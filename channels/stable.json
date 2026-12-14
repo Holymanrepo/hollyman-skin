@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.5",
+    "version": "2.0.0-alpha.6",
     "date": "2026-12-14",
-    "notes": "Portal & Calendar FEA TV with 22 official club TV channel logos, live match-venue real stadium backgrounds with automatic Companion configurator (47,781-club FM27 ID table), synced League Fixtures + League Table on Portal, and swapped Calendar Fixtures layout with compact square FEA TV.",
-    "minApp": "2.0.0-alpha.5",
+    "notes": "Redesigned Tactics Pitch Player Card (borderless cut-out faces, live match-adaptive real 2D kits, color-coded Green/Yellow/Red foot-strength boots, right-stacked role movement badges), All-in-One 5-category Companion Graphics Hub, FEA TV ScaleAndCrop stadium centering & dark fallback, and critical backup preservation, self-healing upgrade & graceful restore fixes.",
+    "minApp": "2.0.0-alpha.6",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.5/hollyman-27-skin-2.0.0-alpha.5.zip",
-      "sha256": "32893911e507e8439946a1a8e09bd5536c0c8d6db7711dc456a3f14a50de3ff2",
-      "size": 44950925
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.6/hollyman-27-skin-2.0.0-alpha.6.zip",
+      "sha256": "71dcbd13ac03570d079a5956bcc324089c7cf2003d87cc3bb795b3a37c075539",
+      "size": 44994168
     }
   },
   "platforms": {
@@ -28,6 +28,11 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.6",
+      "date": "2026-12-14",
+      "body": "- Tactics Pitch Player Card redesigned cleanly across all 4 views: borderless cut-out player faces, live match-adaptive real 2D kits (Home/Away/GK) with outlined numbers, Green/Yellow/Red foot-strength boots (below card for outfield, left of face for GK), right-stacked IP/OOP role movement badges, and full-size 5 stars.\n- All-in-One Companion Graphics Hub in Extras: scans & auto-configures Faces, 2D Kits, Stadiums, Cities, and Trophies in milliseconds.\n- FEA TV stadium centering locked to ScaleAndCrop, automatic stadium toggle & dark floodlight fallback (no more procedural 3D kit glitches), and fixed Club-ID vs Stadium-ID overrides (e.g. Como -> Stadio Giuseppe Sinigaglia).\n- Critical backup & upgrade fixes: protected patched-bundle backups from pruning, added self-healing upgrades for alpha.4/alpha.5 users (restoring Portal TV automatically without Steam/Xbox Verify), and graceful Uninstall/Restore."
+    },
     {
       "version": "2.0.0-alpha.5",
       "date": "2026-12-14",

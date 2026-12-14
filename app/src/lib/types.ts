@@ -273,6 +273,41 @@ export interface StadiumUndoReport {
   restoredBackup: boolean;
 }
 
+// All-in-one graphics pack overview (core/src/graphics_packs.rs)
+
+export type PackCategory = "faces" | "kits" | "stadiums" | "cities" | "trophies";
+export type PackState = "missing" | "needsSetup" | "ready";
+
+export interface PackSummary {
+  category: PackCategory;
+  state: PackState;
+  folderCount: number;
+  itemCount: number;
+  primaryPath: string | null;
+  downloadUrl: string;
+}
+
+export interface GraphicsOverview {
+  graphicsDir: string | null;
+  packs: PackSummary[];
+}
+
+export interface AutoSetupReport {
+  configuredCategories: number;
+  stadiumsMapped: number;
+  trophiesConfigured: number;
+  facesConfigured: number;
+  citiesConfigured: number;
+  overview: GraphicsOverview;
+}
+
+export interface PackInstallReport {
+  category: PackCategory;
+  destination: string;
+  filesInstalled: number;
+  overview: GraphicsOverview;
+}
+
 export type FolderKind = "logs" | "backups" | "game" | "user" | "skin" | "competitions";
 
 export interface AppUpdate {

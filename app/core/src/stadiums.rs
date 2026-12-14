@@ -38,25 +38,38 @@ const MARKER: &str = "Written by Hollyman Skin Companion (FEA TV Stadiums)";
 const MAX_DEPTH: usize = 4;
 
 const CLUB_STADIUM_TSV: &str = include_str!("../data/fm27-club-stadiums.tsv");
+const FALLBACK_STADIUM_JPG: &[u8] = include_bytes!("../data/hm-tv-fallback.jpg");
+const FALLBACK_FILE: &str = "hm-tv-fallback.jpg";
+const FALLBACK_STEM: &str = "hm-tv-fallback";
 
 struct StadiumDb {
     /// stadium_uid -> sorted list of club_uids playing at this stadium
     stad_to_clubs: HashMap<u32, Vec<u32>>,
+    /// Every FM27 club UID in the table, used to bind a clean dark floodlight fallback
+    /// for clubs missing from a user's pack so FM27 never draws a procedural 3D kit texture.
+    all_clubs: Vec<u32>,
 }
 
 fn stadium_db() -> &'static StadiumDb {
     static DB: OnceLock<StadiumDb> = OnceLock::new();
     DB.get_or_init(|| {
         let mut stad_to_clubs: HashMap<u32, Vec<u32>> = HashMap::with_capacity(28_000);
+        let mut all_clubs: Vec<u32> = Vec::with_capacity(28_000);
         for line in CLUB_STADIUM_TSV.lines() {
             let mut parts = line.split('\t');
             if let (Some(c_str), Some(s_str)) = (parts.next(), parts.next()) {
                 if let (Ok(c_uid), Ok(s_uid)) = (c_str.trim().parse::<u32>(), s_str.trim().parse::<u32>()) {
                     stad_to_clubs.entry(s_uid).or_default().push(c_uid);
+                    all_clubs.push(c_uid);
                 }
             }
         }
-        StadiumDb { stad_to_clubs }
+        all_clubs.sort_unstable();
+        all_clubs.dedup();
+        StadiumDb {
+            stad_to_clubs,
+            all_clubs,
+        }
     })
 }
 
@@ -136,6 +149,13 @@ fn collect_images(root: &Path, dir: &Path, depth: usize, out: &mut Vec<(String, 
             }
             collect_images(root, &path, depth + 1, out);
         } else if meta.is_file() && is_image_ext(&path) {
+            if entry
+                .file_name()
+                .to_string_lossy()
+                .eq_ignore_ascii_case(FALLBACK_FILE)
+            {
+                continue;
+            }
             if let Ok(rel) = path.strip_prefix(root) {
                 let mut rel_no_ext = rel.to_path_buf();
                 rel_no_ext.set_extension("");
@@ -238,9 +258,10 @@ fn plan_folder(folder: &Path) -> PlanResult {
         for (from, to) in parse_config_records(xml) {
             let norm_from = from.replace('\\', "/");
             let to_lower = to.to_ascii_lowercase();
-            if !to_lower.ends_with("/kits/hmstadium") {
-                preserved_records.push((from.clone(), to.clone()));
+            if to_lower.ends_with("/kits/hmstadium") {
+                continue;
             }
+            preserved_records.push((from.clone(), to.clone()));
             if let Some(actual_rel) = by_lower_rel.get(&norm_from.to_ascii_lowercase()) {
                 if let Some((kind, id)) = parse_target_id(&to) {
                     match kind {
@@ -374,6 +395,8 @@ pub fn status(ctx: &Context<'_>) -> StadiumStatus {
         graphics.join("backgrounds").join("stadiums"),
         graphics.join("backgrounds").join("clubs"),
         graphics.join("backgrounds"),
+        graphics.join("pictures").join("stadiums"),
+        graphics.join("pictures").join("backgrounds"),
     ];
     for cand in candidates {
         if !cand.is_dir() {
@@ -439,7 +462,15 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
         }
     }
 
-    let mut xml = String::with_capacity(plan.club_maps.len() * 88 + plan.preserved_records.len() * 88 + 512);
+    // Drop our clean dark floodlit stadium backdrop so clubs missing from the pack
+    // never fall back to FM27's procedural 3D UV kit texture inside FEA TV.
+    let fallback_path = folder.join(FALLBACK_FILE);
+    let _ = util::write_atomic(&fallback_path, FALLBACK_STADIUM_JPG);
+
+    let db = stadium_db();
+    let mut xml = String::with_capacity(
+        (plan.club_maps.len() + db.all_clubs.len()) * 84 + plan.preserved_records.len() * 88 + 512,
+    );
     xml.push_str("<record>\n");
     xml.push_str("  <boolean id=\"preload\" value=\"false\"/>\n");
     xml.push_str("  <boolean id=\"amap\" value=\"false\"/>\n");
@@ -459,10 +490,23 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
             club_uid
         ));
     }
+    for &club_uid in &db.all_clubs {
+        if !plan.club_maps.contains_key(&club_uid) {
+            xml.push_str(&format!(
+                "    <record from=\"{FALLBACK_STEM}\" to=\"graphics/pictures/team/{club_uid}/kits/hmstadium\"/>\n"
+            ));
+        }
+    }
     xml.push_str("  </list>\n");
     xml.push_str("</record>\n");
 
     util::write_atomic(&cfg_path, xml.as_bytes())?;
+
+    // Enable FEA TV stadium backdrop in the installed skin if present
+    let state = State::load(&ctx.dirs);
+    if let Some(user_dir) = state.user_dir.as_deref() {
+        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(user_dir), true);
+    }
 
     ctx.log(format!(
         "Configured FEA TV stadiums in {}: {} clubs mapped from {} image(s)",
@@ -498,24 +542,83 @@ pub fn undo(ctx: &Context<'_>, folder: &Path) -> Result<StadiumUndoReport> {
         }
     }
 
+    let _ = fs::remove_file(folder.join(FALLBACK_FILE));
     ctx.log(format!("Undid FEA TV stadium config in {}", folder.display()));
+    let state = State::load(&ctx.dirs);
+    if let Some(user_dir) = state.user_dir.as_deref() {
+        let any_ready = status(ctx)
+            .folders
+            .iter()
+            .any(|f| f.state == StadiumState::Ready);
+        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(user_dir), any_ready);
+    }
     Ok(StadiumUndoReport {
         path: folder.to_path_buf(),
         restored_backup,
     })
 }
 
+/// Writes `styles/hm-tv-stadium-mode.uss` inside the installed skin so the TV
+/// shows live stadium photos only when a stadium pack is actually configured
+/// (preventing FM27's procedural 3D kit fallback for users without a stadium pack).
+pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool) {
+    let path = skin_dir.join("styles").join("hm-tv-stadium-mode.uss");
+    if !path.is_file() {
+        return;
+    }
+    let display = if enabled { "flex" } else { "none" };
+    let body = format!(
+        "/* Managed automatically by Hollyman Skin Companion */\n.hm-fea-tv-stadium-wrap {{\n  display: {display};\n}}\n"
+    );
+    let _ = util::write_atomic(&path, body.as_bytes());
+}
+
+/// Automatically configures all detected stadium pack folders under `<user_dir>/graphics`
+/// during skin install/update and syncs `styles/hm-tv-stadium-mode.uss`.
+pub fn auto_configure_and_sync_skin(ctx: &Context<'_>, user_dir: &Path, skin_dir: &Path) {
+    let graphics = user_dir.join("graphics");
+    let candidates = [
+        (default_dir(user_dir), true),
+        (graphics.join("stadiums"), false),
+        (graphics.join("backgrounds").join("stadiums"), false),
+        (graphics.join("backgrounds").join("clubs"), false),
+        (graphics.join("backgrounds"), false),
+        (graphics.join("pictures").join("stadiums"), false),
+        (graphics.join("pictures").join("backgrounds"), false),
+    ];
+
+    let mut any_ready = false;
+    let mut seen: Vec<PathBuf> = Vec::new();
+    for (cand, is_default) in candidates {
+        if !cand.is_dir() {
+            continue;
+        }
+        let already = seen.iter().any(|s| {
+            s.eq_ignore_ascii_case(&cand) || cand.starts_with(s) || s.starts_with(&cand)
+        });
+        if already {
+            continue;
+        }
+        let info = inspect(&cand, is_default);
+        if info.state == StadiumState::NeedsSetup
+            || (info.state == StadiumState::Ready && !cand.join(FALLBACK_FILE).is_file())
+        {
+            if setup(ctx, &cand).is_ok() {
+                any_ready = true;
+                seen.push(cand);
+            }
+        } else if info.state == StadiumState::Ready {
+            any_ready = true;
+            seen.push(cand);
+        }
+    }
+    sync_skin_tv_stadium_mode(skin_dir, any_ready);
+}
+
 /// Automatically configures `<user_dir>/graphics/Stadium` during skin install
 /// when the folder already exists and needs setup.
 pub fn auto_configure_default(ctx: &Context<'_>, user_dir: &Path) {
-    let default = default_dir(user_dir);
-    if !default.is_dir() {
-        return;
-    }
-    let info = inspect(&default, true);
-    if info.state == StadiumState::NeedsSetup {
-        let _ = setup(ctx, &default);
-    }
+    auto_configure_and_sync_skin(ctx, user_dir, &crate::plan::skin_dir(user_dir));
 }
 
 #[cfg(test)]

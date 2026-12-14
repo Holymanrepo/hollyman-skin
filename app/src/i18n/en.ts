@@ -273,6 +273,25 @@ const en = {
     stadiumsUndoTitle: "Stadium config restored",
     stadiumsUndoBody: "The original config.xml has been put back.",
     stadiumsPicker: "Choose a stadium backgrounds folder",
+    gfxHubTitle: "All-in-One Graphics Manager",
+    gfxHubIntro:
+      "Automatically scans your FM27 graphics folder for Faces, 2D Kits, Stadiums, Cities and Trophies, configures config.xml per club, and lets you install missing packs from sortitoutsi.net.",
+    gfxHubAutoSetup: "Auto-Scan & Configure All",
+    gfxHubAutoDoneTitle: "Graphics scan complete",
+    gfxHubAutoDoneBody: (count: number) =>
+      count > 0
+        ? `Configured ${n(count)} pack(s) automatically. Restart FM27 to load updated graphics.`
+        : "All detected graphics packs are already configured and ready.",
+    gfxHubInstallDoneTitle: "Graphics pack installed",
+    gfxHubInstallDoneBody: (files: number) => `Extracted ${n(files)} file(s) and updated config.xml.`,
+    gfxHubItems: (items: number, folders: number) => `${n(items)} mapped · ${n(folders)} folder(s)`,
+    gfxHubCategories: {
+      faces: "Player Faces (Tactics & Profiles)",
+      kits: "2D Match Kits (Home / Away / Third)",
+      stadiums: "Stadium Backgrounds (FEA TV)",
+      cities: "City Pictures",
+      trophies: "Competition Trophies",
+    },
   },
 
   settings: {

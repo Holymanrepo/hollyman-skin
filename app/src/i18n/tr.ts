@@ -272,6 +272,25 @@ const tr: Strings = {
     stadiumsUndoTitle: "Stadyum config dosyası geri alındı",
     stadiumsUndoBody: "Özgün config.xml dosyası geri yüklendi.",
     stadiumsPicker: "Bir stadyum görselleri klasörü seçin",
+    gfxHubTitle: "Hepsi Bir Arada Grafik Yöneticisi",
+    gfxHubIntro:
+      "FM27 graphics klasörünüzdeki Yüz, 2D Forma, Stadyum, Şehir ve Kupa paketlerini otomatik tarar, her kulübe göre config.xml ayarlar ve eksik paketleri sortitoutsi.net üzerinden indirip ZIP olarak kurmanızı sağlar.",
+    gfxHubAutoSetup: "Tümünü Otomatik Tara ve Ayarla",
+    gfxHubAutoDoneTitle: "Grafik taraması tamamlandı",
+    gfxHubAutoDoneBody: (count: number) =>
+      count > 0
+        ? `${n(count)} paket otomatik olarak ayarlandı. Güncel grafikleri görmek için FM27'yi yeniden başlatın.`
+        : "Algılanan tüm grafik paketleri zaten ayarlı ve kullanıma hazır.",
+    gfxHubInstallDoneTitle: "Grafik paketi kuruldu",
+    gfxHubInstallDoneBody: (files: number) => `${n(files)} dosya çıkarıldı ve config.xml güncellendi.`,
+    gfxHubItems: (items: number, folders: number) => `${n(items)} eşleşme · ${n(folders)} klasör`,
+    gfxHubCategories: {
+      faces: "Oyuncu Yüzleri (Taktik ve Profiller)",
+      kits: "2D Maç Formaları (Ev / Deplasman / 3. Forma)",
+      stadiums: "Stadyum Görselleri (FEA TV)",
+      cities: "Şehir Fotoğrafları",
+      trophies: "Turnuva Kupaları",
+    },
   },
 
   settings: {

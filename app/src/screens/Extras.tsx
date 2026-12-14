@@ -3,6 +3,8 @@ import { Badge, Button, Card, Notice, OpenButton, Row } from "../components/ui";
 import { useI18n, type Strings } from "../i18n";
 import type {
   FixtureArtStatus,
+  GraphicsOverview,
+  PackCategory,
   Snapshot,
   StadiumFolder,
   StadiumStatus,
@@ -15,11 +17,14 @@ export const STADIUM_PACK_URL = "https://sortitoutsi.net/graphics/style/17/sorti
 
 interface ExtrasProps {
   snapshot: Snapshot | null;
+  graphics: GraphicsOverview | null;
   trophies: TrophyStatus | null;
   stadiums: StadiumStatus | null;
   fixtureArt: FixtureArtStatus | null;
   togglingFixtureArt: boolean;
   onOpenLink: (url: string) => void;
+  onAutoConfigureGraphics: () => void;
+  onInstallGraphicsPack: (category: PackCategory) => void;
   onInstallTrophies: () => void;
   onChooseTrophyFolder: () => void;
   onSetUpTrophies: (folder: TrophyFolder) => void;
@@ -36,8 +41,9 @@ interface ExtrasProps {
 /** Optional additions: 25-League Fixture Art + Official FM27 Trophy Pack manager. */
 export function Extras(props: ExtrasProps) {
   const { t } = useI18n();
-  const { snapshot, trophies, stadiums, fixtureArt } = props;
+  const { snapshot, graphics, trophies, stadiums, fixtureArt } = props;
   const noUserDir = !!snapshot && !snapshot.userDir;
+  const packs = graphics?.packs ?? [];
   const folders = trophies?.folders ?? [];
   const stadiumFolders = stadiums?.folders ?? [];
   const trophiesInstalled = folders.some((folder) => folder.isDefault && folder.trophies > 0);
@@ -49,6 +55,67 @@ export function Extras(props: ExtrasProps) {
         <h1 className="title">{t.extras.title}</h1>
 
         <div className="mt-6 space-y-4">
+          {/* 0. All-in-One Graphics Pack Manager (Faces, Kits, Stadiums, Cities, Trophies) */}
+          <Card>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="card-title">{t.extras.gfxHubTitle}</h2>
+                <p className="mt-1 text-text-soft">{t.extras.gfxHubIntro}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="primary"
+                disabled={noUserDir}
+                onClick={props.onAutoConfigureGraphics}
+              >
+                {t.extras.gfxHubAutoSetup}
+              </Button>
+            </div>
+
+            {packs.length > 0 && (
+              <div className="mt-4 rounded-button bg-surface-raised p-4 [&>:first-child]:mt-0">
+                {packs.map((pack) => (
+                  <Row
+                    key={pack.category}
+                    title={t.extras.gfxHubCategories[pack.category]}
+                    status={
+                      <Badge dot className={STATUS_CLASS[pack.state]}>
+                        {t.extras.states[pack.state]}
+                      </Badge>
+                    }
+                    detail={
+                      pack.itemCount > 0
+                        ? t.extras.gfxHubItems(pack.itemCount, pack.folderCount)
+                        : undefined
+                    }
+                    value={pack.primaryPath ?? undefined}
+                    actions={
+                      <>
+                        {pack.primaryPath && (
+                          <OpenButton
+                            label={t.extras.openFolder}
+                            onClick={() => props.onOpenStadiumFolder(pack.primaryPath!)}
+                          />
+                        )}
+                        <Button size="sm" onClick={() => props.onOpenLink(pack.downloadUrl)}>
+                          {t.extras.getPack}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={pack.state === "ready" ? "secondary" : "primary"}
+                          disabled={noUserDir}
+                          onClick={() => props.onInstallGraphicsPack(pack.category)}
+                        >
+                          {t.extras.chooseZip}
+                        </Button>
+                      </>
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </Card>
+
           {/* 1. 25-League Fixture Art Card */}
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-4">

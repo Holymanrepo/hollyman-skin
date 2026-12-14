@@ -1,8 +1,12 @@
 import type { Api } from "./api";
 import { BRAND } from "./brand";
 import type {
+  AutoSetupReport,
   FixtureArtStatus,
+  GraphicsOverview,
   HomeState,
+  PackCategory,
+  PackInstallReport,
   Progress,
   QuickAdvanceStatus,
   Snapshot,
@@ -1168,6 +1172,30 @@ export function mockApi(): Api {
     setupStadiums: async (path) => ({ path, images: 7915, mappedClubs: 11341 }),
     undoStadiums: async (path) => ({ path, restoredBackup: true }),
     openStadiumFolder: async () => {},
+    graphicsOverview: async (): Promise<GraphicsOverview> => ({
+      graphicsDir: `${userDir}/graphics`,
+      packs: [
+        { category: "faces", state: "ready", folderCount: 2, itemCount: 380000, primaryPath: `${userDir}/graphics/faces`, downloadUrl: "https://sortitoutsi.net/graphics/style/1/cut-out-player-faces" },
+        { category: "kits", state: "ready", folderCount: 12, itemCount: 1450, primaryPath: `${userDir}/graphics/Kits`, downloadUrl: "https://sortitoutsi.net/graphics/style/2/ss-kits" },
+        { category: "stadiums", state: "ready", folderCount: 1, itemCount: 11341, primaryPath: `${userDir}/graphics/Stadium`, downloadUrl: "https://sortitoutsi.net/graphics/style/17/sortitoutsi-backgrounds-megapack" },
+        { category: "cities", state: "ready", folderCount: 1, itemCount: 2200, primaryPath: `${userDir}/graphics/City Pics`, downloadUrl: "https://sortitoutsi.net/content/44650/city-pictures-mega-pack" },
+        { category: "trophies", state: "ready", folderCount: 1, itemCount: 320, primaryPath: `${userDir}/graphics/Trophy`, downloadUrl: "https://sortitoutsi.net/graphics/style/32/trophies-megapack" },
+      ],
+    }),
+    autoConfigureGraphics: async (): Promise<AutoSetupReport> => ({
+      configuredCategories: 1,
+      stadiumsMapped: 11341,
+      trophiesConfigured: 0,
+      facesConfigured: 0,
+      citiesConfigured: 0,
+      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
+    }),
+    installGraphicsPack: async (category: PackCategory): Promise<PackInstallReport> => ({
+      category,
+      destination: `${userDir}/graphics/${category}`,
+      filesInstalled: 120,
+      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
+    }),
     openLink: async (url) => {
       window.open(url, "_blank", "noopener,noreferrer");
     },

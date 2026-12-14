@@ -3,10 +3,14 @@
 
 import type {
   AppUpdate,
+  AutoSetupReport,
   EngineError,
   FixtureArtStatus,
   FolderKind,
+  GraphicsOverview,
   InstallReport,
+  PackCategory,
+  PackInstallReport,
   Progress,
   QuickAdvanceStatus,
   RestoreReport,
@@ -53,6 +57,9 @@ export interface Api {
   setupStadiums(path: string): Promise<StadiumReport>;
   undoStadiums(path: string): Promise<StadiumUndoReport>;
   openStadiumFolder(path: string): Promise<void>;
+  graphicsOverview(): Promise<GraphicsOverview>;
+  autoConfigureGraphics(): Promise<AutoSetupReport>;
+  installGraphicsPack(category: PackCategory, source: string): Promise<PackInstallReport>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
@@ -136,6 +143,9 @@ async function tauriApi(): Promise<Api> {
     setupStadiums: (path) => invoke<StadiumReport>("setup_stadiums", { path }),
     undoStadiums: (path) => invoke<StadiumUndoReport>("undo_stadiums", { path }),
     openStadiumFolder: (path) => invoke("open_stadium_folder", { path }),
+    graphicsOverview: () => invoke<GraphicsOverview>("graphics_overview"),
+    autoConfigureGraphics: () => invoke<AutoSetupReport>("auto_configure_graphics"),
+    installGraphicsPack: (category, source) => invoke<PackInstallReport>("install_graphics_pack", { category, source }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

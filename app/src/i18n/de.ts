@@ -280,6 +280,25 @@ const de: Strings = {
     stadiumsUndoTitle: "Stadion-Konfiguration zurückgesetzt",
     stadiumsUndoBody: "Die ursprüngliche config.xml wurde wiederhergestellt.",
     stadiumsPicker: "Stadion-Ordner auswählen",
+    gfxHubTitle: "All-in-One Grafik-Manager",
+    gfxHubIntro:
+      "Scannt deinen FM27-Ordner graphics automatisch nach Gesichtern, 2D-Trikots, Stadien, Städten und Pokalen, konfiguriert config.xml und bietet Direktlinks zu sortitoutsi.net.",
+    gfxHubAutoSetup: "Alle scannen & einrichten",
+    gfxHubAutoDoneTitle: "Grafik-Scan abgeschlossen",
+    gfxHubAutoDoneBody: (count: number) =>
+      count > 0
+        ? `${n(count)} Paket(e) automatisch eingerichtet. Starte FM27 neu.`
+        : "Alle erkannten Grafikpakete sind bereits einsatzbereit.",
+    gfxHubInstallDoneTitle: "Grafikpaket installiert",
+    gfxHubInstallDoneBody: (files: number) => `${n(files)} Datei(en) entpackt und config.xml aktualisiert.`,
+    gfxHubItems: (items: number, folders: number) => `${n(items)} zugeordnet · ${n(folders)} Ordner`,
+    gfxHubCategories: {
+      faces: "Spielergesichter (Taktik & Profile)",
+      kits: "2D-Trikots (Heim / Auswärts / Ausweich)",
+      stadiums: "Stadion-Hintergründe (FEA TV)",
+      cities: "Städtebilder",
+      trophies: "Wettbewerbs-Pokale",
+    },
   },
 
   settings: {

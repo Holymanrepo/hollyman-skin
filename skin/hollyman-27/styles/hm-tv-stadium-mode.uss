@@ -1,0 +1,9 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — FEA TV Stadium Backdrop Toggle
+   Managed automatically by Hollyman Skin Companion.
+   When no stadium pack is configured yet, hides the dynamic hmstadium layer
+   so FM27 never draws a procedural 3D kit fallback inside the TV screen.
+   ============================================================================ */
+.hm-fea-tv-stadium-wrap {
+  display: none;
+}

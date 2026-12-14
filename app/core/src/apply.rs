@@ -375,7 +375,7 @@ pub fn install(
     if skin_target.is_dir() {
         let _ = crate::quick_advance::ensure_installed(ctx, game, &skin_target, &mut state);
     }
-    crate::stadiums::auto_configure_default(ctx, user_dir);
+    crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target);
     state.save(dirs)?;
     journal.committed = true;
     journal.save(dirs)?;
@@ -471,6 +471,8 @@ pub fn prune_backups(ctx: &Context<'_>, manifest: &Manifest, state: &State) {
                 .installed
                 .as_ref()
                 .is_some_and(|i| i.bundles.iter().any(|b| b.backup.as_deref() == Some(hash)))
+            || state.quick_advance_backup.as_deref() == Some(hash)
+            || state.extra_bundle_backups.values().any(|b| b == hash)
     };
     for entry in entries.flatten() {
         let path = entry.path();
@@ -636,7 +638,7 @@ pub fn install_local_skin(
     if let Some(g) = game {
         let _ = crate::quick_advance::ensure_installed(ctx, g, &skin_target, &mut state);
     }
-    crate::stadiums::auto_configure_default(ctx, user_dir);
+    crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target);
     state.save(dirs)?;
     ctx.log(format!("Installed bundled Hollyman Skin {version} into {}", skin_target.display()));
     ctx.progress(Step::Finishing, "", 100.0, false);

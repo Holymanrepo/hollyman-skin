@@ -1,7 +1,7 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "2.0.0-alpha.5",
+  "version": "2.0.0-alpha.6",
   "Sheets": [
     "styles/theme.uss",
     "styles/attributes.uss",
@@ -18,6 +18,7 @@
     "backdrop.uss",
     "pitch.uss",
     "main-menu.uss",
-    "portal-tv.uss"
+    "portal-tv.uss",
+    "styles/hm-tv-stadium-mode.uss"
   ]
 }

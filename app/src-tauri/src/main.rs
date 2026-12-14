@@ -10,6 +10,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use hollyman_core::apply::{self, InstallOptions, InstallReport};
 use hollyman_core::fixture_art::{self, FixtureArtStatus};
+use hollyman_core::graphics_packs::{
+    self, AutoSetupReport, GraphicsOverview, PackCategory, PackInstallReport,
+};
 use hollyman_core::manifest::{self, Manifest};
 use hollyman_core::paths::AppDirs;
 use hollyman_core::quick_advance::{self, QuickAdvanceStatus};
@@ -565,6 +568,47 @@ fn open_stadium_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
         .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
 }
 
+#[tauri::command]
+async fn graphics_overview() -> UiResult<GraphicsOverview> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(graphics_packs::overview(&ctx))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn auto_configure_graphics(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+) -> UiResult<AutoSetupReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| {
+        graphics_packs::auto_configure_all(ctx)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn install_graphics_pack(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    category: String,
+    source: PathBuf,
+) -> UiResult<PackInstallReport> {
+    let cat = match category.as_str() {
+        "faces" => PackCategory::Faces,
+        "kits" => PackCategory::Kits,
+        "stadiums" => PackCategory::Stadiums,
+        "cities" => PackCategory::Cities,
+        "trophies" => PackCategory::Trophies,
+        _ => return Err(UiError::other("Unknown graphics pack category.")),
+    };
+    trophy_task(app, shared.inner().clone(), move |ctx| {
+        graphics_packs::install_pack_zip(ctx, cat, &source)
+    })
+    .await
+}
+
 /// Strict parsed-URL allowlist (prevents prefix/userinfo bypass attacks).
 fn is_allowed_external_url(raw: &str) -> bool {
     let Ok(parsed) = url::Url::parse(raw) else {
@@ -762,6 +806,9 @@ fn main() {
             setup_stadiums,
             undo_stadiums,
             open_stadium_folder,
+            graphics_overview,
+            auto_configure_graphics,
+            install_graphics_pack,
         ])
         .run(tauri::generate_context!())
         .expect("Hollyman Skin Companion could not start");

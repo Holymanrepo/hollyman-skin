@@ -76,6 +76,15 @@ PID_SECNAV = 4643068090026484269
 PID_PITCH_SINGLE = -4411574370150944845
 PID_PITCH_HEADER = -3533848660192749266
 PID_PORTAL_ADAPTIVE = 1519143939276111167
+PID_TACTICS_POS_COMBINED = 3127595210179668386
+PID_TACTICS_POS_DETAILED = -8273082868742719783
+PID_POS_IND_DETAILS = 1476694543497088899
+
+# Read-only vanilla template donor PIDs inside gameworld bundle
+PID_DONOR_FOOT = -5437431291110402161
+PID_DONOR_SUIT_BAR = 1776223582980073139
+PID_DONOR_UPCOMING = -6419161800390734164
+PID_DONOR_FILLED_LG = 3459218861556982842
 
 PID_PORTAL_LARGE = 4144768012324290304
 PID_PORTAL_MEDIUM = 4841405723422986869
@@ -267,6 +276,55 @@ def build_int_eq_style_args(binding_path: str, eq_val: int, true_class: str, fal
     return list(bytes([7]) + a1 + a2 + a3 + a4 + a5 + a6 + a7)
 
 
+def build_condition_progress_args(binding_path: str) -> list[int]:
+    """
+    Build 7-arg VisualArg stream for SIProgressBar (GUID 63f4210baba97a94ca3a7a4985e77e1a):
+      1) BindingKeyVisualArg(0)
+      2) AssetReferenceVisualArg(256d604ac1ad51a4eaf752c77ba39ef6 -> RawConditionDataCollection)
+      3) StringVisualArg("IconSmallStyle")
+      4) SingleVisualArg(0.0)
+      5) SingleVisualArg(100.0)
+      6) BooleanVisualArg(false)
+      7) BindingPath(binding_path)
+    """
+    def pack_arg(type_name: bytes, payload: bytes) -> bytes:
+        body = bytes([len(type_name)]) + type_name + payload
+        return struct.pack("<I", len(body)) + body
+
+    bp = binding_path.encode("ascii")
+    guid = b"256d604ac1ad51a4eaf752c77ba39ef6"
+    col = b"IconSmallStyle"
+    a1 = pack_arg(b"SI.Bindable.BindingKeyVisualArg", bytes([0]))
+    a2 = pack_arg(b"SI.VisualScripting.AssetReferenceVisualArg", bytes([len(guid)]) + guid + bytes([1, 0, 1, 0]))
+    a3 = pack_arg(b"SI.VisualScripting.StringVisualArg", bytes([1, len(col)]) + col)
+    a4 = pack_arg(b"SI.VisualScripting.SingleVisualArg", struct.pack("<f", 0.0))
+    a5 = pack_arg(b"SI.VisualScripting.SingleVisualArg", struct.pack("<f", 100.0))
+    a6 = pack_arg(b"SI.VisualScripting.BooleanVisualArg", bytes([0]))
+    a7 = pack_arg(b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]", bytes([1, len(bp)]) + bp)
+    return list(bytes([7]) + a1 + a2 + a3 + a4 + a5 + a6 + a7)
+
+
+def build_int_range_style_args(binding_path: str, collection_guid: str, column_name: str) -> list[int]:
+    """
+    Build 3-arg VisualArg stream for SIStyleSetter (GUID e930251618f03ce409af91c288df22bb):
+      1) BindingPath(binding_path)
+      2) AssetReferenceVisualArg(collection_guid -> e.g. FootednessDataCollection 106526b643a418c4c8e20bbdcd5ca56d)
+      3) StringVisualArg(column_name -> e.g. "XXLLeftImage" / "XXLRightImage")
+    Attaches strength-strong / strength-weak / strength-unused USS class dynamically.
+    """
+    def pack_arg(type_name: bytes, payload: bytes) -> bytes:
+        body = bytes([len(type_name)]) + type_name + payload
+        return struct.pack("<I", len(body)) + body
+
+    bp = binding_path.encode("ascii")
+    guid = collection_guid.encode("ascii")
+    col = column_name.encode("ascii")
+    a1 = pack_arg(b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]", bytes([1, len(bp)]) + bp)
+    a2 = pack_arg(b"SI.VisualScripting.AssetReferenceVisualArg", bytes([len(guid)]) + guid + bytes([1, 0, 1, 0]))
+    a3 = pack_arg(b"SI.VisualScripting.StringVisualArg", bytes([1, len(col)]) + col)
+    return list(bytes([3]) + a1 + a2 + a3)
+
+
 def make_ve_asset(
     rid: int,
     parent_rid: int,
@@ -387,14 +445,33 @@ def main() -> None:
     objs = {}
     trees = {}
     orig_raws = {}
+    donor_trees = {}
+
+    target_gw_pids = (
+        PID_SECNAV,
+        PID_PITCH_SINGLE,
+        PID_PITCH_HEADER,
+        PID_PORTAL_ADAPTIVE,
+        PID_TACTICS_POS_COMBINED,
+        PID_TACTICS_POS_DETAILED,
+        PID_POS_IND_DETAILS,
+    )
+    donor_gw_pids = (
+        PID_DONOR_FOOT,
+        PID_DONOR_SUIT_BAR,
+        PID_DONOR_UPCOMING,
+        PID_DONOR_FILLED_LG,
+    )
 
     for obj in env.objects:
         if obj.type.name != "MonoBehaviour":
             continue
-        if obj.path_id in (PID_SECNAV, PID_PITCH_SINGLE, PID_PITCH_HEADER, PID_PORTAL_ADAPTIVE):
+        if obj.path_id in target_gw_pids:
             objs[obj.path_id] = obj
             orig_raws[obj.path_id] = bytes(obj.get_raw_data())
             trees[obj.path_id] = obj.read_typetree()
+        elif obj.path_id in donor_gw_pids:
+            donor_trees[obj.path_id] = obj.read_typetree()
         raw = obj.get_raw_data()
         if (
             tpl_remapper is None
@@ -446,7 +523,8 @@ def main() -> None:
                     elif cls == "SIImage/UxmlSerializedData" and tpl_siimage is None:
                         tpl_siimage = copy.deepcopy(r)
 
-    assert len(objs) == 4, f"Missing target VTAs: found {list(objs.keys())}"
+    assert len(objs) == len(target_gw_pids), f"Missing target VTAs: found {list(objs.keys())}"
+    assert len(donor_trees) == len(donor_gw_pids), f"Missing donor VTAs: found {list(donor_trees.keys())}"
     assert all(
         x is not None
         for x in (
@@ -1072,6 +1150,14 @@ def main() -> None:
     if "source" in sid:
         sid["source"] = {"m_FileID": 0, "m_PathID": 0}
         sid["source_UxmlAttributeFlags"] = 0
+    if "scaleMode" in sid:
+        sid["scaleMode"] = 1  # Unity ScaleMode.ScaleAndCrop (centered, fills TV glass cleanly)
+        sid["scaleMode_UxmlAttributeFlags"] = 1
+    if "ScaleMode" in sid:
+        sid["ScaleMode"] = 1  # SIImage ScaleMode.ScaleAndCrop
+        sid["ScaleMode_UxmlAttributeFlags"] = 1
+    if "uv_UxmlAttributeFlags" in sid:
+        sid["uv_UxmlAttributeFlags"] = 0
     sid["Binding"] = {
         "m_kind": 2,
         "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
@@ -1162,6 +1248,542 @@ def main() -> None:
     objs[PID_PORTAL_ADAPTIVE].save_typetree(t_pa)
 
     # =========================================================================
+    # VTAs 5, 6, 7: Clean-Room Tactics Pitch Player Card
+    #   - TacticsPositionCombined  (pid=3127595210179668386) -> Combined view
+    #   - TacticsPositionDetailed  (pid=-8273082868742719783) -> IP/OOP/Dual hero
+    #   - PositionIndicatorDetails (pid=1476694543497088899) -> IP/OOP/Dual details
+    #
+    # Original Hollyman 2.0 layout (zero third-party copying):
+    #   1) Player Face Portrait (PersonPicture) + miniature corner Nation Flag
+    #      to the left of the kit (hidden automatically on empty slots).
+    #   2) Real 2D Match-Adaptive Kit (Team.KitHome / Team.KitAway via
+    #      Team.NextMatchLocation + Team.KitHomeGK for GK) overlaid inside
+    #      FMTacticsShirt with crisp squad number (ghostsquadnumber).
+    #   3) Horizontal Linear Condition Bar (SIProgressBar, 0..100, color-graded
+    #      Red->Orange->Yellow->Green) directly UNDER the 5 stars.
+    #   4) Prominent Left & Right Foot Power Boots centered directly UNDER
+    #      the player name.
+    # =========================================================================
+    foot_refs = {r["rid"]: r for r in donor_trees[PID_DONOR_FOOT]["references"]["RefIds"]}
+    tpl_left_foot_dt = copy.deepcopy(foot_refs[foot_refs[1011]["data"]["m_SerializedData"]["rid"]])
+    tpl_right_foot_dt = copy.deepcopy(foot_refs[foot_refs[1012]["data"]["m_SerializedData"]["rid"]])
+
+    bar_refs = {r["rid"]: r for r in donor_trees[PID_DONOR_SUIT_BAR]["references"]["RefIds"]}
+    tpl_progbar_dt = copy.deepcopy(bar_refs[bar_refs[1002]["data"]["m_SerializedData"]["rid"]])
+
+    upc_refs = {r["rid"]: r for r in donor_trees[PID_DONOR_UPCOMING]["references"]["RefIds"]}
+    tpl_sivis_home_dt = copy.deepcopy(upc_refs[upc_refs[1077]["data"]["m_SerializedData"]["rid"]])
+    tpl_sivis_away_dt = copy.deepcopy(upc_refs[upc_refs[1078]["data"]["m_SerializedData"]["rid"]])
+    tpl_kit_home_dt = copy.deepcopy(upc_refs[upc_refs[1113]["data"]["m_SerializedData"]["rid"]])
+    tpl_kit_away_dt = copy.deepcopy(upc_refs[upc_refs[1115]["data"]["m_SerializedData"]["rid"]])
+
+    flg_refs = {r["rid"]: r for r in donor_trees[PID_DONOR_FILLED_LG]["references"]["RefIds"]}
+    tpl_kit_gk_dt = copy.deepcopy(flg_refs[1027])
+
+    # Clean SIVisible template from TacticsPositionCombined [1031]
+    tpc_refs_init = {r["rid"]: r for r in trees[PID_TACTICS_POS_COMBINED]["references"]["RefIds"]}
+    tpl_sivis_direct = copy.deepcopy(tpc_refs_init[tpc_refs_init[1031]["data"]["m_SerializedData"]["rid"]])
+
+    def make_sivis_direct(el_rid: int, dt_rid: int, parent_rid: int, eid: int, name: str, classes: list[str], children: list[int], path: str, ignore_picking: bool = True):
+        el = make_ve_asset(el_rid, parent_rid, eid, "SI.Bindable.SIVisible", classes, dt_rid, children)
+        dt = copy.deepcopy(tpl_sivis_direct)
+        dt["rid"] = dt_rid
+        d = dt["data"]
+        d["uxmlAssetId"] = eid
+        d["name"] = name
+        d["name_UxmlAttributeFlags"] = 1
+        d["pickingMode"] = 1 if ignore_picking else 0
+        d["pickingMode_UxmlAttributeFlags"] = 1 if ignore_picking else 0
+        d["InvertDirectBinding"] = 0
+        d["InvertDirectBinding_UxmlAttributeFlags"] = 0
+        d["Binding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": path}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        d["Binding_UxmlAttributeFlags"] = 1
+        return [el, dt]
+
+    def add_tactics_card_enhancements(
+        tt: dict,
+        draggable_rid: int,
+        row_rid: int,
+        ip_role_rid: int,
+        shirt_rid: int,
+        oop_role_rid: int,
+        id_base: int,
+    ) -> None:
+        """
+        Clean-room Tactics Pitch Player Card:
+          - Stacked IP (top) + OOP (bottom) Role Movement Icons to the LEFT of Player Face
+          - Clean 34x34 Player Face (no flag) + Live Match-Adaptive Real 2D Kit & crisp Number
+          - Colored Green/Yellow/Red L+R Boots:
+              * Outfield players: centered directly UNDER the card (never overlaps Player Name!)
+              * Goalkeeper only: cleanly to the LEFT of GK's face (so it never clips off pitch bottom!)
+          - Full-size vanilla 5 Stars (no battery bar)
+        """
+        if not any(u.get("alias") == "PersonPicture" for u in tt["m_Usings"]):
+            tt["m_Usings"].append({
+                "alias": "PersonPicture",
+                "path": "a3126e03e5bea6348ba86f23b5c5d7de",
+                "asset": {"m_FileID": 0, "m_PathID": 0},
+            })
+
+        refs = tt["references"]["RefIds"]
+        by_rid = {r["rid"]: r for r in refs}
+        next_rid = max(r["rid"] for r in refs) + 20
+        added: list[dict] = []
+
+        def alloc2() -> tuple[int, int]:
+            nonlocal next_rid
+            a, b = next_rid, next_rid + 1
+            next_rid += 2
+            return a, b
+
+        def make_boots_pair(parent_rid: int, eid_start: int, wrap_cls: str) -> int:
+            """Create BindingRemapper(Player -> position.Player) with Green/Yellow/Red L+R boot SIStyleSetters."""
+            r_brem_el, r_brem_dt = alloc2()
+            r_lset_el, r_lset_dt = alloc2()
+            r_lico_el, r_lico_dt = alloc2()
+            r_rset_el, r_rset_dt = alloc2()
+            r_rico_el, r_rico_dt = alloc2()
+
+            brem_el = make_ve_asset(
+                r_brem_el, parent_rid, eid_start, "SI.Bindable.BindingRemapper",
+                [wrap_cls], r_brem_dt, [r_lset_el, r_rset_el],
+            )
+            brem_dt = copy.deepcopy(tpl_remapper)
+            brem_dt["rid"] = r_brem_dt
+            brem_dt["data"]["uxmlAssetId"] = eid_start
+            brem_dt["data"]["name"] = wrap_cls
+            brem_dt["data"]["name_UxmlAttributeFlags"] = 1
+            brem_dt["data"]["pickingMode"] = 1
+            brem_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+            brem_dt["data"]["Mappings"] = [{
+                "m_serialisedType": 0,
+                "from": "Player",
+                "to": {"m_path": "position.Player"},
+                "type": {"id": 1145176065},
+            }]
+            brem_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+
+            lset_el = make_ve_asset(
+                r_lset_el, r_brem_el, eid_start + 1, "SI.Bindable.SIStyleSetter",
+                ["hm-pitch-boot-slot"], r_lset_dt, [r_lico_el],
+            )
+            lset_dt = copy.deepcopy(tpl_stylesetter)
+            lset_dt["rid"] = r_lset_dt
+            lset_dt["data"]["uxmlAssetId"] = eid_start + 1
+            lset_dt["data"]["name"] = "hm-pitch-left-boot-setter"
+            lset_dt["data"]["name_UxmlAttributeFlags"] = 1
+            lset_dt["data"]["pickingMode"] = 1
+            lset_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+            lset_dt["data"]["BindFunction"] = {
+                "m_target": {"m_guid": "e930251618f03ce409af91c288df22bb"},
+                "m_inputs": {
+                    "m_variable": {
+                        "m_argumentBytes": build_int_range_style_args(
+                            "Player.Footedness.LeftFootedness",
+                            "106526b643a418c4c8e20bbdcd5ca56d",
+                            "XXLLeftImage",
+                        )
+                    }
+                },
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            }
+            lset_dt["data"]["BindFunction_UxmlAttributeFlags"] = 1
+            added.extend(
+                make_ve_pair(
+                    r_lico_el, r_lico_dt, r_lset_el, eid_start + 2, "hm-boot-left",
+                    ["hm-boot-icon", "hm-boot-left"], [], ignore_picking=True,
+                )
+            )
+
+            rset_el = make_ve_asset(
+                r_rset_el, r_brem_el, eid_start + 3, "SI.Bindable.SIStyleSetter",
+                ["hm-pitch-boot-slot"], r_rset_dt, [r_rico_el],
+            )
+            rset_dt = copy.deepcopy(tpl_stylesetter)
+            rset_dt["rid"] = r_rset_dt
+            rset_dt["data"]["uxmlAssetId"] = eid_start + 3
+            rset_dt["data"]["name"] = "hm-pitch-right-boot-setter"
+            rset_dt["data"]["name_UxmlAttributeFlags"] = 1
+            rset_dt["data"]["pickingMode"] = 1
+            rset_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+            rset_dt["data"]["BindFunction"] = {
+                "m_target": {"m_guid": "e930251618f03ce409af91c288df22bb"},
+                "m_inputs": {
+                    "m_variable": {
+                        "m_argumentBytes": build_int_range_style_args(
+                            "Player.Footedness.RightFootedness",
+                            "106526b643a418c4c8e20bbdcd5ca56d",
+                            "XXLRightImage",
+                        )
+                    }
+                },
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            }
+            rset_dt["data"]["BindFunction_UxmlAttributeFlags"] = 1
+            added.extend(
+                make_ve_pair(
+                    r_rico_el, r_rico_dt, r_rset_el, eid_start + 4, "hm-boot-right",
+                    ["hm-boot-icon", "hm-boot-right"], [], ignore_picking=True,
+                )
+            )
+            added.extend([brem_el, brem_dt, lset_el, lset_dt, rset_el, rset_dt])
+            return r_brem_el
+
+        def make_gk_switch(parent_rid: int, eid: int, name: str, cls: str, child0: int, child1: int) -> int:
+            r_sw_el, r_sw_dt = alloc2()
+            sw_el = make_ve_asset(
+                r_sw_el, parent_rid, eid, "SI.Bindable.BindableSwitchElement",
+                [cls], r_sw_dt, [child0, child1],
+            )
+            sw_dt = copy.deepcopy(tpl_switch)
+            sw_dt["rid"] = r_sw_dt
+            swd = sw_dt["data"]
+            swd["uxmlAssetId"] = eid
+            swd["name"] = name
+            swd["name_UxmlAttributeFlags"] = 1
+            swd["pickingMode"] = 1
+            swd["pickingMode_UxmlAttributeFlags"] = 1
+            swd["AlwaysInstantiate"] = 0
+            swd["VisibilityType"] = 0
+            swd["BindDirectAsMask"] = 0
+            swd["InvertDirectBinding"] = 0
+            swd["Binding"] = {
+                "m_kind": 1,
+                "m_direct": {"Path": {"m_path": "tactic.UseGoalkeeperShirt"}, "Nullable": 0},
+                "m_visualFunction": {
+                    "m_target": {"m_guid": ""},
+                    "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                    "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+                },
+            }
+            swd["Binding_UxmlAttributeFlags"] = 1
+            added.extend([sw_el, sw_dt])
+            return r_sw_el
+
+        # --- A. Stack IP (top) & OOP (bottom) Role Movement Icons cleanly to the LEFT of Face ---
+        r_rcol_el, r_rcol_dt = alloc2()
+        row_kids = by_rid[row_rid]["data"]["m_Children"]
+        row_kids[:] = [c for c in row_kids if c["rid"] not in (ip_role_rid, oop_role_rid)]
+        by_rid[ip_role_rid]["data"]["m_Parent"] = {"rid": r_rcol_el}
+        by_rid[oop_role_rid]["data"]["m_Parent"] = {"rid": r_rcol_el}
+        if "hm-pitch-role-item" not in by_rid[ip_role_rid]["data"]["m_Classes"]:
+            by_rid[ip_role_rid]["data"]["m_Classes"].append("hm-pitch-role-item")
+        if "hm-pitch-role-item" not in by_rid[oop_role_rid]["data"]["m_Classes"]:
+            by_rid[oop_role_rid]["data"]["m_Classes"].append("hm-pitch-role-item")
+        added.extend(
+            make_ve_pair(
+                r_rcol_el, r_rcol_dt, row_rid, id_base + 50, "hm-pitch-role-icons-col",
+                ["hm-pitch-role-icons-col"], [ip_role_rid, oop_role_rid], ignore_picking=True,
+            )
+        )
+
+        # --- B. GK-only left boots + Clean Player Face Portrait (NO flag!) left of 2D Kit ---
+        r_fvis_el, r_fvis_dt = alloc2()
+        r_gk_empty_el, r_gk_empty_dt = alloc2()
+        r_frem_el, r_frem_dt = alloc2()
+        r_face_el, r_face_dt = alloc2()
+
+        # Allocate switch container RIDs by building children first
+        r_gksw_el, r_gksw_dt = alloc2()
+        r_gk_boots_el = make_boots_pair(r_gksw_el, id_base + 2, "hm-pitch-boots-gk")
+        added.extend(
+            make_ve_pair(
+                r_gk_empty_el, r_gk_empty_dt, r_gksw_el, id_base + 7, "hm-pitch-empty",
+                ["hm-pitch-empty"], [], ignore_picking=True,
+            )
+        )
+        gksw_el = make_ve_asset(
+            r_gksw_el, r_fvis_el, id_base + 8, "SI.Bindable.BindableSwitchElement",
+            ["hm-pitch-gk-boots-switch"], r_gksw_dt, [r_gk_empty_el, r_gk_boots_el],
+        )
+        gksw_dt = copy.deepcopy(tpl_switch)
+        gksw_dt["rid"] = r_gksw_dt
+        gkswd = gksw_dt["data"]
+        gkswd["uxmlAssetId"] = id_base + 8
+        gkswd["name"] = "hm-pitch-gk-boots-switch"
+        gkswd["name_UxmlAttributeFlags"] = 1
+        gkswd["pickingMode"] = 1
+        gkswd["pickingMode_UxmlAttributeFlags"] = 1
+        gkswd["AlwaysInstantiate"] = 0
+        gkswd["VisibilityType"] = 0
+        gkswd["BindDirectAsMask"] = 0
+        gkswd["InvertDirectBinding"] = 0
+        gkswd["Binding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": "tactic.UseGoalkeeperShirt"}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        gkswd["Binding_UxmlAttributeFlags"] = 1
+        added.extend([gksw_el, gksw_dt])
+
+        added.extend(
+            make_sivis_direct(
+                r_fvis_el, r_fvis_dt, row_rid, id_base + 1, "hm-pitch-hero-left",
+                ["hm-pitch-hero-left"], [r_gksw_el, r_frem_el], "position.Player", ignore_picking=True,
+            )
+        )
+
+        # Clean Player Face Portrait (no nationality flag)
+        frem_el = make_ve_asset(
+            r_frem_el, r_fvis_el, id_base + 9, "SI.Bindable.BindingRemapper",
+            ["hm-pitch-face-remap"], r_frem_dt, [r_face_el],
+        )
+        frem_dt = copy.deepcopy(tpl_remapper)
+        frem_dt["rid"] = r_frem_dt
+        frem_dt["data"]["uxmlAssetId"] = id_base + 9
+        frem_dt["data"]["name"] = "hm-pitch-face-remap"
+        frem_dt["data"]["name_UxmlAttributeFlags"] = 1
+        frem_dt["data"]["pickingMode"] = 1
+        frem_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+        frem_dt["data"]["Mappings"] = [{
+            "m_serialisedType": 0,
+            "from": "person",
+            "to": {"m_path": "position.Player"},
+            "type": {"id": 1145176065},
+        }]
+        frem_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+
+        face_el = copy.deepcopy(tpl_tmpl_el)
+        face_el["rid"] = r_face_el
+        face_el["data"]["m_Id"] = id_base + 60
+        face_el["data"]["m_Parent"] = {"rid": r_frem_el}
+        face_el["data"]["m_Children"] = []
+        face_el["data"]["m_RuleIndex"] = -1
+        face_el["data"]["m_Classes"] = ["hm-pitch-face-portrait"]
+        face_el["data"]["m_SerializedData"] = {"rid": r_face_dt}
+        face_el["data"]["m_TemplateAlias"] = "PersonPicture"
+        face_dt = copy.deepcopy(tpl_tmpl_data)
+        face_dt["rid"] = r_face_dt
+        face_dt["data"]["uxmlAssetId"] = id_base + 60
+        face_dt["data"]["name"] = "hm-pitch-face-portrait"
+        face_dt["data"]["name_UxmlAttributeFlags"] = 1
+        face_dt["data"]["pickingMode"] = 1
+        face_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+        face_dt["data"]["templateId"] = "PersonPicture"
+        face_dt["data"]["templateId_UxmlAttributeFlags"] = 1
+        added.extend([frem_el, frem_dt, face_el, face_dt])
+
+        # Insert [GK Boots + Borderless Face] right before FMTacticsShirt,
+        # and [Stacked IP (top) / OOP (bottom) Role Movement Icons] right AFTER FMTacticsShirt
+        s_idx = next(i for i, c in enumerate(row_kids) if c["rid"] == shirt_rid)
+        row_kids.insert(s_idx, {"rid": r_fvis_el})
+        row_kids.insert(s_idx + 2, {"rid": r_rcol_el})
+
+        # --- C. Outfield-ONLY Colored L/R Boots floating cleanly directly UNDER the card ---
+        r_bvis_el, r_bvis_dt = alloc2()
+        r_bsw_el, r_bsw_dt = alloc2()
+        r_out_empty_el, r_out_empty_dt = alloc2()
+        r_out_boots_el = make_boots_pair(r_bsw_el, id_base + 70, "hm-pitch-boots-pill")
+        added.extend(
+            make_ve_pair(
+                r_out_empty_el, r_out_empty_dt, r_bsw_el, id_base + 76, "hm-pitch-empty",
+                ["hm-pitch-empty"], [], ignore_picking=True,
+            )
+        )
+        bsw_el = make_ve_asset(
+            r_bsw_el, r_bvis_el, id_base + 77, "SI.Bindable.BindableSwitchElement",
+            ["hm-pitch-bottom-boots-switch"], r_bsw_dt, [r_out_boots_el, r_out_empty_el],
+        )
+        bsw_dt = copy.deepcopy(tpl_switch)
+        bsw_dt["rid"] = r_bsw_dt
+        bswd = bsw_dt["data"]
+        bswd["uxmlAssetId"] = id_base + 77
+        bswd["name"] = "hm-pitch-bottom-boots-switch"
+        bswd["name_UxmlAttributeFlags"] = 1
+        bswd["pickingMode"] = 1
+        bswd["pickingMode_UxmlAttributeFlags"] = 1
+        bswd["AlwaysInstantiate"] = 0
+        bswd["VisibilityType"] = 0
+        bswd["BindDirectAsMask"] = 0
+        bswd["InvertDirectBinding"] = 0
+        bswd["Binding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": "tactic.UseGoalkeeperShirt"}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        bswd["Binding_UxmlAttributeFlags"] = 1
+        added.extend([bsw_el, bsw_dt])
+        added.extend(
+            make_sivis_direct(
+                r_bvis_el, r_bvis_dt, draggable_rid, id_base + 78, "hm-pitch-boots-bottom",
+                ["hm-pitch-boots-bottom"], [r_bsw_el], "position.Player", ignore_picking=True,
+            )
+        )
+        if "hm-pitch-card-host" not in by_rid[draggable_rid]["data"]["m_Classes"]:
+            by_rid[draggable_rid]["data"]["m_Classes"].append("hm-pitch-card-host")
+        by_rid[draggable_rid]["data"]["m_Children"].append({"rid": r_bvis_el})
+
+        # --- B. Match-Adaptive Real 2D Kit Overlay inside FMTacticsShirt ---
+        r_kwrap_el, r_kwrap_dt = alloc2()
+        r_ksw_el, r_ksw_dt = alloc2()
+        r_kout_el, r_kout_dt = alloc2()
+        r_vh_el, r_vh_dt = alloc2()
+        r_ih_el, r_ih_dt = alloc2()
+        r_va_el, r_va_dt = alloc2()
+        r_ia_el, r_ia_dt = alloc2()
+        r_igk_el, r_igk_dt = alloc2()
+        r_num_el, r_num_dt = alloc2()
+
+        added.extend(
+            make_ve_pair(
+                r_kwrap_el, r_kwrap_dt, shirt_rid, id_base + 10, "hm-pitch-kit-wrap",
+                ["hm-pitch-kit-wrap"], [r_ksw_el, r_num_el], ignore_picking=True,
+            )
+        )
+        ksw_el = make_ve_asset(
+            r_ksw_el, r_kwrap_el, id_base + 11, "SI.Bindable.BindableSwitchElement",
+            ["hm-pitch-kit-switch"], r_ksw_dt, [r_kout_el, r_igk_el],
+        )
+        ksw_dt = copy.deepcopy(tpl_switch)
+        ksw_dt["rid"] = r_ksw_dt
+        kswd = ksw_dt["data"]
+        kswd["uxmlAssetId"] = id_base + 11
+        kswd["name"] = "hm-pitch-kit-switch"
+        kswd["name_UxmlAttributeFlags"] = 1
+        kswd["pickingMode"] = 1
+        kswd["pickingMode_UxmlAttributeFlags"] = 1
+        kswd["AlwaysInstantiate"] = 0
+        kswd["VisibilityType"] = 0
+        kswd["BindDirectAsMask"] = 0
+        kswd["InvertDirectBinding"] = 0
+        kswd["Binding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": "tactic.UseGoalkeeperShirt"}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        kswd["Binding_UxmlAttributeFlags"] = 1
+        added.extend([ksw_el, ksw_dt])
+
+        # Outfield Home / Away switch via Team.NextMatchLocation (!=2 Home, ==2 Away)
+        added.extend(
+            make_ve_pair(
+                r_kout_el, r_kout_dt, r_ksw_el, id_base + 12, "hm-pitch-kit-outfield",
+                ["hm-pitch-kit-outfield"], [r_vh_el, r_va_el], ignore_picking=True,
+            )
+        )
+
+        vh_el = make_ve_asset(r_vh_el, r_kout_el, id_base + 13, "SI.Bindable.SIVisible", ["hm-pitch-kit-slot"], r_vh_dt, [r_ih_el])
+        vh_dt = copy.deepcopy(tpl_sivis_home_dt)
+        vh_dt["rid"] = r_vh_dt
+        vh_dt["data"]["uxmlAssetId"] = id_base + 13
+        vh_dt["data"]["name"] = "hm-pitch-kit-home-vis"
+        vh_dt["data"]["name_UxmlAttributeFlags"] = 1
+        vh_dt["data"]["pickingMode"] = 1
+        vh_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+
+        ih_el = make_ve_asset(r_ih_el, r_vh_el, id_base + 14, "SI.Bindable.SIImage", ["hm-pitch-kit-2d"], r_ih_dt, [])
+        ih_dt = copy.deepcopy(tpl_kit_home_dt)
+        ih_dt["rid"] = r_ih_dt
+        ih_dt["data"]["uxmlAssetId"] = id_base + 14
+        ih_dt["data"]["name"] = "hm-pitch-kit-home-img"
+        ih_dt["data"]["name_UxmlAttributeFlags"] = 1
+        ih_dt["data"]["pickingMode"] = 1
+        ih_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+
+        va_el = make_ve_asset(r_va_el, r_kout_el, id_base + 15, "SI.Bindable.SIVisible", ["hm-pitch-kit-slot"], r_va_dt, [r_ia_el])
+        va_dt = copy.deepcopy(tpl_sivis_away_dt)
+        va_dt["rid"] = r_va_dt
+        va_dt["data"]["uxmlAssetId"] = id_base + 15
+        va_dt["data"]["name"] = "hm-pitch-kit-away-vis"
+        va_dt["data"]["name_UxmlAttributeFlags"] = 1
+        va_dt["data"]["pickingMode"] = 1
+        va_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+
+        ia_el = make_ve_asset(r_ia_el, r_va_el, id_base + 16, "SI.Bindable.SIImage", ["hm-pitch-kit-2d"], r_ia_dt, [])
+        ia_dt = copy.deepcopy(tpl_kit_away_dt)
+        ia_dt["rid"] = r_ia_dt
+        ia_dt["data"]["uxmlAssetId"] = id_base + 16
+        ia_dt["data"]["name"] = "hm-pitch-kit-away-img"
+        ia_dt["data"]["name_UxmlAttributeFlags"] = 1
+        ia_dt["data"]["pickingMode"] = 1
+        ia_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+
+        # GK 2D kit (RT=8 Kit2DGK)
+        igk_el = make_ve_asset(r_igk_el, r_ksw_el, id_base + 17, "SI.Bindable.SIImage", ["hm-pitch-kit-2d"], r_igk_dt, [])
+        igk_dt = copy.deepcopy(tpl_kit_gk_dt)
+        igk_dt["rid"] = r_igk_dt
+        igk_dt["data"]["uxmlAssetId"] = id_base + 17
+        igk_dt["data"]["name"] = "hm-pitch-kit-gk-img"
+        igk_dt["data"]["name_UxmlAttributeFlags"] = 1
+        igk_dt["data"]["pickingMode"] = 1
+        igk_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+
+        # Bold shirt number overlay bound to ghostsquadnumber
+        num_el = make_ve_asset(r_num_el, r_kwrap_el, id_base + 18, "SI.Bindable.SIText", ["hm-pitch-kit-num"], r_num_dt, [])
+        num_dt = copy.deepcopy(tpl_sitext)
+        num_dt["rid"] = r_num_dt
+        nd = num_dt["data"]
+        nd["uxmlAssetId"] = id_base + 18
+        nd["name"] = "hm-pitch-kit-num"
+        nd["name_UxmlAttributeFlags"] = 1
+        nd["pickingMode"] = 1
+        nd["pickingMode_UxmlAttributeFlags"] = 1
+        nd["text"] = ""
+        nd["text_UxmlAttributeFlags"] = 0
+        nd["TextBinding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": "ghostsquadnumber"}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        nd["TextBinding_UxmlAttributeFlags"] = 1
+
+        added.extend([vh_el, vh_dt, ih_el, ih_dt, va_el, va_dt, ia_el, ia_dt, igk_el, igk_dt, num_el, num_dt])
+
+        # Insert kit overlay at index 0 of FMTacticsShirt (behind click button) and tag FMTacticsShirt
+        if "hm-pitch-shirt-host" not in by_rid[shirt_rid]["data"]["m_Classes"]:
+            by_rid[shirt_rid]["data"]["m_Classes"].append("hm-pitch-shirt-host")
+        by_rid[shirt_rid]["data"]["m_Children"].insert(0, {"rid": r_kwrap_el})
+        refs.extend(added)
+
+    # Apply to VTA 5: TacticsPositionCombined (Combined view)
+    add_tactics_card_enhancements(
+        trees[PID_TACTICS_POS_COMBINED],
+        draggable_rid=1016,
+        row_rid=1021,
+        ip_role_rid=1029,
+        shirt_rid=1030,
+        oop_role_rid=1033,
+        id_base=710278000,
+    )
+    objs[PID_TACTICS_POS_COMBINED].save_typetree(trees[PID_TACTICS_POS_COMBINED])
+
+    # Apply to VTA 6: TacticsPositionDetailed (IP / OOP / Dual views — PositionIndicatorDetails stays 100% vanilla!)
+    add_tactics_card_enhancements(
+        trees[PID_TACTICS_POS_DETAILED],
+        draggable_rid=1010,
+        row_rid=1018,
+        ip_role_rid=1024,
+        shirt_rid=1025,
+        oop_role_rid=1028,
+        id_base=710278200,
+    )
+    objs[PID_TACTICS_POS_DETAILED].save_typetree(trees[PID_TACTICS_POS_DETAILED])
+
+    # =========================================================================
     # 4. Save gameworld bundle in memory, reload via UnityPy & build deltas
     # =========================================================================
     patched_bundle_bytes = env.file.save(packer="lz4")
@@ -1171,6 +1793,8 @@ def main() -> None:
         (PID_PITCH_SINGLE, "TacticalPlannerCollapsablePitchesSingle"),
         (PID_PITCH_HEADER, "TacticalPlannerTeamShapePitchHeader"),
         (PID_PORTAL_ADAPTIVE, "PortalAdaptiveContentBlock"),
+        (PID_TACTICS_POS_COMBINED, "TacticsPositionCombined"),
+        (PID_TACTICS_POS_DETAILED, "TacticsPositionDetailed"),
     ]
     gameworld_patches = []
     total_inserted = 0
@@ -1526,6 +2150,14 @@ def main() -> None:
         if "source" in sid:
             sid["source"] = {"m_FileID": 0, "m_PathID": 0}
             sid["source_UxmlAttributeFlags"] = 0
+        if "scaleMode" in sid:
+            sid["scaleMode"] = 1  # Unity ScaleMode.ScaleAndCrop (centered, fills TV glass cleanly)
+            sid["scaleMode_UxmlAttributeFlags"] = 1
+        if "ScaleMode" in sid:
+            sid["ScaleMode"] = 1  # SIImage ScaleMode.ScaleAndCrop
+            sid["ScaleMode_UxmlAttributeFlags"] = 1
+        if "uv_UxmlAttributeFlags" in sid:
+            sid["uv_UxmlAttributeFlags"] = 0
         sid["Binding"] = {
             "m_kind": 2,
             "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},

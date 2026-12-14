@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.6] - 2026-12-14
+
+### Companion & Skin Highlights
+- **All-in-One Graphics Hub (Extras):** Added a fast, non-blocking 5-category graphics scanner (**Faces, 2D Kits, Stadiums, Cities, Trophies**) with 1-click **Auto-Scan & Configure All**, `sortitoutsi.net` pack links, and 1-click ZIP install/setup across all 7 languages.
+- **Tactics Pitch Player Card Redesign:** Ships clean-room borderless cut-out faces, live match-adaptive real 2D kits (Home/Away/GK), color-coded Green/Yellow/Red foot-strength boots (below card for outfield, left of face for GK), and right-stacked IP/OOP role movement badges across all 4 tactics views.
+- **Critical Backup, Upgrade & Restore Fixes:** Fixed `prune_backups()` so patched-bundle vanilla backups are always preserved; added self-healing `quick_advance` upgrades for users upgrading from `alpha.4`/`alpha.5` (restoring missing Portal TV automatically); made Uninstall/Restore complete gracefully even when a prior alpha pruned a backup; fixed `stadiums.rs` stale `hmstadium` overrides (e.g. Como → *Stadio Giuseppe Sinigaglia*), added clean dark floodlit stadium fallback (`hm-tv-fallback.jpg`) + `hm-tv-stadium-mode.uss` auto-toggle, locked `ScaleAndCrop` TV stadium centering, and tightened Companion Home screen spacing.
+
 ## [2.0.0-alpha.5] - 2026-12-14
 
 ### Companion & Skin Highlights

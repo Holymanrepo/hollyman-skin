@@ -279,6 +279,25 @@ const fr: Strings = {
     stadiumsUndoTitle: "Configuration des stades annulée",
     stadiumsUndoBody: "Le fichier config.xml d’origine a été restauré.",
     stadiumsPicker: "Choisir un dossier de stades",
+    gfxHubTitle: "Gestionnaire Graphique Tout-en-Un",
+    gfxHubIntro:
+      "Analyse automatiquement votre dossier graphics FM27 (Visages, Maillots 2D, Stades, Villes et Trophées), configure config.xml par club et permet d’installer les packs manquants depuis sortitoutsi.net.",
+    gfxHubAutoSetup: "Tout analyser et configurer",
+    gfxHubAutoDoneTitle: "Analyse terminée",
+    gfxHubAutoDoneBody: (count: number) =>
+      count > 0
+        ? `${n(count)} pack(s) configuré(s) automatiquement. Redémarrez FM27.`
+        : "Tous les packs graphiques détectés sont déjà prêts.",
+    gfxHubInstallDoneTitle: "Pack graphique installé",
+    gfxHubInstallDoneBody: (files: number) => `${n(files)} fichier(s) extrait(s) et config.xml mis à jour.`,
+    gfxHubItems: (items: number, folders: number) => `${n(items)} associés · ${n(folders)} dossier(s)`,
+    gfxHubCategories: {
+      faces: "Visages des joueurs (Tactique & Profils)",
+      kits: "Maillots 2D (Domicile / Extérieur / Third)",
+      stadiums: "Stades (FEA TV)",
+      cities: "Photos des villes",
+      trophies: "Trophées des compétitions",
+    },
   },
 
   settings: {

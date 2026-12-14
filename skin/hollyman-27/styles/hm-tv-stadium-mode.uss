@@ -7,3 +7,7 @@
 .hm-fea-tv-stadium-wrap {
   display: none;
 }
+
+.hm-club-city-photo-wrap {
+  display: none;
+}

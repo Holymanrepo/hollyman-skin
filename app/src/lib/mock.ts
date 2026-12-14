@@ -1196,6 +1196,12 @@ export function mockApi(): Api {
       filesInstalled: 120,
       overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
     }),
+    setupGraphicsFolder: async (category: PackCategory): Promise<PackInstallReport> => ({
+      category,
+      destination: `${userDir}/graphics/${category}`,
+      filesInstalled: 120,
+      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
+    }),
     openLink: async (url) => {
       window.open(url, "_blank", "noopener,noreferrer");
     },

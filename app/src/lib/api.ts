@@ -60,6 +60,7 @@ export interface Api {
   graphicsOverview(): Promise<GraphicsOverview>;
   autoConfigureGraphics(): Promise<AutoSetupReport>;
   installGraphicsPack(category: PackCategory, source: string): Promise<PackInstallReport>;
+  setupGraphicsFolder(category: PackCategory, source: string): Promise<PackInstallReport>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
@@ -146,6 +147,7 @@ async function tauriApi(): Promise<Api> {
     graphicsOverview: () => invoke<GraphicsOverview>("graphics_overview"),
     autoConfigureGraphics: () => invoke<AutoSetupReport>("auto_configure_graphics"),
     installGraphicsPack: (category, source) => invoke<PackInstallReport>("install_graphics_pack", { category, source }),
+    setupGraphicsFolder: (category, source) => invoke<PackInstallReport>("setup_graphics_folder", { category, source }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

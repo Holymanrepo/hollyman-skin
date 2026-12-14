@@ -35,7 +35,7 @@ use crate::util;
 const CONFIG: &str = "config.xml";
 const CONFIG_BACKUP: &str = "config.xml.hollyman-backup";
 const MARKER: &str = "Written by Hollyman Skin Companion (FEA TV Stadiums)";
-const MAX_DEPTH: usize = 4;
+const MAX_DEPTH: usize = 6;
 
 const CLUB_STADIUM_TSV: &str = include_str!("../data/fm27-club-stadiums.tsv");
 const FALLBACK_STADIUM_JPG: &[u8] = include_bytes!("../data/hm-tv-fallback.jpg");
@@ -71,6 +71,14 @@ fn stadium_db() -> &'static StadiumDb {
             all_clubs,
         }
     })
+}
+
+pub(crate) fn all_club_uids() -> &'static [u32] {
+    &stadium_db().all_clubs
+}
+
+pub(crate) fn fallback_jpg_bytes() -> &'static [u8] {
+    FALLBACK_STADIUM_JPG
 }
 
 /// Default stadium folder inside the FM27 user directory (`graphics/Stadium`).
@@ -282,6 +290,66 @@ fn plan_folder(folder: &Path) -> PlanResult {
         }
     }
 
+    // 1b. Also parse nested config.xml files in subfolders (e.g. `stadium/sortitoutsi Stadium Backgrounds/config.xml`)
+    fn collect_nested_configs(root: &Path, dir: &Path, depth: usize, out: &mut Vec<(String, PathBuf)>) {
+        if depth > MAX_DEPTH {
+            return;
+        }
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let Ok(ft) = entry.file_type() else {
+                continue;
+            };
+            if !ft.is_dir() {
+                continue;
+            }
+            let name = entry.file_name();
+            if name.to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let sub = entry.path();
+            let sub_cfg = sub.join(CONFIG);
+            if sub_cfg.is_file() {
+                if let Ok(rel) = sub.strip_prefix(root) {
+                    let prefix = rel.to_string_lossy().replace('\\', "/");
+                    out.push((prefix, sub_cfg));
+                }
+            }
+            collect_nested_configs(root, &sub, depth + 1, out);
+        }
+    }
+    let mut nested_cfgs = Vec::new();
+    collect_nested_configs(folder, folder, 1, &mut nested_cfgs);
+    for (prefix, cfg_file) in nested_cfgs {
+        if let Ok(xml) = fs::read_to_string(&cfg_file) {
+            for (from, to) in parse_config_records(&xml) {
+                if to.to_ascii_lowercase().ends_with("/kits/hmstadium") {
+                    continue;
+                }
+                let joined = format!("{prefix}/{}", from.replace('\\', "/"));
+                if let Some(actual_rel) = by_lower_rel.get(&joined.to_ascii_lowercase()) {
+                    if let Some((kind, id)) = parse_target_id(&to) {
+                        match kind {
+                            "club" => {
+                                club_maps.entry(id).or_insert_with(|| actual_rel.clone());
+                            }
+                            "stadium" => {
+                                if let Some(clubs) = db.stad_to_clubs.get(&id) {
+                                    for &c_uid in clubs {
+                                        club_maps.entry(c_uid).or_insert_with(|| actual_rel.clone());
+                                    }
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // 2. Scan filenames directly (`stadium_<STADIUM_UID>.*` or numeric `<ID>.*`)
     for (rel, path) in &images {
         let stem = path
@@ -370,6 +438,49 @@ pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
     }
 }
 
+/// Collect candidate stadium pack folders inside `<user_dir>/graphics`.
+fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
+    let default = default_dir(user_dir);
+    let graphics = user_dir.join("graphics");
+    let mut out: Vec<(PathBuf, bool)> = Vec::new();
+    if default.is_dir() {
+        out.push((default, true));
+    }
+    for fixed in [
+        graphics.join("stadiums"),
+        graphics.join("backgrounds").join("stadiums"),
+        graphics.join("backgrounds").join("clubs"),
+        graphics.join("backgrounds"),
+        graphics.join("pictures").join("stadiums"),
+        graphics.join("pictures").join("backgrounds"),
+    ] {
+        if fixed.is_dir() {
+            out.push((fixed, false));
+        }
+    }
+    // Also discover any top-level folder under `graphics/` whose name suggests stadiums
+    if let Ok(entries) = fs::read_dir(&graphics) {
+        for entry in entries.flatten() {
+            if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                continue;
+            }
+            let lower = entry.file_name().to_string_lossy().to_ascii_lowercase();
+            if lower.starts_with('.')
+                || lower.contains("city")
+                || lower.contains("cities")
+                || lower.contains("sehir")
+                || lower.contains("şehir")
+            {
+                continue;
+            }
+            if lower.contains("stad") || lower.contains("stadyum") {
+                out.push((entry.path(), false));
+            }
+        }
+    }
+    out
+}
+
 /// Discovers stadium pack folders under the user's `graphics` folder.
 pub fn status(ctx: &Context<'_>) -> StadiumStatus {
     let state = State::load(&ctx.dirs);
@@ -381,37 +492,17 @@ pub fn status(ctx: &Context<'_>) -> StadiumStatus {
     };
     let default = default_dir(&user_dir);
     let mut folders = Vec::new();
-    let mut seen = Vec::new();
+    let mut seen: Vec<PathBuf> = Vec::new();
 
-    if default.is_dir() {
-        seen.push(default.clone());
-        folders.push(inspect(&default, true));
-    }
-
-    // Also scan common community locations inside `graphics/`
-    let graphics = user_dir.join("graphics");
-    let candidates = [
-        graphics.join("stadiums"),
-        graphics.join("backgrounds").join("stadiums"),
-        graphics.join("backgrounds").join("clubs"),
-        graphics.join("backgrounds"),
-        graphics.join("pictures").join("stadiums"),
-        graphics.join("pictures").join("backgrounds"),
-    ];
-    for cand in candidates {
-        if !cand.is_dir() {
-            continue;
-        }
+    for (cand, is_default) in discover_candidate_dirs(&user_dir) {
         let already = seen.iter().any(|s| {
-            s.eq_ignore_ascii_case(&cand)
-                || cand.starts_with(s)
-                || s.starts_with(&cand)
+            s.eq_ignore_ascii_case(&cand) || cand.starts_with(s) || s.starts_with(&cand)
         });
         if already {
             continue;
         }
-        let info = inspect(&cand, false);
-        if info.mapped_clubs > 0 {
+        let info = inspect(&cand, is_default);
+        if is_default || info.mapped_clubs > 0 {
             seen.push(cand);
             folders.push(info);
         }
@@ -443,12 +534,53 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
         )));
     }
     ctx.progress(Step::Configuring, "Scanning stadium images", 20.0, false);
-    let plan = plan_folder(folder);
+    let mut plan = plan_folder(folder);
     if plan.club_maps.is_empty() {
         return Err(Error::other(format!(
             "No stadium images could be matched to FM27 clubs in {}.",
             folder.display()
         )));
+    }
+
+    // Rename bare numeric stadium filenames (`1870.jpg` -> `hmstad_1870.jpg`) so FM27's
+    // global graphics index never drops them due to clashing with Logos/Faces.
+    let mut all_imgs = Vec::new();
+    collect_images(folder, folder, 0, &mut all_imgs);
+    let mut renamed_map: HashMap<String, String> = HashMap::new();
+    for (rel, path) in &all_imgs {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default();
+        if !stem.is_empty() && stem.chars().all(|c| c.is_ascii_digit()) {
+            if let (Some(parent), Some(ext)) = (path.parent(), path.extension().and_then(|e| e.to_str())) {
+                let new_path = parent.join(format!("hmstad_{stem}.{ext}"));
+                if new_path.is_file() || fs::rename(path, &new_path).is_ok() {
+                    if let Ok(new_rel) = new_path.strip_prefix(folder) {
+                        let mut p2 = new_rel.to_path_buf();
+                        p2.set_extension("");
+                        renamed_map.insert(
+                            rel.to_ascii_lowercase(),
+                            p2.to_string_lossy().replace('\\', "/"),
+                        );
+                    }
+                }
+            }
+        }
+    }
+    if !renamed_map.is_empty() {
+        for (from, _) in &mut plan.preserved_records {
+            let norm = from.replace('\\', "/").to_ascii_lowercase();
+            if let Some(new_rel) = renamed_map.get(&norm) {
+                *from = new_rel.clone();
+            }
+        }
+        for val in plan.club_maps.values_mut() {
+            let norm = val.replace('\\', "/").to_ascii_lowercase();
+            if let Some(new_rel) = renamed_map.get(&norm) {
+                *val = new_rel.clone();
+            }
+        }
     }
 
     ctx.progress(Step::Configuring, "Writing config.xml", 70.0, false);
@@ -505,7 +637,8 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
     // Enable FEA TV stadium backdrop in the installed skin if present
     let mut state = State::load(&ctx.dirs);
     if let Some(user_dir) = state.user_dir.clone() {
-        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(&user_dir), true, &mut state);
+        let cities_ready = crate::graphics_packs::has_ready_city_pack(&user_dir);
+        sync_skin_media_modes(&crate::plan::skin_dir(&user_dir), true, cities_ready, &mut state);
         let _ = state.save(&ctx.dirs);
     }
 
@@ -560,18 +693,24 @@ pub fn undo(ctx: &Context<'_>, folder: &Path) -> Result<StadiumUndoReport> {
     })
 }
 
-/// Writes `styles/hm-tv-stadium-mode.uss` inside the installed skin so the TV
-/// shows live stadium photos only when a stadium pack is actually configured
-/// (preventing FM27's procedural 3D kit fallback for users without a stadium pack),
+/// Writes `styles/hm-tv-stadium-mode.uss` inside the installed skin so live
+/// stadium and city photos render only when their respective packs are configured
+/// (preventing FM27's procedural 3D kit fallback on PCs missing either pack),
 /// and updates its recorded SHA-256 in `state` so Companion never flags the skin as Modified.
-pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool, state: &mut State) {
+pub fn sync_skin_media_modes(
+    skin_dir: &Path,
+    stadiums_enabled: bool,
+    cities_enabled: bool,
+    state: &mut State,
+) {
     let path = skin_dir.join("styles").join("hm-tv-stadium-mode.uss");
     if !path.is_file() {
         return;
     }
-    let display = if enabled { "flex" } else { "none" };
+    let stad_display = if stadiums_enabled { "flex" } else { "none" };
+    let city_display = if cities_enabled { "flex" } else { "none" };
     let body = format!(
-        "/* Managed automatically by Hollyman Skin Companion */\n.hm-fea-tv-stadium-wrap {{\n  display: {display};\n}}\n"
+        "/* Managed automatically by Hollyman Skin Companion */\n.hm-fea-tv-stadium-wrap {{\n  display: {stad_display};\n}}\n\n.hm-club-city-photo-wrap {{\n  display: {city_display};\n}}\n"
     );
     let bytes = body.as_bytes();
     if util::write_atomic(&path, bytes).is_ok() {
@@ -583,6 +722,14 @@ pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool, state: &mut Sta
     }
 }
 
+pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool, state: &mut State) {
+    let cities_enabled = state
+        .user_dir
+        .as_deref()
+        .is_some_and(crate::graphics_packs::has_ready_city_pack);
+    sync_skin_media_modes(skin_dir, enabled, cities_enabled, state);
+}
+
 /// Automatically configures all detected stadium pack folders under `<user_dir>/graphics`
 /// during skin install/update and syncs `styles/hm-tv-stadium-mode.uss`.
 pub fn auto_configure_and_sync_skin(
@@ -591,20 +738,9 @@ pub fn auto_configure_and_sync_skin(
     skin_dir: &Path,
     state: &mut State,
 ) {
-    let graphics = user_dir.join("graphics");
-    let candidates = [
-        (default_dir(user_dir), true),
-        (graphics.join("stadiums"), false),
-        (graphics.join("backgrounds").join("stadiums"), false),
-        (graphics.join("backgrounds").join("clubs"), false),
-        (graphics.join("backgrounds"), false),
-        (graphics.join("pictures").join("stadiums"), false),
-        (graphics.join("pictures").join("backgrounds"), false),
-    ];
-
     let mut any_ready = false;
     let mut seen: Vec<PathBuf> = Vec::new();
-    for (cand, is_default) in candidates {
+    for (cand, is_default) in discover_candidate_dirs(user_dir) {
         if !cand.is_dir() {
             continue;
         }
@@ -703,7 +839,8 @@ mod tests {
 
         let xml = fs::read_to_string(dir.join(CONFIG)).unwrap();
         assert!(xml.contains(r#"to="graphics/pictures/team/1870/background""#));
-        assert!(xml.contains(r#"from="clubs/1870" to="graphics/pictures/team/1870/kits/hmstadium""#));
+        assert!(xml.contains(r#"from="clubs/hmstad_1870" to="graphics/pictures/team/1870/kits/hmstadium""#));
+        assert!(dir.join("clubs").join("hmstad_1870.jpg").is_file());
         assert!(dir.join(CONFIG_BACKUP).is_file());
 
         let undone = undo(&ctx, &dir).unwrap();

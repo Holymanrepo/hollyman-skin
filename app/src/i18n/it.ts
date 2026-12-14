@@ -283,7 +283,7 @@ const it: Strings = {
     gfxHubCategories: {
       faces: "Volti giocatori (Tattica e Profili)",
       kits: "Divise 2D (Casa / Trasferta / Terza)",
-      stadiums: "Stadi (FEA TV)",
+      stadiums: "Stadi",
       cities: "Foto delle città",
       trophies: "Trofei competizioni",
     },

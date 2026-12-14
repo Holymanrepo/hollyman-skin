@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.6",
+    "version": "2.0.0-alpha.8",
     "date": "2026-12-14",
-    "notes": "Redesigned Tactics Pitch Player Card (borderless cut-out faces, live match-adaptive real 2D kits, color-coded Green/Yellow/Red foot-strength boots, right-stacked role movement badges), All-in-One 5-category Companion Graphics Hub, FEA TV ScaleAndCrop stadium centering & dark fallback, and critical backup preservation, self-healing upgrade & graceful restore fixes.",
-    "minApp": "2.0.0-alpha.6",
+    "notes": "4-Column Illuminated Spotlight Trophy Gallery (Club History -> Trophies), 3-Column Club Overview with 3D-Framed Live Stadium (+ Training/Youth 1-20) & City Cards + interactive Squad/League Table/Fixtures and 3-Col Trophies/Objectives/Finances tabs, Club Facilities 3D-Framed Stadium showcase, and streamlined All-in-One Companion Graphics Manager with automatic hmcity/hmstad setup.",
+    "minApp": "2.0.0-alpha.8",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.6/hollyman-27-skin-2.0.0-alpha.6.zip",
-      "sha256": "71dcbd13ac03570d079a5956bcc324089c7cf2003d87cc3bb795b3a37c075539",
-      "size": 44994168
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.8/hollyman-27-skin-2.0.0-alpha.8.zip",
+      "sha256": "7e135d33beb39f89f8c540dc6758cb2cb77cf62188a07be22e6614a36140bf50",
+      "size": 45069159
     }
   },
   "platforms": {
@@ -28,6 +28,11 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.8",
+      "date": "2026-12-14",
+      "body": "- 4-Column Illuminated Spotlight Trophy Gallery on Club -> Club History -> Trophies: full-width studio spotlight bays, centered gold/theme championship count pills on a sleek dark shelf strip, competition titles, winning years, and runner-up/3rd-place footnotes.\n- 3-Column Theme-Adaptive Club Overview: Left column with 3D-Framed Live Club Stadium Card (including live Training & Youth 1-20 ratings) + 3D-Framed Live Club City Card; Middle column with instant First Team Squad | League Table | Fixtures tabs; Right column with instant 3-Col Spotlight Trophies | Club Objectives | Finances tabs.\n- Club Profile -> Facilities: added the matching 3D-Framed Live Club Stadium showcase cleanly above the stadium rows.\n- Streamlined Companion Extras: removed duplicate Stadium/Trophy cards into one unified 5-category Graphics Manager with Get Pack, Use Folder, and Choose ZIP per category, fixed exact category titles in the progress overlay, added automatic hmcity_<id>/hmstad_<id> clash-free naming and deep subfolder discovery, and added independent Stadium/City auto-toggles so missing packs never show procedural 3D kits."
+    },
     {
       "version": "2.0.0-alpha.6",
       "date": "2026-12-14",

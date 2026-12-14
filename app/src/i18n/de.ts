@@ -295,7 +295,7 @@ const de: Strings = {
     gfxHubCategories: {
       faces: "Spielergesichter (Taktik & Profile)",
       kits: "2D-Trikots (Heim / Auswärts / Ausweich)",
-      stadiums: "Stadion-Hintergründe (FEA TV)",
+      stadiums: "Stadion-Hintergründe",
       cities: "Städtebilder",
       trophies: "Wettbewerbs-Pokale",
     },

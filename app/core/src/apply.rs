@@ -376,6 +376,7 @@ pub fn install(
         let _ = crate::quick_advance::ensure_installed(ctx, game, &skin_target, &mut state);
     }
     crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
+    crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
     state.save(dirs)?;
     journal.committed = true;
     journal.save(dirs)?;
@@ -639,6 +640,7 @@ pub fn install_local_skin(
         let _ = crate::quick_advance::ensure_installed(ctx, g, &skin_target, &mut state);
     }
     crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
+    crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
     state.save(dirs)?;
     ctx.log(format!("Installed bundled Hollyman Skin {version} into {}", skin_target.display()));
     ctx.progress(Step::Finishing, "", 100.0, false);

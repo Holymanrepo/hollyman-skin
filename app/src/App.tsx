@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
-import { Button, Dialog, FileList, Notice } from "./components/ui";
+import { Button, Dialog, FileList } from "./components/ui";
 import { api, toEngineError, type Api } from "./lib/api";
 import { useI18n } from "./i18n";
 import { BRAND } from "./lib/brand";
@@ -15,12 +15,7 @@ import type {
   Progress,
   RestoreReport,
   Snapshot,
-  StadiumFolder,
-  StadiumStatus,
   ThemeVariant,
-  TrophyFolder,
-  TrophyReport,
-  TrophyStatus,
   VariantStatus,
 } from "./lib/types";
 import { Changelog } from "./screens/Changelog";
@@ -34,6 +29,7 @@ type TaskKind = "install" | "restore" | "uninstall" | "appUpdate" | "trophies" |
 
 interface Task {
   kind: TaskKind;
+  title?: string;
   progress: Progress | null;
   log: string[];
   cancelling: boolean;
@@ -62,8 +58,6 @@ export function App() {
   const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
   const [graphics, setGraphics] = useState<GraphicsOverview | null>(null);
-  const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
-  const [stadiums, setStadiums] = useState<StadiumStatus | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
@@ -115,15 +109,11 @@ export function App() {
   const refreshTrophies = useCallback(async () => {
     try {
       const client = await api();
-      const [gfxData, trophyData, stadiumData, fixtureData] = await Promise.all([
+      const [gfxData, fixtureData] = await Promise.all([
         client.graphicsOverview(),
-        client.trophies(),
-        client.stadiums(),
         client.fixtureArtStatus(),
       ]);
       setGraphics(gfxData);
-      setTrophies(trophyData);
-      setStadiums(stadiumData);
       setFixtureArt(fixtureData);
     } catch {
       // Extras actions report their own errors.
@@ -182,10 +172,10 @@ export function App() {
     };
   }, []);
 
-  const begin = (kind: TaskKind) => {
+  const begin = (kind: TaskKind, title?: string) => {
     setError(null);
     setPrompt(null);
-    setTask({ kind, progress: null, log: [], cancelling: false });
+    setTask({ kind, title, progress: null, log: [], cancelling: false });
   };
 
   const finish = async () => {
@@ -434,9 +424,17 @@ export function App() {
     }
   };
 
-  /** Runs one trophy operation behind the progress overlay, then says how it went. */
-  const runTrophies = async (kind: "trophies" | "trophyUndo", work: (client: Api) => Promise<Prompt>) => {
-    begin(kind);
+  const openStadiumFolder = async (path: string) => {
+    try {
+      await (await api()).openStadiumFolder(path);
+    } catch (failure) {
+      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
+  /** Runs one graphics pack operation behind the progress overlay with its exact category title. */
+  const runGraphicsTask = async (title: string, work: (client: Api) => Promise<Prompt>) => {
+    begin("trophies", title);
     try {
       const done = await work(await api());
       setTask(null);
@@ -446,217 +444,17 @@ export function App() {
       const engineError = toEngineError(failure);
       setTask(null);
       await refreshTrophies();
-      // Cancelling is the user's own choice, so it is not shown as a failure.
       if (engineError.code !== "cancelled") {
         setPrompt({
-          title: kind === "trophies" ? d.trophiesFailed : d.undoFailed,
+          title,
           body: <p className="selectable">{engine(engineError.message)}</p>,
         });
       }
     }
   };
 
-  const describeTrophies = (report: TrophyReport): Prompt => ({
-    title: d.trophiesDone.title(report.trophies),
-    body: (
-      <>
-        <p>{report.renamed > 0 ? d.trophiesDone.renamed(report.renamed) : d.trophiesDone.alreadyNamed}</p>
-        {report.unmatched > 0 && <p>{d.trophiesDone.unmatched(report.unmatched)}</p>}
-        <FileList names={[report.path]} />
-        <p>{d.trophiesDone.reload}</p>
-      </>
-    ),
-  });
-
-  const askInstallTrophies = (source: string, found?: TrophyFolder) =>
-    setPrompt({
-      title: d.installPack.title,
-      body: (
-        <>
-          <FileList names={[source]} />
-          <p>{found ? d.installPack.found(found.trophies) : d.installPack.body}</p>
-          <p>{d.installPack.kept}</p>
-        </>
-      ),
-      confirm: {
-        label: d.installPack.confirm,
-        run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.installTrophies(source))),
-      },
-    });
-
-  const askSetUpTrophies = (folder: TrophyFolder) =>
-    setPrompt({
-      title: d.setUp.title,
-      body: (
-        <>
-          <FileList names={[folder.path]} />
-          <p>
-            {d.setUp.found(folder.trophies)} {folder.pending > 0 ? d.setUp.rename(folder.pending) : d.setUp.rewrite}
-          </p>
-          <p>{d.setUp.undoable}</p>
-          {folder.badName && (
-            <Notice tone="warning" title={t.extras.badNameTitle}>
-              {d.setUp.badNameBody}
-            </Notice>
-          )}
-        </>
-      ),
-      confirm: {
-        label: d.setUp.confirm,
-        run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.setupTrophies(folder.path))),
-      },
-    });
-
-  const askUndoTrophies = (folder: TrophyFolder) =>
-    setPrompt({
-      title: d.undo.title,
-      body: (
-        <>
-          <FileList names={[folder.path]} />
-          <p>{d.undo.body}</p>
-        </>
-      ),
-      confirm: {
-        label: d.undo.confirm,
-        run: () =>
-          void runTrophies("trophyUndo", async (client) => {
-            const report = await client.undoTrophies(folder.path);
-            return {
-              title: d.undo.doneTitle,
-              body: (
-                <p>
-                  {d.undo.renamed(report.renamed)}
-                  {report.configs > 0 ? d.undo.configRestored : d.undo.end}
-                </p>
-              ),
-            };
-          }),
-      },
-    });
-
-  const chooseTrophyPack = async () => {
-    try {
-      const picked = await (await api()).pickFile(t.pickers.trophyPack, ["zip"]);
-      if (picked) askInstallTrophies(picked);
-    } catch (failure) {
-      setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
-    }
-  };
-
-  // A folder inside graphics is set up where it is. Any other folder is a pack to copy in.
-  const chooseTrophyFolder = async () => {
-    try {
-      const client = await api();
-      const picked = await client.pickFolder(t.pickers.trophyFolder, trophies?.defaultDir ?? snapshot?.userDir);
-      if (!picked) return;
-      const folder = await client.inspectTrophies(picked);
-      if (folder.trophies === 0) {
-        setPrompt({
-          title: d.noTrophies.title,
-          body: (
-            <>
-              <FileList names={[picked]} />
-              <p>{d.noTrophies.body}</p>
-            </>
-          ),
-        });
-      } else if (!folder.inGraphics) {
-        askInstallTrophies(picked, folder);
-      } else if (folder.state === "ready") {
-        await refreshTrophies();
-        setPrompt({
-          title: d.alreadySetUp.title,
-          body: (
-            <>
-              <p>{d.alreadySetUp.body(folder.trophies)}</p>
-              {folder.badName && (
-                <Notice tone="warning" title={t.extras.badNameTitle}>
-                  {d.alreadySetUp.badNameBody}
-                </Notice>
-              )}
-            </>
-          ),
-        });
-      } else {
-        askSetUpTrophies(folder);
-      }
-    } catch (failure) {
-      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
-    }
-  };
-
-  const openTrophyFolder = async (path: string) => {
-    try {
-      await (await api()).openTrophyFolder(path);
-    } catch (failure) {
-      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
-    }
-  };
-
-  const runSetUpStadiums = (folder: StadiumFolder) => {
-    void runTrophies("trophies", async (client) => {
-      const report = await client.setupStadiums(folder.path);
-      return {
-        title: t.extras.stadiumsDoneTitle(report.mappedClubs),
-        body: (
-          <>
-            <FileList names={[report.path]} />
-            <p>{t.extras.stadiumsDoneBody}</p>
-          </>
-        ),
-      };
-    });
-  };
-
-  const runUndoStadiums = (folder: StadiumFolder) => {
-    void runTrophies("trophyUndo", async (client) => {
-      await client.undoStadiums(folder.path);
-      return {
-        title: t.extras.stadiumsUndoTitle,
-        body: (
-          <>
-            <FileList names={[folder.path]} />
-            <p>{t.extras.stadiumsUndoBody}</p>
-          </>
-        ),
-      };
-    });
-  };
-
-  const chooseStadiumFolder = async () => {
-    try {
-      const client = await api();
-      const picked = await client.pickFolder(t.extras.stadiumsPicker, stadiums?.defaultDir ?? snapshot?.userDir);
-      if (!picked) return;
-      const folder = await client.inspectStadiums(picked);
-      if (folder.mappedClubs === 0) {
-        setPrompt({
-          title: t.extras.stadiumsTitle,
-          body: (
-            <>
-              <FileList names={[picked]} />
-              <p>{t.extras.noImages}</p>
-            </>
-          ),
-        });
-      } else {
-        runSetUpStadiums(folder);
-      }
-    } catch (failure) {
-      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
-    }
-  };
-
-  const openStadiumFolder = async (path: string) => {
-    try {
-      await (await api()).openStadiumFolder(path);
-    } catch (failure) {
-      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
-    }
-  };
-
   const runAutoConfigureGraphics = () => {
-    void runTrophies("trophies", async (client) => {
+    void runGraphicsTask(t.extras.gfxHubAutoSetup, async (client) => {
       const report = await client.autoConfigureGraphics();
       setGraphics(report.overview);
       return {
@@ -667,14 +465,15 @@ export function App() {
   };
 
   const chooseGraphicsPackZip = async (category: PackCategory) => {
+    const label = t.extras.gfxHubCategories[category];
     try {
-      const picked = await (await api()).pickFile(t.extras.gfxHubCategories[category], ["zip"]);
+      const picked = await (await api()).pickFile(label, ["zip"]);
       if (!picked) return;
-      void runTrophies("trophies", async (client) => {
+      void runGraphicsTask(label, async (client) => {
         const report = await client.installGraphicsPack(category, picked);
         setGraphics(report.overview);
         return {
-          title: t.extras.gfxHubInstallDoneTitle,
+          title: `${label} — ${t.extras.gfxHubInstallDoneTitle}`,
           body: (
             <>
               <FileList names={[report.destination]} />
@@ -685,6 +484,31 @@ export function App() {
       });
     } catch (failure) {
       setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
+  const chooseGraphicsFolder = async (category: PackCategory) => {
+    const label = t.extras.gfxHubCategories[category];
+    try {
+      const client = await api();
+      const startAt = graphics?.graphicsDir ?? snapshot?.userDir;
+      const picked = await client.pickFolder(label, startAt);
+      if (!picked) return;
+      void runGraphicsTask(label, async (c) => {
+        const report = await c.setupGraphicsFolder(category, picked);
+        setGraphics(report.overview);
+        return {
+          title: `${label} — ${t.extras.gfxHubInstallDoneTitle}`,
+          body: (
+            <>
+              <FileList names={[report.destination]} />
+              <p>{t.extras.gfxHubInstallDoneBody(report.filesInstalled)}</p>
+            </>
+          ),
+        };
+      });
+    } catch (failure) {
+      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -762,22 +586,13 @@ export function App() {
           <Extras
             snapshot={snapshot}
             graphics={graphics}
-            trophies={trophies}
-            stadiums={stadiums}
             fixtureArt={fixtureArt}
             togglingFixtureArt={togglingFixtureArt}
             onOpenLink={openLink}
             onAutoConfigureGraphics={runAutoConfigureGraphics}
             onInstallGraphicsPack={(cat) => void chooseGraphicsPackZip(cat)}
-            onInstallTrophies={() => void chooseTrophyPack()}
-            onChooseTrophyFolder={() => void chooseTrophyFolder()}
-            onSetUpTrophies={askSetUpTrophies}
-            onUndoTrophies={askUndoTrophies}
-            onOpenTrophyFolder={(path) => void openTrophyFolder(path)}
-            onChooseStadiumFolder={() => void chooseStadiumFolder()}
-            onSetUpStadiums={runSetUpStadiums}
-            onUndoStadiums={runUndoStadiums}
-            onOpenStadiumFolder={(path) => void openStadiumFolder(path)}
+            onChooseGraphicsFolder={(cat) => void chooseGraphicsFolder(cat)}
+            onOpenGraphicsFolder={(path) => void openStadiumFolder(path)}
             onToggleFixtureArt={(enabled) => void toggleFixtureArt(enabled)}
             onOpenCompetitionsFolder={() => void openFolder("competitions")}
           />
@@ -801,7 +616,7 @@ export function App() {
 
         {task && (
           <ProgressOverlay
-            title={t.tasks[task.kind]}
+            title={task.title ?? t.tasks[task.kind]}
             progress={task.progress}
             log={task.log}
             cancelling={task.cancelling}

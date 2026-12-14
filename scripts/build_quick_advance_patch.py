@@ -79,12 +79,17 @@ PID_PORTAL_ADAPTIVE = 1519143939276111167
 PID_TACTICS_POS_COMBINED = 3127595210179668386
 PID_TACTICS_POS_DETAILED = -8273082868742719783
 PID_POS_IND_DETAILS = 1476694543497088899
+PID_CLUB_HONOURS_BLOCK = -8436403980044243281
+PID_CLUB_HONOUR_ROW = -5495443699739417454
+PID_CLUB_SITE_BLOCK = -8334206648415311334
+PID_CLUB_FAC_STADIUM = 842729329978726613
 
 # Read-only vanilla template donor PIDs inside gameworld bundle
 PID_DONOR_FOOT = -5437431291110402161
 PID_DONOR_SUIT_BAR = 1776223582980073139
 PID_DONOR_UPCOMING = -6419161800390734164
 PID_DONOR_FILLED_LG = 3459218861556982842
+PID_DONOR_WRAPPED = 9032326404595434021
 
 PID_PORTAL_LARGE = 4144768012324290304
 PID_PORTAL_MEDIUM = 4841405723422986869
@@ -304,6 +309,37 @@ def build_condition_progress_args(binding_path: str) -> list[int]:
     return list(bytes([7]) + a1 + a2 + a3 + a4 + a5 + a6 + a7)
 
 
+def build_comp_trophy_image_args(comp_prefix: str = "row.Competition", slot: str = "trophy") -> list[int]:
+    """
+    Build 6-arg VisualArg stream for FM27 Competition Badge / Trophy SIImage
+    (GUID 7a35874b5cb0acb4d846df3f46c3a872):
+      1) BindingPath("<comp_prefix>.ObjectLookupData")
+      2) BindingPath("<comp_prefix>.PrimaryColor")
+      3) BindingPath("<comp_prefix>.SecondaryColor")
+      4) BindingPath("<comp_prefix>.TertiaryColor")
+      5) Enum FM.Graphics.GraphicsUtils+ResourceType = 1 (Logo)
+      6) StringVisualArg(slot -> "trophy" resolves graphics/pictures/comp/trophy<id>/logo)
+    """
+    def pack_arg(type_name: bytes, payload: bytes) -> bytes:
+        body = bytes([len(type_name)]) + type_name + payload
+        return struct.pack("<I", len(body)) + body
+
+    bp_type = b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]"
+    args = []
+    for field in ("ObjectLookupData", "PrimaryColor", "SecondaryColor", "TertiaryColor"):
+        b = f"{comp_prefix}.{field}".encode("ascii")
+        args.append(pack_arg(bp_type, bytes([1, len(b)]) + b))
+    args.append(
+        pack_arg(
+            b"SI.VisualScripting.EnumVisualArg`1[FM.Graphics.GraphicsUtils+ResourceType]",
+            struct.pack("<I", 1),
+        )
+    )
+    sb = slot.encode("ascii")
+    args.append(pack_arg(b"SI.VisualScripting.StringVisualArg", bytes([1, len(sb)]) + sb))
+    return list(bytes([6]) + b"".join(args))
+
+
 def build_int_range_style_args(binding_path: str, collection_guid: str, column_name: str) -> list[int]:
     """
     Build 3-arg VisualArg stream for SIStyleSetter (GUID e930251618f03ce409af91c288df22bb):
@@ -455,12 +491,17 @@ def main() -> None:
         PID_TACTICS_POS_COMBINED,
         PID_TACTICS_POS_DETAILED,
         PID_POS_IND_DETAILS,
+        PID_CLUB_HONOURS_BLOCK,
+        PID_CLUB_HONOUR_ROW,
+        PID_CLUB_SITE_BLOCK,
+        PID_CLUB_FAC_STADIUM,
     )
     donor_gw_pids = (
         PID_DONOR_FOOT,
         PID_DONOR_SUIT_BAR,
         PID_DONOR_UPCOMING,
         PID_DONOR_FILLED_LG,
+        PID_DONOR_WRAPPED,
     )
 
     for obj in env.objects:
@@ -1784,6 +1825,762 @@ def main() -> None:
     objs[PID_TACTICS_POS_DETAILED].save_typetree(trees[PID_TACTICS_POS_DETAILED])
 
     # =========================================================================
+    # VTAs 7, 8, 9, 10: Architectural Luxury Trophy Museum & 3D Framed Stadiums
+    #   - VTA 7: ClubHistoryHonoursBlock    (-8436403980044243281)
+    #   - VTA 8: ClubHistoryHonourCardRow   (-5495443699739417454)
+    #   - VTA 9: ClubSiteBlock              (-8334206648415311334)
+    #   - VTA 10: ClubFacilitiesStadiumBlock (842729329978726613)
+    # =========================================================================
+    def build_wrapped_list_binding_args(binding_path: str) -> list[int]:
+        """Encode 2-arg inputs for VF 36a81e80154fa1d4e9a3b0cdea217c5b (WrappedObjectList)."""
+        t0 = b"SI.Bindable.BindingKeyVisualArg"
+        arg0 = bytes([len(t0)]) + t0 + b"\x00"
+        t1 = b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]"
+        pb = binding_path.encode("utf-8")
+        arg1 = bytes([len(t1)]) + t1 + bytes([1, len(pb)]) + pb
+        out = bytearray([2])
+        for a in (arg0, arg1):
+            out.extend(struct.pack("<I", len(a)))
+            out.extend(a)
+        return list(out)
+
+    wrapped_donor_refs = {r["rid"]: r for r in donor_trees[PID_DONOR_WRAPPED]["references"]["RefIds"]}
+    tpl_wrapped_dt = copy.deepcopy(wrapped_donor_refs[wrapped_donor_refs[1016]["data"]["m_SerializedData"]["rid"]])
+
+    club_site_init_refs = {r["rid"]: r for r in trees[PID_CLUB_SITE_BLOCK]["references"]["RefIds"]}
+    tpl_siscroll_dt = copy.deepcopy(club_site_init_refs[club_site_init_refs[1032]["data"]["m_SerializedData"]["rid"]])
+
+    def make_wrapped_honours_list(
+        el_rid: int,
+        dt_rid: int,
+        parent_rid: int,
+        eid: int,
+        name: str,
+        grid_cls: str,
+        list_path: str,
+        preview_count: int,
+    ) -> list[dict]:
+        el = make_ve_asset(
+            el_rid, parent_rid, eid, "SI.Bindable.WrappedObjectList",
+            [grid_cls], dt_rid, [],
+        )
+        dt = copy.deepcopy(tpl_wrapped_dt)
+        dt["rid"] = dt_rid
+        d = dt["data"]
+        d["uxmlAssetId"] = eid
+        d["name"] = name
+        d["name_UxmlAttributeFlags"] = 1
+        d["pickingMode"] = 0
+        d["pickingMode_UxmlAttributeFlags"] = 0
+        d["ItemTemplate"] = {
+            "m_AssetGUID": "31ffa54435a873f41ac1574b92fc89a8",
+            "m_SubObjectName": "",
+            "m_SubObjectType": "",
+        }
+        d["ItemTemplate_UxmlAttributeFlags"] = 1
+        d["ExtraItemTemplate"] = {"m_AssetGUID": "", "m_SubObjectName": "", "m_SubObjectType": ""}
+        d["VisualFuncBinding"] = {
+            "m_target": {"m_guid": "36a81e80154fa1d4e9a3b0cdea217c5b"},
+            "m_inputs": {"m_variable": {"m_argumentBytes": build_wrapped_list_binding_args(list_path)}},
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        }
+        d["VisualFuncBinding_UxmlAttributeFlags"] = 1
+        d["ItemUssClassName"] = "hm-vitrine-item"
+        d["ItemUssClassName_UxmlAttributeFlags"] = 1
+        d["ItemParamName"] = "row"
+        d["ItemParamName_UxmlAttributeFlags"] = 1
+        d["GridPlacement"] = 0
+        d["ItemGridWidth"] = 0
+        d["ItemGridHeight"] = 0
+        d["NumPreviewElements"] = preview_count
+        d["NumPreviewElements_UxmlAttributeFlags"] = 1
+        return [el, dt]
+
+    def make_stadium_3d_frame_nodes(
+        parent_rid: int,
+        rid_start: int,
+        id_base: int,
+        stage_cls: str,
+        kit_path: str,
+        kit_type: str,
+        name_path: str,
+        show_facilities: bool = False,
+    ) -> tuple[int, int, list[dict]]:
+        """Build 3D-framed live Stadium/City card (hmstadium/hmcity + stadium-frame-3d.png + caption + optional Training/Youth 1-20)."""
+        cur = rid_start
+
+        def alloc2() -> tuple[int, int]:
+            nonlocal cur
+            a, b = cur, cur + 1
+            cur += 2
+            return a, b
+
+        r_stage_el, r_stage_dt = alloc2()
+        r_wrap_el, r_wrap_dt = alloc2()
+        r_img_el, r_img_dt = alloc2()
+        r_bezel_el, r_bezel_dt = alloc2()
+        r_cap_el, r_cap_dt = alloc2()
+        r_txt_el, r_txt_dt = alloc2()
+
+        nodes: list[dict] = []
+        cap_children = [r_txt_el]
+
+        nodes.extend(
+            make_ve_pair(
+                r_stage_el, r_stage_dt, parent_rid, id_base, stage_cls,
+                [stage_cls], [r_wrap_el, r_bezel_el, r_cap_el], ignore_picking=False,
+            )
+        )
+        mode_cls = "hm-club-city-photo-wrap" if kit_type == "hmcity" else "hm-fea-tv-stadium-wrap"
+        nodes.extend(
+            make_ve_pair(
+                r_wrap_el, r_wrap_dt, r_stage_el, id_base + 1, "hm-stadium-frame-photo-wrap",
+                ["hm-stadium-frame-photo-wrap", mode_cls], [r_img_el], ignore_picking=True,
+            )
+        )
+        img_el = make_ve_asset(
+            r_img_el, r_wrap_el, id_base + 2, "SI.Bindable.SIImage",
+            ["hm-stadium-frame-photo"], r_img_dt, [],
+        )
+        img_dt = copy.deepcopy(tpl_siimage)
+        img_dt["rid"] = r_img_dt
+        sd = img_dt["data"]
+        sd["uxmlAssetId"] = id_base + 2
+        sd["name"] = "hm-stadium-frame-photo"
+        sd["name_UxmlAttributeFlags"] = 1
+        sd["pickingMode"] = 1
+        sd["pickingMode_UxmlAttributeFlags"] = 1
+        if "source" in sd:
+            sd["source"] = {"m_FileID": 0, "m_PathID": 0}
+            sd["source_UxmlAttributeFlags"] = 0
+        if "scaleMode" in sd:
+            sd["scaleMode"] = 1
+            sd["scaleMode_UxmlAttributeFlags"] = 1
+        if "ScaleMode" in sd:
+            sd["ScaleMode"] = 1
+            sd["ScaleMode_UxmlAttributeFlags"] = 1
+        if "uv_UxmlAttributeFlags" in sd:
+            sd["uv_UxmlAttributeFlags"] = 0
+        sd["Binding"] = {
+            "m_kind": 2,
+            "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+                "m_inputs": {
+                    "m_variable": {
+                        "m_argumentBytes": build_dyn_kit_image_args(kit_path, 6, kit_type, False)
+                    }
+                },
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        sd["Binding_UxmlAttributeFlags"] = 1
+        nodes.extend([img_el, img_dt])
+
+        nodes.extend(
+            make_ve_pair(
+                r_bezel_el, r_bezel_dt, r_stage_el, id_base + 3, "hm-stadium-frame-3d-bezel",
+                ["hm-stadium-frame-3d-bezel"], [], ignore_picking=True,
+            )
+        )
+
+        if show_facilities:
+            r_fg_el, r_fg_dt = alloc2()
+            r_ti_el, r_ti_dt = alloc2()
+            r_tl_el, r_tl_dt = alloc2()
+            r_tv_el, r_tv_dt = alloc2()
+            r_yi_el, r_yi_dt = alloc2()
+            r_yl_el, r_yl_dt = alloc2()
+            r_yv_el, r_yv_dt = alloc2()
+            cap_children.append(r_fg_el)
+
+            nodes.extend(
+                make_ve_pair(
+                    r_fg_el, r_fg_dt, r_cap_el, id_base + 10, "hm-stadium-fac-group",
+                    ["hm-stadium-fac-group"], [r_ti_el, r_yi_el], ignore_picking=True,
+                )
+            )
+            # Training Facility Rating (1..20)
+            nodes.extend(
+                make_ve_pair(
+                    r_ti_el, r_ti_dt, r_fg_el, id_base + 11, "hm-stadium-fac-train",
+                    ["hm-stadium-fac-item"], [r_tl_el, r_tv_el], ignore_picking=True,
+                )
+            )
+            tl_el, tl_dt = make_sitext_tid_pair(
+                r_tl_el, r_tl_dt, r_ti_el, id_base + 12, 18159, "Training", ["hm-stadium-fac-lbl"]
+            )
+            tv_el = make_ve_asset(
+                r_tv_el, r_ti_el, id_base + 13, "SI.Bindable.SIText", ["hm-stadium-fac-val"], r_tv_dt, []
+            )
+            tv_dt = copy.deepcopy(tpl_sitext)
+            tv_dt["rid"] = r_tv_dt
+            tv_dt["data"]["uxmlAssetId"] = id_base + 13
+            tv_dt["data"]["name"] = "hm-fac-train-val"
+            tv_dt["data"]["name_UxmlAttributeFlags"] = 1
+            tv_dt["data"]["pickingMode"] = 1
+            tv_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+            tv_dt["data"]["text"] = ""
+            tv_dt["data"]["text_UxmlAttributeFlags"] = 0
+            tv_dt["data"]["TextBinding"] = {
+                "m_kind": 1,
+                "m_direct": {"Path": {"m_path": "club.TrainingFacilityRating.Rating"}, "Nullable": 0},
+                "m_visualFunction": {
+                    "m_target": {"m_guid": ""},
+                    "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                    "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+                },
+            }
+            tv_dt["data"]["TextBinding_UxmlAttributeFlags"] = 1
+            nodes.extend([tl_el, tl_dt, tv_el, tv_dt])
+
+            # Youth Facility Rating (1..20)
+            nodes.extend(
+                make_ve_pair(
+                    r_yi_el, r_yi_dt, r_fg_el, id_base + 14, "hm-stadium-fac-youth",
+                    ["hm-stadium-fac-item"], [r_yl_el, r_yv_el], ignore_picking=True,
+                )
+            )
+            yl_el, yl_dt = make_sitext_tid_pair(
+                r_yl_el, r_yl_dt, r_yi_el, id_base + 15, 37542, "Youth", ["hm-stadium-fac-lbl"]
+            )
+            yv_el = make_ve_asset(
+                r_yv_el, r_yi_el, id_base + 16, "SI.Bindable.SIText", ["hm-stadium-fac-val"], r_yv_dt, []
+            )
+            yv_dt = copy.deepcopy(tpl_sitext)
+            yv_dt["rid"] = r_yv_dt
+            yv_dt["data"]["uxmlAssetId"] = id_base + 16
+            yv_dt["data"]["name"] = "hm-fac-youth-val"
+            yv_dt["data"]["name_UxmlAttributeFlags"] = 1
+            yv_dt["data"]["pickingMode"] = 1
+            yv_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+            yv_dt["data"]["text"] = ""
+            yv_dt["data"]["text_UxmlAttributeFlags"] = 0
+            yv_dt["data"]["TextBinding"] = {
+                "m_kind": 1,
+                "m_direct": {"Path": {"m_path": "club.YouthFacilityRating.Rating"}, "Nullable": 0},
+                "m_visualFunction": {
+                    "m_target": {"m_guid": ""},
+                    "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                    "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+                },
+            }
+            yv_dt["data"]["TextBinding_UxmlAttributeFlags"] = 1
+            nodes.extend([yl_el, yl_dt, yv_el, yv_dt])
+
+        nodes.extend(
+            make_ve_pair(
+                r_cap_el, r_cap_dt, r_stage_el, id_base + 4, "hm-stadium-caption-bar",
+                ["hm-stadium-caption-bar"], cap_children, ignore_picking=True,
+            )
+        )
+        txt_el = make_ve_asset(
+            r_txt_el, r_cap_el, id_base + 5, "SI.Bindable.SIText",
+            ["hm-stadium-caption-name"], r_txt_dt, [],
+        )
+        txt_dt = copy.deepcopy(tpl_sitext)
+        txt_dt["rid"] = r_txt_dt
+        td = txt_dt["data"]
+        td["uxmlAssetId"] = id_base + 5
+        td["name"] = "hm-stadium-caption-name"
+        td["name_UxmlAttributeFlags"] = 1
+        td["pickingMode"] = 1
+        td["pickingMode_UxmlAttributeFlags"] = 1
+        td["text"] = ""
+        td["text_UxmlAttributeFlags"] = 0
+        td["TextBinding"] = {
+            "m_kind": 1,
+            "m_direct": {"Path": {"m_path": name_path}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": ""},
+                "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        td["TextBinding_UxmlAttributeFlags"] = 1
+        nodes.extend([txt_el, txt_dt])
+        return r_stage_el, cur, nodes
+
+    # --- VTA 7: ClubHistoryHonoursBlock (4-Column Illuminated Spotlight Trophy Gallery) ---
+    t_chb = trees[PID_CLUB_HONOURS_BLOCK]
+    chb_refs = t_chb["references"]["RefIds"]
+    chb_by_rid = {r["rid"]: r for r in chb_refs}
+    if "hm-museum-hall" not in chb_by_rid[1002]["data"]["m_Classes"]:
+        chb_by_rid[1002]["data"]["m_Classes"].append("hm-museum-hall")
+    chb_rid = max(r["rid"] for r in chb_refs) + 20
+    r_mscroll_el, r_mscroll_dt = chb_rid, chb_rid + 1
+    r_mgrid_el, r_mgrid_dt = chb_rid + 2, chb_rid + 3
+    mscroll_el = make_ve_asset(
+        r_mscroll_el, 1002, 710279001, "SI.UI.SIScrollView",
+        ["hm-museum-scroll", "flex-grow-class", "align-self-stretch"], r_mscroll_dt, [r_mgrid_el],
+    )
+    mscroll_dt = copy.deepcopy(tpl_siscroll_dt)
+    mscroll_dt["rid"] = r_mscroll_dt
+    mscroll_dt["data"]["uxmlAssetId"] = 710279001
+    mscroll_dt["data"]["name"] = "hm-museum-scroll"
+    mscroll_dt["data"]["name_UxmlAttributeFlags"] = 1
+    chb_refs.extend([mscroll_el, mscroll_dt])
+    chb_refs.extend(
+        make_wrapped_honours_list(
+            r_mgrid_el, r_mgrid_dt, r_mscroll_el, 710279002, "hm-museum-grid",
+            "hm-museum-grid", "teamcontainer.HistoryHonours.HistoryHonoursList", 12,
+        )
+    )
+    chb_by_rid[1002]["data"]["m_Children"] = [{"rid": r_mscroll_el}]
+    objs[PID_CLUB_HONOURS_BLOCK].save_typetree(t_chb)
+
+    # --- VTA 8: ClubHistoryHonourCardRow (Spotlight Alcove + Shelf Pill + Name + Years + Footnotes) ---
+    t_chr = trees[PID_CLUB_HONOUR_ROW]
+    chr_refs = t_chr["references"]["RefIds"]
+    chr_by_rid = {r["rid"]: r for r in chr_refs}
+    if "hm-vitrine-card-root" not in chr_by_rid[1001]["data"]["m_Classes"]:
+        chr_by_rid[1001]["data"]["m_Classes"].append("hm-vitrine-card-root")
+    if "hm-vitrine-card" not in chr_by_rid[1002]["data"]["m_Classes"]:
+        chr_by_rid[1002]["data"]["m_Classes"].append("hm-vitrine-card")
+    chr_rid = max(r["rid"] for r in chr_refs) + 20
+    r_alcove_el, r_alcove_dt = chr_rid, chr_rid + 1
+    r_vimg_el, r_vimg_dt = chr_rid + 2, chr_rid + 3
+    r_wnum_el, r_wnum_dt = chr_rid + 4, chr_rid + 5
+    r_foot_el, r_foot_dt = chr_rid + 6, chr_rid + 7
+
+    # 8A. Wide Spotlight Alcove Bay + Hero 3D Trophy
+    chr_refs.extend(
+        make_ve_pair(
+            r_alcove_el, r_alcove_dt, 1002, 710279101, "hm-alcove-stage",
+            ["hm-alcove-stage"], [r_vimg_el], ignore_picking=True,
+        )
+    )
+    vimg_el = make_ve_asset(
+        r_vimg_el, r_alcove_el, 710279102, "SI.Bindable.SIImage",
+        ["hm-alcove-trophy-img"], r_vimg_dt, [],
+    )
+    vimg_dt = copy.deepcopy(tpl_siimage)
+    vimg_dt["rid"] = r_vimg_dt
+    vd = vimg_dt["data"]
+    vd["uxmlAssetId"] = 710279102
+    vd["name"] = "hm-alcove-trophy-img"
+    vd["name_UxmlAttributeFlags"] = 1
+    vd["pickingMode"] = 1
+    vd["pickingMode_UxmlAttributeFlags"] = 1
+    if "source" in vd:
+        vd["source"] = {"m_FileID": 0, "m_PathID": 0}
+        vd["source_UxmlAttributeFlags"] = 0
+    if "scaleMode" in vd:
+        vd["scaleMode"] = 2  # Unity ScaleMode.ScaleToFit
+        vd["scaleMode_UxmlAttributeFlags"] = 1
+    if "ScaleMode" in vd:
+        vd["ScaleMode"] = 2
+        vd["ScaleMode_UxmlAttributeFlags"] = 1
+    if "uv_UxmlAttributeFlags" in vd:
+        vd["uv_UxmlAttributeFlags"] = 0
+    vd["Binding"] = {
+        "m_kind": 2,
+        "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": "7a35874b5cb0acb4d846df3f46c3a872"},
+            "m_inputs": {
+                "m_variable": {
+                    "m_argumentBytes": build_comp_trophy_image_args("row.Competition", "trophy")
+                }
+            },
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    vd["Binding_UxmlAttributeFlags"] = 1
+    chr_refs.extend([vimg_el, vimg_dt])
+
+    # 8B. Clean Championship Count Number (e.g. "23" + localized "Şampiyonluk" inside #Cell1)
+    wnum_el = make_ve_asset(
+        r_wnum_el, 1037, 710279103, "SI.Bindable.SIText", ["hm-alcove-win-num"], r_wnum_dt, []
+    )
+    wnum_dt = copy.deepcopy(tpl_sitext)
+    wnum_dt["rid"] = r_wnum_dt
+    wd = wnum_dt["data"]
+    wd["uxmlAssetId"] = 710279103
+    wd["name"] = "hm-alcove-win-num"
+    wd["name_UxmlAttributeFlags"] = 1
+    wd["pickingMode"] = 1
+    wd["pickingMode_UxmlAttributeFlags"] = 1
+    wd["text"] = ""
+    wd["text_UxmlAttributeFlags"] = 0
+    wd["TextBinding"] = {
+        "m_kind": 1,
+        "m_direct": {"Path": {"m_path": "row.Winners.Count"}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": ""},
+            "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    wd["TextBinding_UxmlAttributeFlags"] = 1
+    chr_refs.extend([wnum_el, wnum_dt])
+    chr_by_rid[1037]["data"]["m_Children"].insert(0, {"rid": r_wnum_el})
+
+    # 8C. Reparent [1027] (Values1 / WinnerYears) out of [1016] directly under Competition Name
+    chr_by_rid[1016]["data"]["m_Children"] = [
+        c for c in chr_by_rid[1016]["data"]["m_Children"] if c["rid"] != 1027
+    ]
+    chr_by_rid[1027]["data"]["m_Parent"] = {"rid": 1002}
+
+    # 8D. Wrap [1008] (RunnerUps) and [1009] (ThirdPlaces) side-by-side at bottom of card
+    chr_refs.extend(
+        make_ve_pair(
+            r_foot_el, r_foot_dt, 1002, 710279104, "hm-alcove-footnotes",
+            ["hm-alcove-footnotes"], [1008, 1009], ignore_picking=True,
+        )
+    )
+    chr_by_rid[1008]["data"]["m_Parent"] = {"rid": r_foot_el}
+    chr_by_rid[1009]["data"]["m_Parent"] = {"rid": r_foot_el}
+
+    # Final gallery card order: Alcove -> Gold Shelf Pill -> Comp Name -> Stage -> Years -> Footnotes
+    chr_by_rid[1002]["data"]["m_Children"] = [
+        {"rid": r_alcove_el},
+        {"rid": 1007},
+        {"rid": 1004},
+        {"rid": 1005},
+        {"rid": 1027},
+        {"rid": r_foot_el},
+    ]
+    objs[PID_CLUB_HONOUR_ROW].save_typetree(t_chr)
+
+    # --- VTA 9: ClubSiteBlock (3-Column Theme-Adaptive Club Overview) ---
+    #   Col 1 (Left):   3D Framed Live Stadium (+ Training/Youth 1-20) + 3D Framed Live City
+    #   Col 2 (Middle): Interactive Tabs -> First Team Squad | League Table | Fixtures
+    #   Col 3 (Right):  Interactive Tabs -> 3-Col Spotlight Trophies | Club Objectives | Finances
+    t_csb = trees[PID_CLUB_SITE_BLOCK]
+    for alias, guid in (
+        ("CompetitionsLeagueTableStagesTile_4x8", "f668d3996f545a846bc789840c7b94d2"),
+        ("SquadFixtureScheduleTile_4x6", "5fb69fcf7f663724884b70c4cb39b42e"),
+        ("ClubVisionTile_8x6", "0ff98ea61bf7eeb4f96792df82bb5a21"),
+        ("ClubFinancesTile_6x8", "5f8d6df43357dad48b235771aa47cf11"),
+    ):
+        if not any(u.get("alias") == alias for u in t_csb["m_Usings"]):
+            t_csb["m_Usings"].append({
+                "alias": alias,
+                "path": guid,
+                "asset": {"m_FileID": 0, "m_PathID": 0},
+            })
+
+    csb_refs = t_csb["references"]["RefIds"]
+    csb_by_rid = {r["rid"]: r for r in csb_refs}
+    if "hm-club-site-stage" not in csb_by_rid[1005]["data"]["m_Classes"]:
+        csb_by_rid[1005]["data"]["m_Classes"].append("hm-club-site-stage")
+
+    csb_rid = max(r["rid"] for r in csb_refs) + 20
+
+    def csb_alloc2() -> tuple[int, int]:
+        nonlocal csb_rid
+        a, b = csb_rid, csb_rid + 1
+        csb_rid += 2
+        return a, b
+
+    def make_club_tab_button(
+        parent_rid: int,
+        eid_start: int,
+        var_name: str,
+        idx_val: int,
+        const_path: str,
+        tid: int,
+        fallback: str,
+    ) -> tuple[int, list[dict]]:
+        r_set_el, r_set_dt = csb_alloc2()
+        r_btn_el, r_btn_dt = csb_alloc2()
+        r_lbl_el, r_lbl_dt = csb_alloc2()
+
+        set_el = make_ve_asset(
+            r_set_el, parent_rid, eid_start, "SI.Bindable.SIStyleSetter",
+            ["hm-club-tab-slot"], r_set_dt, [r_btn_el],
+        )
+        set_dt = copy.deepcopy(tpl_stylesetter)
+        set_dt["rid"] = r_set_dt
+        set_dt["data"]["uxmlAssetId"] = eid_start
+        set_dt["data"]["name"] = f"hm-tab-set-{var_name}-{idx_val}"
+        set_dt["data"]["name_UxmlAttributeFlags"] = 1
+        set_dt["data"]["BindFunction"] = {
+            "m_target": {"m_guid": "140747f179a528b4b9e2447e9eb7122f"},
+            "m_inputs": {
+                "m_variable": {
+                    "m_argumentBytes": build_int_eq_style_args(var_name, idx_val, "hm-club-tab-active", "")
+                }
+            },
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        }
+        set_dt["data"]["BindFunction_UxmlAttributeFlags"] = 1
+
+        btn_el, btn_dt = make_clean_button(
+            r_btn_el, r_btn_dt, r_set_el, eid_start + 1,
+            f"hm-tab-btn-{var_name}-{idx_val}", ["hm-club-tab-btn"],
+            r_lbl_el, build_set_datastore_event(const_path, var_name),
+        )
+        lbl_el, lbl_dt = make_sitext_tid_pair(
+            r_lbl_el, r_lbl_dt, r_btn_el, eid_start + 2, tid, fallback, ["hm-club-tab-lbl"]
+        )
+        return r_set_el, [set_el, set_dt, btn_el, btn_dt, lbl_el, lbl_dt]
+
+    def make_template_instance(parent_rid: int, eid: int, alias: str, classes: list[str]) -> tuple[int, list[dict]]:
+        r_el, r_dt = csb_alloc2()
+        el = copy.deepcopy(tpl_tmpl_el)
+        el["rid"] = r_el
+        el["data"]["m_Id"] = eid
+        el["data"]["m_Parent"] = {"rid": parent_rid}
+        el["data"]["m_Children"] = []
+        el["data"]["m_RuleIndex"] = -1
+        el["data"]["m_Classes"] = classes
+        el["data"]["m_SerializedData"] = {"rid": r_dt}
+        el["data"]["m_TemplateAlias"] = alias
+        dt = copy.deepcopy(tpl_tmpl_data)
+        dt["rid"] = r_dt
+        dt["data"]["uxmlAssetId"] = eid
+        dt["data"]["name"] = alias
+        dt["data"]["name_UxmlAttributeFlags"] = 1
+        dt["data"]["pickingMode"] = 0
+        dt["data"]["pickingMode_UxmlAttributeFlags"] = 0
+        dt["data"]["templateId"] = alias
+        dt["data"]["templateId_UxmlAttributeFlags"] = 1
+        return r_el, [el, dt]
+
+    r_cvars_el, r_cvars_dt = csb_alloc2()
+    r_lcol_el, r_lcol_dt = csb_alloc2()
+    r_mcol_el, r_mcol_dt = csb_alloc2()
+    r_rcol_el, r_rcol_dt = csb_alloc2()
+
+    csb_new: list[dict] = []
+
+    # Root BindingVariables hosting hm_mid_tab & hm_right_tab inside [1008]
+    cvars_el = make_ve_asset(
+        r_cvars_el, 1008, 710279200, "SI.Bindable.BindingVariables",
+        ["hm-club-3col-row"], r_cvars_dt, [r_lcol_el, r_mcol_el, r_rcol_el],
+    )
+    cvars_dt = copy.deepcopy(tpl_vars)
+    cvars_dt["rid"] = r_cvars_dt
+    cvars_dt["data"]["uxmlAssetId"] = 710279200
+    cvars_dt["data"]["name"] = "hm-club-3col-vars"
+    cvars_dt["data"]["name_UxmlAttributeFlags"] = 1
+    cvars_dt["data"]["ValueVariables"] = [
+        {"m_name": "hm_mid_tab", "m_scopeValue": {"m_serializedData": "Int|0|(Session,Implicit,{hm_mid_tab},{hm_mid_tab})"}},
+        {"m_name": "hm_right_tab", "m_scopeValue": {"m_serializedData": "Int|0|(Session,Implicit,{hm_right_tab},{hm_right_tab})"}},
+    ]
+    cvars_dt["data"]["ValueVariables_UxmlAttributeFlags"] = 1
+    csb_new.extend([cvars_el, cvars_dt])
+
+    # --- Column 1 (Left): 3D Framed Live Stadium (+ Training/Youth 1-20) + 3D Framed Live City ---
+    r_stad_card_el, csb_rid, stad_card_nodes = make_stadium_3d_frame_nodes(
+        parent_rid=r_lcol_el,
+        rid_start=csb_rid,
+        id_base=710279210,
+        stage_cls="hm-club-stadium-card",
+        kit_path="team.KitHome",
+        kit_type="hmstadium",
+        name_path="team.Stadium.Name",
+        show_facilities=True,
+    )
+    r_city_card_el, csb_rid, city_card_nodes = make_stadium_3d_frame_nodes(
+        parent_rid=r_lcol_el,
+        rid_start=csb_rid,
+        id_base=710279240,
+        stage_cls="hm-club-city-card",
+        kit_path="team.KitHome",
+        kit_type="hmcity",
+        name_path="team.Stadium.City.Name",
+        show_facilities=False,
+    )
+    csb_new.extend(
+        make_ve_pair(
+            r_lcol_el, r_lcol_dt, r_cvars_el, 710279201, "hm-club-left-col",
+            ["hm-club-left-col"], [r_stad_card_el, r_city_card_el],
+        )
+    )
+    csb_new.extend(stad_card_nodes)
+    csb_new.extend(city_card_nodes)
+
+    # --- Column 2 (Middle): First Team Squad | League Table | Fixtures ---
+    r_mtabs_el, r_mtabs_dt = csb_alloc2()
+    r_msw_el, r_msw_dt = csb_alloc2()
+    r_lt_rem_el, r_lt_rem_dt = csb_alloc2()
+
+    r_mt0, mt0_nodes = make_club_tab_button(r_mtabs_el, 710279270, "hm_mid_tab", 0, "const.Zero", 45253, "First Team Squad")
+    r_mt1, mt1_nodes = make_club_tab_button(r_mtabs_el, 710279275, "hm_mid_tab", 1, "const.One", 22336, "League Table")
+    r_mt2, mt2_nodes = make_club_tab_button(r_mtabs_el, 710279280, "hm_mid_tab", 2, "const.Two", 43149, "Fixtures")
+    csb_new.extend(
+        make_ve_pair(
+            r_mtabs_el, r_mtabs_dt, r_mcol_el, 710279269, "hm-club-mid-tabs",
+            ["hm-club-tab-bar"], [r_mt0, r_mt1, r_mt2],
+        )
+    )
+    csb_new.extend(mt0_nodes + mt1_nodes + mt2_nodes)
+
+    # Mid pane 0 = existing vanilla [1028] StreamedTable (First Team Squad)
+    csb_by_rid[1028]["data"]["m_Parent"] = {"rid": r_msw_el}
+    if "hm-club-tab-pane" not in csb_by_rid[1028]["data"]["m_Classes"]:
+        csb_by_rid[1028]["data"]["m_Classes"].append("hm-club-tab-pane")
+
+    # Mid pane 1 = BindingRemapper(comp -> team.Division) -> CompetitionsLeagueTableStagesTile_4x8
+    r_lt_tile_el, lt_tile_nodes = make_template_instance(
+        r_lt_rem_el, 710279286, "CompetitionsLeagueTableStagesTile_4x8", ["hm-club-tab-pane"]
+    )
+    lt_rem_el = make_ve_asset(
+        r_lt_rem_el, r_msw_el, 710279285, "SI.Bindable.BindingRemapper",
+        ["hm-club-tab-pane"], r_lt_rem_dt, [r_lt_tile_el],
+    )
+    lt_rem_dt = copy.deepcopy(tpl_remapper)
+    lt_rem_dt["rid"] = r_lt_rem_dt
+    lt_rem_dt["data"]["uxmlAssetId"] = 710279285
+    lt_rem_dt["data"]["name"] = "hm-club-league-remapper"
+    lt_rem_dt["data"]["name_UxmlAttributeFlags"] = 1
+    lt_rem_dt["data"]["Mappings"] = [{
+        "m_serialisedType": 0,
+        "from": "comp",
+        "to": {"m_path": "team.Division"},
+        "type": {"id": 1145176089},
+    }]
+    lt_rem_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+
+    # Mid pane 2 = SquadFixtureScheduleTile_4x6
+    r_fx_tile_el, fx_tile_nodes = make_template_instance(
+        r_msw_el, 710279287, "SquadFixtureScheduleTile_4x6", ["hm-club-tab-pane"]
+    )
+
+    msw_el = make_ve_asset(
+        r_msw_el, r_mcol_el, 710279288, "SI.Bindable.BindableSwitchElement",
+        ["hm-club-tab-body"], r_msw_dt, [1028, r_lt_rem_el, r_fx_tile_el],
+    )
+    msw_dt = copy.deepcopy(tpl_switch)
+    msw_dt["rid"] = r_msw_dt
+    msw_dt["data"]["uxmlAssetId"] = 710279288
+    msw_dt["data"]["name"] = "hm-club-mid-switch"
+    msw_dt["data"]["name_UxmlAttributeFlags"] = 1
+    msw_dt["data"]["AlwaysInstantiate"] = 0
+    msw_dt["data"]["VisibilityType"] = 0
+    msw_dt["data"]["BindDirectAsMask"] = 0
+    msw_dt["data"]["InvertDirectBinding"] = 0
+    msw_dt["data"]["Binding"] = {
+        "m_kind": 1,
+        "m_direct": {"Path": {"m_path": "hm_mid_tab"}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": ""},
+            "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    msw_dt["data"]["Binding_UxmlAttributeFlags"] = 1
+    csb_new.extend([lt_rem_el, lt_rem_dt] + lt_tile_nodes + fx_tile_nodes + [msw_el, msw_dt])
+    csb_new.extend(
+        make_ve_pair(
+            r_mcol_el, r_mcol_dt, r_cvars_el, 710279202, "hm-club-mid-col",
+            ["hm-club-mid-col"], [r_mtabs_el, r_msw_el],
+        )
+    )
+
+    # --- Column 3 (Right): 3-Col Spotlight Trophies | Club Objectives | Finances ---
+    r_rtabs_el, r_rtabs_dt = csb_alloc2()
+    r_rsw_el, r_rsw_dt = csb_alloc2()
+    r_tshell_el, r_tshell_dt = csb_alloc2()
+    r_tscr_el, r_tscr_dt = csb_alloc2()
+    r_tgrid_el, r_tgrid_dt = csb_alloc2()
+
+    r_rt0, rt0_nodes = make_club_tab_button(r_rtabs_el, 710279300, "hm_right_tab", 0, "const.Zero", 28083, "Trophies")
+    r_rt1, rt1_nodes = make_club_tab_button(r_rtabs_el, 710279305, "hm_right_tab", 1, "const.One", 28058, "Club Vision")
+    r_rt2, rt2_nodes = make_club_tab_button(r_rtabs_el, 710279310, "hm_right_tab", 2, "const.Two", 28061, "Finances")
+    csb_new.extend(
+        make_ve_pair(
+            r_rtabs_el, r_rtabs_dt, r_rcol_el, 710279299, "hm-club-right-tabs",
+            ["hm-club-tab-bar"], [r_rt0, r_rt1, r_rt2],
+        )
+    )
+    csb_new.extend(rt0_nodes + rt1_nodes + rt2_nodes)
+
+    # Right pane 0 = 3-Column Spotlight Alcove Trophy Wall (SIScrollView -> WrappedObjectList)
+    csb_new.extend(
+        make_ve_pair(
+            r_tshell_el, r_tshell_dt, r_rsw_el, 710279315, "hm-club-trophy-shell",
+            ["hm-club-trophy-shell", "hm-club-tab-pane"], [r_tscr_el],
+        )
+    )
+    tscr_el = make_ve_asset(
+        r_tscr_el, r_tshell_el, 710279316, "SI.UI.SIScrollView",
+        ["hm-museum-scroll", "flex-grow-class", "align-self-stretch"], r_tscr_dt, [r_tgrid_el],
+    )
+    tscr_dt = copy.deepcopy(tpl_siscroll_dt)
+    tscr_dt["rid"] = r_tscr_dt
+    tscr_dt["data"]["uxmlAssetId"] = 710279316
+    tscr_dt["data"]["name"] = "hm-club-trophy-scroll"
+    tscr_dt["data"]["name_UxmlAttributeFlags"] = 1
+    csb_new.extend([tscr_el, tscr_dt])
+    csb_new.extend(
+        make_wrapped_honours_list(
+            r_tgrid_el, r_tgrid_dt, r_tscr_el, 710279317, "hm-museum-grid-club",
+            "hm-museum-grid-club", "club.HistoryHonours.HistoryHonoursList", 9,
+        )
+    )
+
+    # Right pane 1 = ClubVisionTile_8x6, Right pane 2 = ClubFinancesTile_6x8
+    r_vis_tile_el, vis_tile_nodes = make_template_instance(
+        r_rsw_el, 710279320, "ClubVisionTile_8x6", ["hm-club-tab-pane"]
+    )
+    r_fin_tile_el, fin_tile_nodes = make_template_instance(
+        r_rsw_el, 710279321, "ClubFinancesTile_6x8", ["hm-club-tab-pane"]
+    )
+
+    rsw_el = make_ve_asset(
+        r_rsw_el, r_rcol_el, 710279322, "SI.Bindable.BindableSwitchElement",
+        ["hm-club-tab-body"], r_rsw_dt, [r_tshell_el, r_vis_tile_el, r_fin_tile_el],
+    )
+    rsw_dt = copy.deepcopy(tpl_switch)
+    rsw_dt["rid"] = r_rsw_dt
+    rsw_dt["data"]["uxmlAssetId"] = 710279322
+    rsw_dt["data"]["name"] = "hm-club-right-switch"
+    rsw_dt["data"]["name_UxmlAttributeFlags"] = 1
+    rsw_dt["data"]["AlwaysInstantiate"] = 0
+    rsw_dt["data"]["VisibilityType"] = 0
+    rsw_dt["data"]["BindDirectAsMask"] = 0
+    rsw_dt["data"]["InvertDirectBinding"] = 0
+    rsw_dt["data"]["Binding"] = {
+        "m_kind": 1,
+        "m_direct": {"Path": {"m_path": "hm_right_tab"}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": ""},
+            "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    rsw_dt["data"]["Binding_UxmlAttributeFlags"] = 1
+    csb_new.extend(vis_tile_nodes + fin_tile_nodes + [rsw_el, rsw_dt])
+    csb_new.extend(
+        make_ve_pair(
+            r_rcol_el, r_rcol_dt, r_cvars_el, 710279203, "hm-club-right-col",
+            ["hm-club-right-col"], [r_rtabs_el, r_rsw_el],
+        )
+    )
+
+    # Replace [1008] children with our 3-column BindingVariables layout
+    csb_by_rid[1008]["data"]["m_Children"] = [{"rid": r_cvars_el}]
+    csb_refs.extend(csb_new)
+    objs[PID_CLUB_SITE_BLOCK].save_typetree(t_csb)
+
+    # --- VTA 10: ClubFacilitiesStadiumBlock (3D Framed Live Club Stadium Showcase) ---
+    t_cfs = trees[PID_CLUB_FAC_STADIUM]
+    cfs_refs = t_cfs["references"]["RefIds"]
+    cfs_by_rid = {r["rid"]: r for r in cfs_refs}
+    if "hm-fac-stadium-root" not in cfs_by_rid[1012]["data"]["m_Classes"]:
+        cfs_by_rid[1012]["data"]["m_Classes"].append("hm-fac-stadium-root")
+    cfs_rid = max(r["rid"] for r in cfs_refs) + 20
+    r_fstad_el, _, fstad_nodes = make_stadium_3d_frame_nodes(
+        parent_rid=1012,
+        rid_start=cfs_rid,
+        id_base=710279400,
+        stage_cls="hm-fac-stadium-stage",
+        kit_path="team.KitHome",
+        kit_type="hmstadium",
+        name_path="selectedstadium.Name",
+        show_facilities=True,
+    )
+    cfs_refs.extend(fstad_nodes)
+    fac_kids = cfs_by_rid[1012]["data"]["m_Children"]
+    cm_idx = next(i for i, c in enumerate(fac_kids) if c["rid"] == 1016)
+    fac_kids.insert(cm_idx, {"rid": r_fstad_el})
+    objs[PID_CLUB_FAC_STADIUM].save_typetree(t_cfs)
+
+    # =========================================================================
     # 4. Save gameworld bundle in memory, reload via UnityPy & build deltas
     # =========================================================================
     patched_bundle_bytes = env.file.save(packer="lz4")
@@ -1795,6 +2592,10 @@ def main() -> None:
         (PID_PORTAL_ADAPTIVE, "PortalAdaptiveContentBlock"),
         (PID_TACTICS_POS_COMBINED, "TacticsPositionCombined"),
         (PID_TACTICS_POS_DETAILED, "TacticsPositionDetailed"),
+        (PID_CLUB_HONOURS_BLOCK, "ClubHistoryHonoursBlock"),
+        (PID_CLUB_HONOUR_ROW, "ClubHistoryHonourCardRow"),
+        (PID_CLUB_SITE_BLOCK, "ClubSiteBlock"),
+        (PID_CLUB_FAC_STADIUM, "ClubFacilitiesStadiumBlock"),
     ]
     gameworld_patches = []
     total_inserted = 0

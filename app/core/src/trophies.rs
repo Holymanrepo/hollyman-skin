@@ -164,7 +164,20 @@ pub fn status(ctx: &Context<'_>) -> TrophyStatus {
     // A folder named `trophies` is a common slip, so it is listed without
     // being asked for and the screen can say why it does not work.
     let misnamed = user_dir.map(|dir| graphics_dir(dir).join(BAD_NAME));
-    for dir in misnamed.iter().chain(&state.trophy_dirs) {
+    let mut extras: Vec<PathBuf> = Vec::new();
+    if let Some(dir) = user_dir {
+        if let Ok(entries) = fs::read_dir(graphics_dir(dir)) {
+            for entry in entries.flatten() {
+                if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                    let low = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                    if !low.starts_with('.') && (low.contains("troph") || low.contains("kupa")) {
+                        extras.push(entry.path());
+                    }
+                }
+            }
+        }
+    }
+    for dir in misnamed.iter().chain(&state.trophy_dirs).chain(&extras) {
         let listed = folders.iter().any(|folder| same_dir(&folder.path, dir));
         if dir.is_dir() && !listed {
             folders.push(describe(dir, user_dir));

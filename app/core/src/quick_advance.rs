@@ -785,7 +785,7 @@ mod tests {
             let bundles = file.into_bundles();
             assert_eq!(bundles.len(), 3);
             assert_eq!(bundles[0].bundle, BUNDLE_NAME);
-            assert_eq!(bundles[0].patches.len(), 6);
+            assert_eq!(bundles[0].patches.len(), 10);
             assert_eq!(bundles[1].bundle, TILES_BUNDLE_NAME);
             assert_eq!(bundles[1].patches.len(), 5);
             assert_eq!(

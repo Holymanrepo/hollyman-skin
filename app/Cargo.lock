@@ -1633,7 +1633,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hollyman-cli"
-version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
 dependencies = [
  "clap",
  "hollyman-core",
@@ -1642,7 +1642,7 @@ dependencies = [
 
 [[package]]
 name = "hollyman-companion"
-version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
 dependencies = [
  "hollyman-core",
  "serde",
@@ -1658,7 +1658,7 @@ dependencies = [
 
 [[package]]
 name = "hollyman-core"
-version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
 dependencies = [
  "base64 0.22.1",
  "dirs 6.0.0",

@@ -2,6 +2,20 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [2.0.0-alpha.8] - 2026-12-14
+
+### Major Clean-Room Additions & Companion Overhaul
+- **4-Column Illuminated Spotlight Trophy Gallery (`Club → Club History → Trophies`):** Replaced the single-column vanilla list with a full-width 4-column museum spotlight gallery (`WrappedObjectList` + original studio spotlight bay `museum-alcove.png`), showcasing large 3D competition trophies, centered theme-accented championship count badges on a sleek dark shelf band, competition titles, winning years, and runner-up/3rd-place footnotes — adapting automatically to all 47 themes and all screen resolutions.
+- **3-Column Redesigned Club Overview (`Club → Overview`):**
+  - **Left Column:** **3D-Framed Live Club Stadium Card** (`stadium-frame-3d.png`) displaying the real club stadium, stadium name, and live **Training (1–20)** & **Youth (1–20)** facility ratings, paired directly above a matching **3D-Framed Live Club City Card** displaying the real city photo and city name.
+  - **Middle Column (Interactive 3-Tab Panel):** Instant switching between **First Team Squad**, **League Table**, and **Fixtures** (`BindingVariables` + native `BindableSwitchElement`, zero BepInEx).
+  - **Right Column (Interactive 3-Tab Panel):** Instant switching between a **3-Column Illuminated Spotlight Trophy Wall**, **Club Objectives**, and **Finances**.
+- **Club Profile → Facilities 3D-Framed Stadium Showcase:** Added the matching 3D-framed live club stadium card (with stadium name and Training/Youth ratings) cleanly above the stadium facility rows.
+- **Streamlined Companion Extras Hub & Cross-PC Graphics Engine:**
+  - Removed duplicate FEA TV Stadiums and Trophies cards from **Extras**, consolidating everything into one clean **All-in-One Graphics Manager** (Faces, 2D Kits, Stadiums, Cities, Trophies) with per-category **Get Pack**, **Use Folder**, and **Choose ZIP** actions plus 1-click **Auto-Scan & Configure All**.
+  - Fixed the progress overlay to always show the exact category being installed/configured instead of "Setting up trophies".
+  - Added automatic deep subfolder & custom folder-name discovery (up to 6 levels), automatic bare-numeric filename prefixing (`hmcity_<id>` / `hmstad_<id>`) to eliminate FM27 global Logo/Face filename clashes on every PC, automatic city pack setup during skin install, and independent `.hm-fea-tv-stadium-wrap` / `.hm-club-city-photo-wrap` auto-toggles so missing stadium or city packs never show FM27's procedural 3D kit fallback.
+
 ## [2.0.0-alpha.6] - 2026-12-14
 
 ### Major Clean-Room Additions & Critical Fixes

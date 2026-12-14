@@ -588,6 +588,17 @@ async fn auto_configure_graphics(
     .await
 }
 
+fn parse_pack_category(category: &str) -> UiResult<PackCategory> {
+    match category {
+        "faces" => Ok(PackCategory::Faces),
+        "kits" => Ok(PackCategory::Kits),
+        "stadiums" => Ok(PackCategory::Stadiums),
+        "cities" => Ok(PackCategory::Cities),
+        "trophies" => Ok(PackCategory::Trophies),
+        _ => Err(UiError::other("Unknown graphics pack category.")),
+    }
+}
+
 #[tauri::command]
 async fn install_graphics_pack(
     app: AppHandle,
@@ -595,16 +606,23 @@ async fn install_graphics_pack(
     category: String,
     source: PathBuf,
 ) -> UiResult<PackInstallReport> {
-    let cat = match category.as_str() {
-        "faces" => PackCategory::Faces,
-        "kits" => PackCategory::Kits,
-        "stadiums" => PackCategory::Stadiums,
-        "cities" => PackCategory::Cities,
-        "trophies" => PackCategory::Trophies,
-        _ => return Err(UiError::other("Unknown graphics pack category.")),
-    };
+    let cat = parse_pack_category(category.as_str())?;
     trophy_task(app, shared.inner().clone(), move |ctx| {
         graphics_packs::install_pack_zip(ctx, cat, &source)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn setup_graphics_folder(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    category: String,
+    source: PathBuf,
+) -> UiResult<PackInstallReport> {
+    let cat = parse_pack_category(category.as_str())?;
+    trophy_task(app, shared.inner().clone(), move |ctx| {
+        graphics_packs::setup_pack_folder(ctx, cat, &source)
     })
     .await
 }
@@ -809,6 +827,7 @@ fn main() {
             graphics_overview,
             auto_configure_graphics,
             install_graphics_pack,
+            setup_graphics_folder,
         ])
         .run(tauri::generate_context!())
         .expect("Hollyman Skin Companion could not start");

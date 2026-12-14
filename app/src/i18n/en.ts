@@ -288,7 +288,7 @@ const en = {
     gfxHubCategories: {
       faces: "Player Faces (Tactics & Profiles)",
       kits: "2D Match Kits (Home / Away / Third)",
-      stadiums: "Stadium Backgrounds (FEA TV)",
+      stadiums: "Stadium Backgrounds",
       cities: "City Pictures",
       trophies: "Competition Trophies",
     },

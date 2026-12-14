@@ -1,0 +1,697 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Spotlight Trophy Gallery, 3D Framed Stadiums & Club Overview
+   100% clean-room stylesheet authored for FM27 (Unity 6000.3.18f1).
+   Lives at skin root so url("assets/...") resolves cleanly on Win & macOS.
+   Adapts automatically to all 47 Hollyman club & signature themes via CSS vars.
+   ============================================================================ */
+
+/* ============================================================================
+   1. CLUB HISTORY -> TROPHIES: EXACT 4-COLUMN ILLUMINATED SPOTLIGHT GALLERY WALL
+   ============================================================================ */
+.hm-museum-hall {
+  background-color: var(--hollyman-bg-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-border);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.hm-museum-scroll {
+  flex-grow: 1;
+  align-self: stretch;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.hm-museum-scroll .unity-scroll-view__content-container {
+  width: 100%;
+  align-items: stretch;
+}
+
+/* Seamless edge-to-edge 4-column museum grid */
+.hm-museum-grid {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  align-self: stretch;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+/* EXACT 4 columns per row on EVERY direct child item (#1..#N) of WrappedObjectList */
+.hm-museum-grid > *,
+.hm-museum-grid > VisualElement,
+.hm-museum-grid .wrapped-object-list-item,
+.hm-museum-grid .wrapped-object-list-item--last {
+  width: 25%;
+  flex-basis: 25%;
+  max-width: 25%;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  border-right-width: 1px;
+  border-right-color: rgba(255, 255, 255, 0.08);
+  border-bottom-width: 1px;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Compact / narrow resolution: cleanly step to 3 columns */
+.low-res .hm-museum-grid > *,
+.low-res .hm-museum-grid > VisualElement,
+.low-res .hm-museum-grid .wrapped-object-list-item,
+.low-res .hm-museum-grid .wrapped-object-list-item--last,
+.compact .hm-museum-grid > *,
+.compact .hm-museum-grid > VisualElement,
+.compact .hm-museum-grid .wrapped-object-list-item,
+.compact .hm-museum-grid .wrapped-object-list-item--last {
+  width: 33.33%;
+  flex-basis: 33.33%;
+  max-width: 33.33%;
+}
+
+/* Inside each level-1 item slot, EVERY inner wrapper (.hm-vitrine-item, TemplateContainer, card root) fills 100% */
+.hm-vitrine-item,
+.hm-vitrine-card-root,
+.hm-museum-grid > * > TemplateContainer,
+.hm-museum-grid-club > * > TemplateContainer {
+  width: 100%;
+  flex-basis: auto;
+  max-width: none;
+  min-width: 0;
+  flex-grow: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+}
+
+/* ============================================================================
+   2. INDIVIDUAL SPOTLIGHT ALCOVE TROPHY CARD (SHARED: 4-COL & 3-COL CLUB TAB)
+   ============================================================================ */
+.hm-vitrine-card {
+  width: 100%;
+  min-height: 368px;
+  flex-grow: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  padding-bottom: 14px;
+  background-color: var(--hollyman-surface-dark);
+  border-width: 0;
+}
+
+/* Wide Recessed Architectural Spotlight Bay + Bottom Display Shelf */
+.hm-alcove-stage {
+  position: relative;
+  width: 100%;
+  height: 222px;
+  background-image: url("assets/museum-alcove.png");
+  -unity-background-scale-mode: stretch-to-fill;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 22px;
+  padding-bottom: 14px;
+  padding-left: 18px;
+  padding-right: 18px;
+  flex-shrink: 0;
+}
+
+/* Large Hero 3D Competition Trophy standing squarely on the illuminated shelf */
+.hm-alcove-trophy-img {
+  width: 168px;
+  height: 172px;
+  -unity-background-scale-mode: scale-to-fit;
+  align-self: center;
+}
+
+/* Sleek dark horizontal shelf strip hosting the Gold / Theme Championship Pill */
+.hm-vitrine-card #SIVisible_Winners {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(4, 8, 18, 0.92);
+  border-top-width: 1px;
+  border-top-color: rgba(255, 255, 255, 0.12);
+  border-bottom-width: 1px;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  padding-top: 5px;
+  padding-bottom: 5px;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.hm-vitrine-card #SIVisible_Winners > #Row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.hm-vitrine-card #Label1 {
+  width: auto;
+  min-width: 124px;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--hollyman-bg-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-primary);
+  border-radius: 4px;
+  padding-left: 14px;
+  padding-right: 14px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.hm-vitrine-card #Cell1 {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-vitrine-card #TrophyIcon {
+  display: none;
+}
+
+.hm-alcove-win-num {
+  color: var(--hollyman-primary);
+  font-size: 13px;
+  -unity-font-style: bold;
+  margin-right: 5px;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+}
+
+.hm-vitrine-card #Winners {
+  color: var(--hollyman-primary);
+  font-size: 13px;
+  -unity-font-style: bold;
+  margin-right: 0;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+}
+
+/* Hide vanilla parenthesized count since .hm-alcove-win-num renders clean number */
+.hm-vitrine-card #WinnersCount {
+  display: none;
+}
+
+/* Competition Name directly beneath the Championship Pill */
+.hm-vitrine-card #Comp {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding-left: 14px;
+  padding-right: 14px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+/* Hide redundant tiny inline badge in CompCell so each trophy appears ONCE */
+.hm-vitrine-card #Comp SIImage,
+.hm-vitrine-card #Comp .comp-icon,
+.hm-vitrine-card #Comp #Image {
+  display: none;
+}
+
+.hm-vitrine-card #Comp SIText,
+.hm-vitrine-card #Comp Label {
+  color: #f8fafc;
+  font-size: 15px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+  white-space: normal;
+}
+
+.hm-vitrine-card #Divider1 {
+  display: none;
+}
+
+.hm-vitrine-card #SIVisible_StageName {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-vitrine-card #StageNameRow {
+  justify-content: center;
+  margin-top: 0;
+}
+
+.hm-vitrine-card #LogoSpace {
+  display: none;
+}
+
+.hm-vitrine-card #StageName {
+  font-size: 11px;
+  color: rgba(215, 224, 238, 0.72);
+  -unity-text-align: middle-center;
+}
+
+/* Winning Years centered beneath Competition Name */
+.hm-vitrine-card #Values1 {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding-left: 18px;
+  padding-right: 18px;
+  margin-top: 6px;
+  margin-bottom: 8px;
+}
+
+.hm-vitrine-card #WinnerYears {
+  color: rgba(226, 232, 240, 0.80);
+  font-size: 10px;
+  -unity-text-align: middle-center;
+  white-space: normal;
+}
+
+/* Bottom Runner-Up & 3rd Place footnotes pinned uniformly at card bottom */
+.hm-alcove-footnotes {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  padding-left: 16px;
+  padding-right: 16px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.hm-vitrine-card #SIVisible_RunnerUps,
+.hm-vitrine-card #SIVisible_TrirdPlaces {
+  width: auto;
+  opacity: 0.78;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-vitrine-card #SIVisible_RunnerUps > #Row,
+.hm-vitrine-card #SIVisible_TrirdPlaces > #Row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-vitrine-card #Label2,
+.hm-vitrine-card #Labe4 {
+  width: auto;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.hm-vitrine-card #Values2,
+.hm-vitrine-card #Values3 {
+  display: none;
+}
+
+.hm-vitrine-card #RunnerUps,
+.hm-vitrine-card #RunnerUpsCount,
+.hm-vitrine-card #ThirdPlaces,
+.hm-vitrine-card #ThirdPlacesCount {
+  font-size: 10px;
+  color: rgba(203, 213, 225, 0.78);
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   3. CLUB OVERVIEW (ClubSiteBlock): 3-COLUMN THEME-ADAPTIVE LAYOUT
+      Left: 3D Framed Stadium + 3D Framed City
+      Middle: Squad | League Table | Fixtures
+      Right: 3-Col Spotlight Trophies | Club Objectives | Finances
+   ============================================================================ */
+.hm-club-site-stage {
+  background-color: var(--hollyman-surface);
+  border-color: var(--hollyman-border);
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.hm-club-3col-row {
+  flex-direction: row;
+  flex-grow: 1;
+  align-self: stretch;
+  padding: 12px;
+}
+
+/* Column 1: 3D Framed Stadium (top) + 3D Framed City (bottom) */
+.hm-club-left-col {
+  width: 26%;
+  min-width: 240px;
+  max-width: 440px;
+  flex-direction: column;
+  flex-shrink: 0;
+  margin-right: 12px;
+  align-self: stretch;
+}
+
+/* Column 2: First Team Squad | League Table | Fixtures */
+.hm-club-mid-col {
+  width: 35%;
+  flex-grow: 1;
+  flex-direction: column;
+  margin-right: 12px;
+  align-self: stretch;
+  overflow: hidden;
+}
+
+/* Column 3: 3-Col Trophies | Club Objectives | Finances */
+.hm-club-right-col {
+  width: 38%;
+  flex-grow: 1.08;
+  flex-direction: column;
+  align-self: stretch;
+  overflow: hidden;
+}
+
+.low-res .hm-club-left-col,
+.compact .hm-club-left-col {
+  width: 24%;
+  min-width: 200px;
+  margin-right: 8px;
+}
+
+.low-res .hm-club-mid-col,
+.compact .hm-club-mid-col {
+  margin-right: 8px;
+}
+
+/* Tab Bar Header for Middle & Right Columns */
+.hm-club-tab-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-border);
+  margin-bottom: 8px;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.hm-club-tab-slot {
+  margin-right: 14px;
+}
+
+.hm-club-tab-btn {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+  border-bottom-width: 2px;
+  border-bottom-color: rgba(0, 0, 0, 0);
+  padding-left: 2px;
+  padding-right: 2px;
+  padding-top: 4px;
+  padding-bottom: 6px;
+  margin: 0;
+}
+
+.hm-club-tab-lbl {
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 13px;
+  -unity-font-style: bold;
+}
+
+.hm-club-tab-btn:hover .hm-club-tab-lbl {
+  color: #ffffff;
+}
+
+.hm-club-tab-active .hm-club-tab-btn {
+  border-bottom-color: var(--hollyman-primary);
+}
+
+.hm-club-tab-active .hm-club-tab-lbl {
+  color: var(--hollyman-primary);
+}
+
+.hm-club-tab-body {
+  flex-grow: 1;
+  align-self: stretch;
+  overflow: hidden;
+}
+
+.hm-club-tab-pane {
+  flex-grow: 1;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+}
+
+/* EXACT 3-Column Compact Spotlight Trophy Wall inside Right Column "Kupa" Tab */
+.hm-club-trophy-shell {
+  flex-grow: 1;
+  align-self: stretch;
+  background-color: var(--hollyman-bg-dark);
+  border-width: 1px;
+  border-color: var(--hollyman-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.hm-museum-grid-club {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  align-self: stretch;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+/* EXACT 3 columns per row on EVERY direct child item (#1..#N) of WrappedObjectList */
+.hm-museum-grid-club > *,
+.hm-museum-grid-club > VisualElement,
+.hm-museum-grid-club .wrapped-object-list-item,
+.hm-museum-grid-club .wrapped-object-list-item--last {
+  width: 33.33%;
+  flex-basis: 33.33%;
+  max-width: 33.33%;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  border-right-width: 1px;
+  border-right-color: rgba(255, 255, 255, 0.08);
+  border-bottom-width: 1px;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.low-res .hm-museum-grid-club > *,
+.low-res .hm-museum-grid-club > VisualElement,
+.low-res .hm-museum-grid-club .wrapped-object-list-item,
+.low-res .hm-museum-grid-club .wrapped-object-list-item--last,
+.compact .hm-museum-grid-club > *,
+.compact .hm-museum-grid-club > VisualElement,
+.compact .hm-museum-grid-club .wrapped-object-list-item,
+.compact .hm-museum-grid-club .wrapped-object-list-item--last {
+  width: 50%;
+  flex-basis: 50%;
+  max-width: 50%;
+}
+
+.hm-museum-grid-club .hm-vitrine-card {
+  min-height: 222px;
+  padding-bottom: 10px;
+}
+
+.hm-museum-grid-club .hm-alcove-stage {
+  height: 158px;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.hm-museum-grid-club .hm-alcove-trophy-img {
+  width: 120px;
+  height: 124px;
+}
+
+.hm-museum-grid-club .hm-vitrine-card #SIVisible_Winners {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+
+.hm-museum-grid-club .hm-vitrine-card #Label1 {
+  min-width: 92px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.hm-museum-grid-club .hm-alcove-win-num,
+.hm-museum-grid-club .hm-vitrine-card #Winners {
+  font-size: 11px;
+}
+
+.hm-museum-grid-club .hm-vitrine-card #Comp {
+  padding-left: 6px;
+  padding-right: 6px;
+  margin-top: 1px;
+  margin-bottom: 0;
+}
+
+.hm-museum-grid-club .hm-vitrine-card #Comp SIText,
+.hm-museum-grid-club .hm-vitrine-card #Comp Label {
+  color: #e0f2fe;
+  font-size: 12px;
+}
+
+.hm-museum-grid-club .hm-vitrine-card #Values1,
+.hm-museum-grid-club .hm-alcove-footnotes,
+.hm-museum-grid-club .hm-vitrine-card #SIVisible_StageName {
+  display: none;
+}
+
+/* ============================================================================
+   4. 3D ARCHITECTURAL FRAMED STADIUM & CITY SHOWCASE CARDS
+      Used on Club Overview (Left Column) AND Club Profile -> Facilities
+   ============================================================================ */
+.hm-club-stadium-card,
+.hm-club-city-card {
+  flex-grow: 1;
+  flex-basis: 0;
+  align-self: stretch;
+  min-height: 176px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border-width: 2px;
+  border-color: var(--hollyman-primary);
+  background-color: var(--hollyman-bg-dark);
+}
+
+.hm-club-stadium-card {
+  margin-bottom: 10px;
+}
+
+.hm-fac-stadium-stage {
+  align-self: stretch;
+  height: 232px;
+  min-height: 192px;
+  max-height: 270px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border-width: 2px;
+  border-color: var(--hollyman-primary);
+  background-color: var(--hollyman-bg-dark);
+}
+
+.hm-stadium-frame-photo-wrap {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-stadium-frame-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  -unity-background-scale-mode: scale-and-crop;
+  background-position-x: center;
+  background-position-y: center;
+}
+
+/* Real 3D beveled architectural frame overlay with integrated bottom dark scrim */
+.hm-stadium-frame-3d-bezel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("assets/stadium-frame-3d.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Crisp Bottom Caption Row: Stadium/City Name (left) + Training/Youth Ratings (right) */
+.hm-stadium-caption-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.hm-stadium-caption-name {
+  color: #ffffff;
+  font-size: 15px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  margin-right: 8px;
+}
+
+.hm-stadium-fac-group {
+  flex-direction: row;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.hm-stadium-fac-item {
+  flex-direction: column;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.hm-stadium-fac-lbl {
+  color: rgba(226, 232, 240, 0.85);
+  font-size: 9px;
+  -unity-font-style: bold;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.hm-stadium-fac-val {
+  color: var(--hollyman-primary);
+  font-size: 17px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
+}
+
+/* Compact rows beneath 3D Stadium showcase in Club Facilities so all info fits cleanly */
+.hm-fac-stadium-root .facilities-stadium-entry-container {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  min-height: 24px;
+}

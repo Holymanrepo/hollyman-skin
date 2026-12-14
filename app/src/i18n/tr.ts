@@ -287,7 +287,7 @@ const tr: Strings = {
     gfxHubCategories: {
       faces: "Oyuncu Yüzleri (Taktik ve Profiller)",
       kits: "2D Maç Formaları (Ev / Deplasman / 3. Forma)",
-      stadiums: "Stadyum Görselleri (FEA TV)",
+      stadiums: "Stadyum Görselleri",
       cities: "Şehir Fotoğrafları",
       trophies: "Turnuva Kupaları",
     },

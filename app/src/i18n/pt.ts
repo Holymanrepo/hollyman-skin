@@ -285,7 +285,7 @@ const pt: Strings = {
     gfxHubCategories: {
       faces: "Faces de jogadores (Tática e Perfis)",
       kits: "Uniformes 2D (Casa / Fora / Terceiro)",
-      stadiums: "Estádios (FEA TV)",
+      stadiums: "Estádios",
       cities: "Fotos de cidades",
       trophies: "Troféus de competições",
     },

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.8] - 2026-12-14
+
+### Companion & Skin Highlights
+- **Illuminated 4-Column Spotlight Trophy Gallery (Club History → Honours):** Clean-room native `WrappedObjectList` museum layout featuring studio spotlight alcoves, crisp 3D trophies, theme-adaptive gold championship pills on sleek dark shelf strips, bold competition titles, centered winning years, and bottom-pinned runner-up/third-place footnotes across all 47 themes.
+- **3-Column Theme-Adaptive Club Overview & Facilities 3D Stadium:** Redesigned Club Overview with 3D-framed live Stadium + City showcase cards (showing Training & Youth Facility ratings), interactive Squad / League Table / Fixtures tabs in the center column, and 3-column Spotlight Trophies / Club Objectives / Finances tabs on the right — plus matching 3D-framed live Stadium showcase on the Club Facilities screen.
+- **Streamlined All-in-One Graphics Manager & Cross-PC Auto-Detection:** Simplified Extras by removing duplicate Stadium and Trophy cards into one clean 5-category Graphics Hub (**Faces, 2D Kits, Stadiums, Cities, Trophies**) with per-category **Use Folder** / **Choose ZIP** / **Get Pack** buttons, accurate per-category progress labels, deep nested `config.xml` scanning, and automatic bare-numeric filename prefixing (`hmcity_<id>` / `hmstad_<id>`) to eliminate FM27 global stem clashes on every PC.
+
 ## [2.0.0-alpha.7] - 2026-12-14
 
 ### Companion Hotfix

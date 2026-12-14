@@ -118,11 +118,18 @@ pub fn resolve_folders(ctx: &Context<'_>, state: &mut State) -> (Option<GameInst
         changed = true;
     }
 
-    let user_candidates = discover::find_user_dirs(ctx.platform, game.as_ref());
+    // Never hand back a folder belonging to another Football Manager year:
+    // `user_data_location.xml`, a Steam launch option or a folder picked in an
+    // earlier release can all still point at `Football Manager 26`, which FM27
+    // never reads. Every pack would then be installed somewhere invisible.
+    let user_candidates: Vec<PathBuf> = discover::find_user_dirs(ctx.platform, game.as_ref())
+        .into_iter()
+        .filter(|dir| !is_other_fm_year(dir))
+        .collect();
     let user_dir = state
         .user_dir
         .clone()
-        .filter(|dir| dir.is_dir())
+        .filter(|dir| dir.is_dir() && !is_other_fm_year(dir))
         .or_else(|| user_candidates.first().cloned());
     if state.user_dir != user_dir {
         state.user_dir = user_dir;
@@ -132,6 +139,45 @@ pub fn resolve_folders(ctx: &Context<'_>, state: &mut State) -> (Option<GameInst
         let _ = state.save(&ctx.dirs);
     }
     (game, candidates, user_candidates)
+}
+
+/// True for a remembered folder that belongs to a different Football Manager
+/// year. After an upgrade the old folder (`Football Manager 26`) still exists,
+/// so checking `is_dir()` alone would keep sending every pack to a place FM27
+/// never reads — the images land on disk but never match a club.
+fn is_other_fm_year(dir: &Path) -> bool {
+    let Some(name) = dir.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    let low = name.to_ascii_lowercase();
+    if !low.starts_with("football manager") {
+        return false;
+    }
+    !(low == "football manager 27" || low == "football manager 2027")
+}
+
+/// Resolves the user data folder for this call, re-running discovery whenever
+/// the remembered one is missing, gone, or belongs to another FM year.
+///
+/// Every graphics entry point reads `state.user_dir` straight from disk instead
+/// of going through `snapshot()`, so on a machine that never completed a
+/// snapshot (fresh install, failed start-up, redirected Documents folder) the
+/// graphics hub used to come back empty and packs were installed nowhere.
+pub fn ensure_user_dir(ctx: &Context<'_>, state: &mut State) -> Option<PathBuf> {
+    if let Some(dir) = state.user_dir.clone() {
+        if dir.is_dir() && !is_other_fm_year(&dir) {
+            return Some(dir);
+        }
+        if is_other_fm_year(&dir) {
+            ctx.log(format!(
+                "Ignoring user folder from another Football Manager year: {}",
+                dir.display()
+            ));
+            state.user_dir = None;
+        }
+    }
+    resolve_folders(ctx, state);
+    state.user_dir.clone()
 }
 
 pub fn set_game_dir(ctx: &Context<'_>, picked: &Path) -> Result<GameInstall> {
@@ -320,4 +366,71 @@ fn inferred_version(bundles: &[BundlePlan], manifest: &Manifest) -> Option<Strin
         })
         .max()
         .map(|v| v.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    use crate::paths::AppDirs;
+    use crate::report::Reporter;
+    use crate::Platform;
+
+    struct NullReporter;
+    impl Reporter for NullReporter {}
+
+    fn test_ctx(tmp: &Path) -> Context<'static> {
+        static REPORTER: NullReporter = NullReporter;
+        Context::new(AppDirs::at(tmp.join("app")), Platform::Win, "2.0.0", &REPORTER)
+    }
+
+    #[test]
+    fn another_fm_years_folder_is_never_used() {
+        assert!(is_other_fm_year(Path::new(
+            "C:/Users/x/Documents/Sports Interactive/Football Manager 26"
+        )));
+        assert!(is_other_fm_year(Path::new(
+            "C:/Users/x/Documents/Sports Interactive/Football Manager 2026"
+        )));
+        assert!(!is_other_fm_year(Path::new(
+            "C:/Users/x/Documents/Sports Interactive/Football Manager 27"
+        )));
+        assert!(!is_other_fm_year(Path::new(
+            "C:/Users/x/Documents/Sports Interactive/Football Manager 2027"
+        )));
+        assert!(!is_other_fm_year(Path::new("D:/Custom FM Data")));
+    }
+
+    #[test]
+    fn a_remembered_folder_that_still_exists_is_kept() {
+        let tmp = tempfile::tempdir().unwrap();
+        let ctx = test_ctx(tmp.path());
+        let good = tmp.path().join("Sports Interactive").join("Football Manager 27");
+        fs::create_dir_all(&good).unwrap();
+
+        let mut state = State::default();
+        state.user_dir = Some(good.clone());
+        assert_eq!(ensure_user_dir(&ctx, &mut state), Some(good));
+    }
+
+    #[test]
+    fn a_remembered_folder_from_another_fm_year_is_replaced() {
+        let tmp = tempfile::tempdir().unwrap();
+        let ctx = test_ctx(tmp.path());
+        let stale = tmp.path().join("Sports Interactive").join("Football Manager 26");
+        fs::create_dir_all(&stale).unwrap();
+
+        let mut state = State::default();
+        state.user_dir = Some(stale.clone());
+        let resolved = ensure_user_dir(&ctx, &mut state);
+        assert_ne!(resolved.as_ref(), Some(&stale));
+        assert!(
+            resolved.is_none()
+                || resolved
+                    .as_deref()
+                    .and_then(|p| p.file_name())
+                    .is_some_and(|n| n.eq_ignore_ascii_case("Football Manager 27"))
+        );
+    }
 }

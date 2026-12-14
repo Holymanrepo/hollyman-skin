@@ -84,6 +84,10 @@ pub struct AutoSetupReport {
     pub trophies_configured: usize,
     pub faces_configured: usize,
     pub cities_configured: usize,
+    /// Things the player must know even though the run succeeded, such as
+    /// several stadium packs fighting over the same club photos.
+    #[serde(default)]
+    pub warnings: Vec<String>,
     pub overview: GraphicsOverview,
 }
 
@@ -547,8 +551,8 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
 
 /// Fast full overview of all 5 graphics pack categories in `<user_dir>/graphics`.
 pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
-    let state = State::load(&ctx.dirs);
-    let Some(user_dir) = state.user_dir else {
+    let mut state = State::load(&ctx.dirs);
+    let Some(user_dir) = crate::status::ensure_user_dir(ctx, &mut state) else {
         return GraphicsOverview {
             graphics_dir: None,
             packs: default_missing_packs(),
@@ -932,21 +936,19 @@ pub fn auto_configure_cities_and_sync(user_dir: &Path, skin_dir: &Path, state: &
             }
         }
     }
-    let stad_enabled = skin_dir
-        .join("styles")
-        .join("hm-tv-stadium-mode.uss")
-        .is_file()
-        && fs::read_to_string(skin_dir.join("styles").join("hm-tv-stadium-mode.uss"))
-            .unwrap_or_default()
-            .contains(".hm-fea-tv-stadium-wrap {\n  display: flex;");
+    // Stadium readiness comes from the configured pack on disk. Deriving it
+    // from the stylesheet we wrote ourselves made the toggle one-way: once the
+    // file said `display: none` it could never turn back on, and both the
+    // stadium backdrop and the city card stayed hidden.
+    let stad_enabled = stadiums::any_ready(user_dir);
     stadiums::sync_skin_media_modes(skin_dir, stad_enabled, any_city_ready, state);
 }
 
 /// Scans the user's `graphics` folder and automatically configures every installed pack
 /// across all 5 categories (Stadiums -> `hmstadium`, Cities -> `hmcity`, Trophies, Faces, Kits).
 pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
-    let state = State::load(&ctx.dirs);
-    let user_dir = state.user_dir.ok_or(Error::NoUserDir)?;
+    let mut state = State::load(&ctx.dirs);
+    let user_dir = crate::status::ensure_user_dir(ctx, &mut state).ok_or(Error::NoUserDir)?;
     let graphics_dir = user_dir.join("graphics");
     fs::create_dir_all(&graphics_dir)
         .ctx(|| format!("Could not create {}", graphics_dir.display()))?;
@@ -956,19 +958,34 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
     let mut trophies_configured = 0usize;
     let mut faces_configured = 0usize;
     let mut cities_configured = 0usize;
+    let mut warnings: Vec<String> = Vec::new();
 
     ctx.progress(Step::Configuring, "Scanning graphics folders", 15.0, false);
 
     // 1. Auto-configure all detected stadium folders (even if another config.xml already exists)
     let stad_status = stadiums::status(ctx);
     for folder in stad_status.folders {
-        if folder.state == stadiums::StadiumState::NeedsSetup {
-            if let Ok(rep) = stadiums::setup(ctx, &folder.path) {
+        match folder.state {
+            stadiums::StadiumState::NeedsSetup => {
+                // A failed setup must not disappear: swallowing it here reported
+                // "0 categories configured" while the images sat unmatched.
+                let rep = stadiums::setup(ctx, &folder.path).map_err(|error| {
+                    Error::other(format!("Could not configure {}: {error}", folder.path.display()))
+                })?;
                 stadiums_mapped += rep.mapped_clubs;
                 configured_categories += 1;
             }
+            stadiums::StadiumState::Superseded => warnings.push(format!(
+                "{} was skipped: another stadium pack is already configured and only one can \
+                 supply the club photos.",
+                folder.path.display()
+            )),
+            _ => {}
         }
     }
+    // A second pack mapping the same clubs is the classic "the photo does not
+    // match the club": every pack writes the same picture slot.
+    stadiums::enforce_single_owner(ctx, &user_dir);
 
     // 2. Auto-configure all detected city folders -> writes `hmcity` into config.xml cleanly
     ctx.progress(Step::Configuring, "Configuring city pictures", 38.0, false);
@@ -978,11 +995,12 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
         let cfg = city_dir.join("config.xml");
         let already_hmcity = cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0;
         if !already_hmcity {
-            if let Ok(n) = setup_cities_folder(&city_dir) {
-                if n > 0 {
-                    cities_configured += n;
-                    configured_categories += 1;
-                }
+            let n = setup_cities_folder(&city_dir).map_err(|error| {
+                Error::other(format!("Could not configure {}: {error}", city_dir.display()))
+            })?;
+            if n > 0 {
+                cities_configured += n;
+                configured_categories += 1;
             }
         }
     }
@@ -1043,6 +1061,7 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
         trophies_configured,
         faces_configured,
         cities_configured,
+        warnings,
         overview: ov,
     })
 }
@@ -1061,8 +1080,8 @@ pub fn setup_pack_folder(
             source_dir.display()
         )));
     }
-    let state = State::load(&ctx.dirs);
-    let user_dir = state.user_dir.ok_or(Error::NoUserDir)?;
+    let mut state = State::load(&ctx.dirs);
+    let user_dir = crate::status::ensure_user_dir(ctx, &mut state).ok_or(Error::NoUserDir)?;
     let graphics_dir = user_dir.join("graphics");
     fs::create_dir_all(&graphics_dir)
         .ctx(|| format!("Could not create {}", graphics_dir.display()))?;
@@ -1105,7 +1124,11 @@ pub fn setup_pack_folder(
 
     ctx.progress(Step::Configuring, "Configuring config.xml", 80.0, false);
     let count = match category {
-        PackCategory::Stadiums => stadiums::setup(ctx, &target)?.mapped_clubs,
+        PackCategory::Stadiums => {
+            let mapped = stadiums::setup(ctx, &target)?.mapped_clubs;
+            stadiums::enforce_single_owner(ctx, &user_dir);
+            mapped
+        }
         PackCategory::Cities => {
             let n = setup_cities_folder(&target)?;
             if n == 0 {
@@ -1160,8 +1183,8 @@ pub fn install_pack_zip(
         });
     }
 
-    let state = State::load(&ctx.dirs);
-    let user_dir = state.user_dir.ok_or(Error::NoUserDir)?;
+    let mut state = State::load(&ctx.dirs);
+    let user_dir = crate::status::ensure_user_dir(ctx, &mut state).ok_or(Error::NoUserDir)?;
     let graphics_dir = user_dir.join("graphics");
     let dest = match category {
         PackCategory::Faces => graphics_dir.join("faces"),
@@ -1213,21 +1236,34 @@ pub fn install_pack_zip(
     ctx.progress(Step::Configuring, "Configuring config.xml", 90.0, false);
     match category {
         PackCategory::Stadiums => {
-            let _ = stadiums::setup(ctx, &dest);
+            // Must not be swallowed: reporting `files_installed: extracted`
+            // while writing no config.xml is exactly "images installed but
+            // never matched" on the user's machine.
+            stadiums::setup(ctx, &dest)?;
+            // If another stadium pack was already configured, the new one
+            // would fight it for the same club photos.
+            stadiums::enforce_single_owner(ctx, &user_dir);
         }
         PackCategory::Cities => {
-            if setup_cities_folder(&dest).unwrap_or(0) > 0 {
-                let mut st = State::load(&ctx.dirs);
-                let any_stad = stadiums::status(ctx)
-                    .folders
-                    .iter()
-                    .any(|f| f.state == stadiums::StadiumState::Ready);
-                stadiums::sync_skin_media_modes(&crate::plan::skin_dir(&user_dir), any_stad, true, &mut st);
-                let _ = st.save(&ctx.dirs);
+            let n = setup_cities_folder(&dest)?;
+            if n == 0 {
+                return Err(Error::other(format!(
+                    "No city images could be matched to FM27 clubs in {}.",
+                    dest.display()
+                )));
             }
+            let mut st = State::load(&ctx.dirs);
+            let any_stad = stadiums::status(ctx)
+                .folders
+                .iter()
+                .any(|f| f.state == stadiums::StadiumState::Ready);
+            stadiums::sync_skin_media_modes(&crate::plan::skin_dir(&user_dir), any_stad, true, &mut st);
+            let _ = st.save(&ctx.dirs);
         }
         PackCategory::Faces => {
-            let _ = setup_faces_folder(&dest);
+            if let Err(error) = setup_faces_folder(&dest) {
+                ctx.log(format!("Face setup in {}: {error}", dest.display()));
+            }
         }
         _ => {}
     }

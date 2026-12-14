@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Companion Fixes
+- **One Stadium Pack Owns the Club Photos:** When several stadium packs sit side by side (`Stadium`, `Stadiums`, `backgrounds`, `sortitoutsi …`), only the configured one now supplies `kits/hmstadium`; the others are cleaned (with a backup) and shown as *superseded*. Before, every pack mapped the same clubs and FM27 showed the photo of whichever folder it read last, so the stadium did not match the club.
+- **`stadium_<id>` Packs Fully Matched:** A number after `stadium_` is now also tried as a club id, so packs that use club ids under that prefix are no longer dropped silently.
+- **Honest Log Labels and Errors:** Stadium graphics errors are no longer logged as "Trophies"; a failed `config.xml` setup during a ZIP install is reported instead of being swallowed; auto-setup no longer hides city/stadium failures; unmapped images are counted in the log.
+- **Write-Failure Message Includes the Cause:** A refused `skins` folder now shows the operating system's reason and mentions Windows Security Controlled folder access, instead of a generic "read-only" hint.
+- **Re-Runs Match New Images:** `hmstad_<id>` files, new images and config records pointing at deleted files no longer leave a folder stuck on "Ready".
+- **Correct FM Year Folder:** A remembered `Football Manager 26` user folder is ignored and rediscovered instead of receiving FM27 packs.
+
 ## [2.0.0-alpha.8] - 2026-12-14
 
 ### Companion & Skin Highlights

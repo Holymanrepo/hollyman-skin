@@ -198,6 +198,11 @@ export function App() {
             </p>
             <p>{d.installed.next}</p>
             {report.skinDevCopy && <p>{d.installed.devCopy}</p>}
+            {report.warnings?.map((warning) => (
+              <p key={warning} className="text-warning">
+                {warning}
+              </p>
+            ))}
           </>
         ),
       });
@@ -225,6 +230,11 @@ export function App() {
               {report.skinReplaced ? d.installed.skinUpdated : d.installed.end}
             </p>
             <p>{d.installed.next}</p>
+            {report.warnings?.map((warning) => (
+              <p key={warning} className="text-warning">
+                {warning}
+              </p>
+            ))}
           </>
         ),
       });
@@ -459,7 +469,16 @@ export function App() {
       setGraphics(report.overview);
       return {
         title: t.extras.gfxHubAutoDoneTitle,
-        body: <p>{t.extras.gfxHubAutoDoneBody(report.configuredCategories)}</p>,
+        body: (
+          <>
+            <p>{t.extras.gfxHubAutoDoneBody(report.configuredCategories)}</p>
+            {report.warnings?.map((warning) => (
+              <p key={warning} className="text-warning">
+                {warning}
+              </p>
+            ))}
+          </>
+        ),
       };
     });
   };

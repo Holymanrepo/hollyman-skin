@@ -33,6 +33,10 @@ pub struct InstallReport {
     pub skin_replaced: bool,
     /// The skin folder is a git working copy and was left alone.
     pub skin_dev_copy: bool,
+    /// Non-fatal problems the player must know about, e.g. the game's UI
+    /// bundles could not be patched so stadium and city photos will not show.
+    #[serde(default)]
+    pub warnings: Vec<String>,
 }
 
 /// Fails when the manifest needs a newer app than the one running.
@@ -61,11 +65,28 @@ pub fn not_writable(path: &Path, game: Option<&GameInstall>, platform: Platform)
         (Some(_), Platform::Mac) => {
             "Open System Settings > Privacy & Security > App Management, allow Hollyman Skin Companion, then try again."
         }
+        (None, Platform::Win) => {
+            "Check the folder exists and is not read-only, or choose another folder in Settings. If Windows Security shows a Controlled folder access block, allow Hollyman Skin Companion there too."
+        }
         (None, _) => "Check the folder exists and is not read-only, or choose another folder in Settings.",
     };
     Error::NotWritable {
         path: path.to_path_buf(),
         hint: hint.to_string(),
+    }
+}
+
+/// Same as [`not_writable`], but keeps the operating system's own reason so the
+/// log says *why* the folder was refused (locked by OneDrive, a permission
+/// error, a path that is a file, …) instead of only "cannot write".
+fn not_writable_with(path: &Path, platform: Platform, cause: &std::io::Error) -> Error {
+    let base = not_writable(path, None, platform);
+    match base {
+        Error::NotWritable { path, hint } => Error::NotWritable {
+            path,
+            hint: format!("{hint} ({cause})"),
+        },
+        other => other,
     }
 }
 
@@ -146,7 +167,8 @@ pub fn install(
         return Err(not_writable(&game.bundle_dir, Some(game), ctx.platform));
     }
     if replace_skin {
-        fs::create_dir_all(&skins_dir).map_err(|_| not_writable(&skins_dir, None, ctx.platform))?;
+        fs::create_dir_all(&skins_dir)
+            .map_err(|error| not_writable_with(&skins_dir, ctx.platform, &error))?;
         if !util::probe_writable(&skins_dir) {
             return Err(not_writable(&skins_dir, None, ctx.platform));
         }
@@ -372,8 +394,16 @@ pub fn install(
             let _ = crate::fixture_art::apply_toggle(&skin_target, false, &mut state);
         }
     }
+    let mut ui_warnings: Vec<String> = Vec::new();
     if skin_target.is_dir() {
-        let _ = crate::quick_advance::ensure_installed(ctx, game, &skin_target, &mut state);
+        match crate::quick_advance::ensure_installed(ctx, game, &skin_target, &mut state) {
+            Ok(outcome) => {
+                if let Some(warning) = outcome.warning {
+                    ui_warnings.push(warning);
+                }
+            }
+            Err(error) => ui_warnings.push(error.to_string()),
+        }
     }
     crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
     crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
@@ -401,6 +431,7 @@ pub fn install(
         skipped: skipped_names,
         skin_replaced: replace_skin,
         skin_dev_copy: plan.skin == SkinStatus::DevCopy,
+        warnings: ui_warnings,
     };
     ctx.log(format!(
         "Installed Hollyman Skin {}: {} bundle(s) replaced, {} already current, skin folder {}",
@@ -579,7 +610,8 @@ pub fn install_local_skin(
         )));
     }
     let skins_dir = user_dir.join("skins");
-    fs::create_dir_all(&skins_dir).map_err(|_| not_writable(&skins_dir, None, ctx.platform))?;
+    fs::create_dir_all(&skins_dir)
+        .map_err(|error| not_writable_with(&skins_dir, ctx.platform, &error))?;
     if !util::probe_writable(&skins_dir) {
         return Err(not_writable(&skins_dir, None, ctx.platform));
     }
@@ -592,6 +624,7 @@ pub fn install_local_skin(
             skipped: Vec::new(),
             skin_replaced: false,
             skin_dev_copy: true,
+            warnings: Vec::new(),
         });
     }
 
@@ -636,8 +669,16 @@ pub fn install_local_skin(
         let _ = crate::variants::write_variant_files(&skin_target, variant, &mut state);
     }
     let _ = crate::fixture_art::apply_toggle(&skin_target, state.fixture_art_enabled, &mut state);
+    let mut ui_warnings: Vec<String> = Vec::new();
     if let Some(g) = game {
-        let _ = crate::quick_advance::ensure_installed(ctx, g, &skin_target, &mut state);
+        match crate::quick_advance::ensure_installed(ctx, g, &skin_target, &mut state) {
+            Ok(outcome) => {
+                if let Some(warning) = outcome.warning {
+                    ui_warnings.push(warning);
+                }
+            }
+            Err(error) => ui_warnings.push(error.to_string()),
+        }
     }
     crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
     crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
@@ -651,6 +692,7 @@ pub fn install_local_skin(
         skipped: Vec::new(),
         skin_replaced: true,
         skin_dev_copy: false,
+        warnings: ui_warnings,
     })
 }
 

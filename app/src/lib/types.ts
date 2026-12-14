@@ -108,6 +108,7 @@ export interface InstallReport {
   skipped: string[];
   skinReplaced: boolean;
   skinDevCopy: boolean;
+  warnings?: string[];
 }
 
 export interface RestoreReport {
@@ -246,7 +247,7 @@ export interface TrophyUndoReport {
 
 // Stadium backgrounds (core/src/stadiums.rs)
 
-export type StadiumState = "missing" | "empty" | "needsSetup" | "ready";
+export type StadiumState = "missing" | "empty" | "needsSetup" | "ready" | "superseded";
 
 export interface StadiumFolder {
   path: string;
@@ -298,6 +299,7 @@ export interface AutoSetupReport {
   trophiesConfigured: number;
   facesConfigured: number;
   citiesConfigured: number;
+  warnings?: string[];
   overview: GraphicsOverview;
 }
 

@@ -145,6 +145,30 @@ fn set_bundle_state(state: &mut State, bundle_name: &str, backup_sha: String, pa
     }
 }
 
+/// Outcome of writing the built-in Hollyman UI widgets (Quick Advance bar,
+/// cyclic Tactics Pitch Switcher, Retro FEA TV portal, and the 3D-framed
+/// Stadium/City cards) into the game bundles.
+///
+/// `warning` is set whenever the widgets could **not** be written. Without
+/// those widgets the game has no `hm-stadium-frame-photo` or
+/// `hm-club-city-photo-wrap` element at all, so even a perfectly configured
+/// `graphics` folder renders FM27's procedural 3D kit instead of the stadium
+/// and city photos — which players report as "the images do not match".
+#[derive(Clone, Debug, Default)]
+pub struct UiPatchOutcome {
+    pub applied: bool,
+    pub warning: Option<String>,
+}
+
+impl UiPatchOutcome {
+    fn skipped(reason: String) -> Self {
+        UiPatchOutcome {
+            applied: false,
+            warning: Some(reason),
+        }
+    }
+}
+
 /// Automatically applies the built-in Hollyman UI enhancements (Quick Advance bar,
 /// cyclic Tactics Pitch Switcher, and Retro FEA TV Portal layout) during `install` / `install_local_skin`.
 /// Uses existing vanilla backups when upgrading from an earlier Hollyman patch.
@@ -153,12 +177,30 @@ pub fn ensure_installed(
     game: &GameInstall,
     skin_dir: &Path,
     state: &mut State,
-) -> Result<bool> {
-    if process::game_running(&game.root) || !util::probe_writable(&game.bundle_dir) {
-        return Ok(false);
+) -> Result<UiPatchOutcome> {
+    // Every early return here used to be a bare `Ok(false)` that the callers
+    // discarded, so a machine where this silently failed never got the stadium
+    // and city photo cards and nothing ever said why.
+    if process::game_running(&game.root) {
+        return Ok(UiPatchOutcome::skipped(
+            "Football Manager 27 is running, so the game's UI files were left untouched. \
+             Close the game and install again — until that step runs, the stadium and city \
+             photo cards cannot appear."
+                .to_string(),
+        ));
+    }
+    if !util::probe_writable(&game.bundle_dir) {
+        return Ok(UiPatchOutcome::skipped(format!(
+            "The stadium and city photo cards were not added to the game. {}",
+            crate::apply::not_writable(&game.bundle_dir, Some(game), ctx.platform),
+        )));
     }
     let Some(delta_path) = find_delta_path(Some(skin_dir), None) else {
-        return Ok(false);
+        return Ok(UiPatchOutcome::skipped(
+            "patches/hm-quick-advance.json is missing from the installed skin, so the \
+             stadium and city photo cards were not added. Reinstall the skin."
+                .to_string(),
+        ));
     };
 
     let delta_text = fs::read_to_string(&delta_path)
@@ -167,16 +209,22 @@ pub fn ensure_installed(
         .map_err(|e| Error::other(format!("Invalid Hollyman UI delta file: {e}")))?;
     let target_bundles = delta_file.into_bundles();
     if target_bundles.is_empty() {
-        return Ok(false);
+        return Ok(UiPatchOutcome::skipped(
+            "The Hollyman UI patch file contains no game bundles, so the stadium and city \
+             photo cards were not added. Reinstall the skin."
+                .to_string(),
+        ));
     }
 
     let mut applied_any = false;
+    let mut problems: Vec<String> = Vec::new();
     for delta in &target_bundles {
         if delta.patches.is_empty() {
             continue;
         }
         let bundle_path = game.bundle_dir.join(&delta.bundle);
         if !bundle_path.is_file() {
+            problems.push(format!("{} is missing from the game folder", delta.bundle));
             continue;
         }
 
@@ -215,6 +263,7 @@ pub fn ensure_installed(
                     "Skipped built-in UI enhancements for {}: {err}",
                     delta.bundle
                 ));
+                problems.push(format!("{} ({err})", delta.bundle));
                 continue;
             }
         };
@@ -232,7 +281,11 @@ pub fn ensure_installed(
             }
         }
 
-        util::write_atomic(&bundle_path, &patched_bytes)?;
+        if let Err(err) = util::write_atomic(&bundle_path, &patched_bytes) {
+            ctx.log(format!("Could not update {}: {err}", bundle_path.display()));
+            problems.push(format!("{} could not be updated ({err})", delta.bundle));
+            continue;
+        }
         set_bundle_state(state, &delta.bundle, recorded_vanilla_sha, patched_sha);
         applied_any = true;
         ctx.log(format!(
@@ -244,7 +297,34 @@ pub fn ensure_installed(
     if applied_any {
         state.quick_advance_enabled = true;
     }
-    Ok(applied_any)
+    let warning = if problems.is_empty() {
+        if applied_any {
+            None
+        } else {
+            Some(
+                "No game UI file could be updated, so the stadium and city photo cards are \
+                 missing. Reinstall the skin, and make sure Football Manager 27 is closed."
+                    .to_string(),
+            )
+        }
+    } else if applied_any {
+        Some(format!(
+            "Only part of the stadium and city photo cards were added to the game: {}.",
+            problems.join("; ")
+        ))
+    } else {
+        Some(format!(
+            "The stadium and city photo cards were not added to the game: {}.",
+            problems.join("; ")
+        ))
+    };
+    if let Some(ref warning) = warning {
+        ctx.log(warning.clone());
+    }
+    Ok(UiPatchOutcome {
+        applied: applied_any,
+        warning,
+    })
 }
 
 pub fn status(ctx: &Context<'_>, bundled_skin: Option<&Path>) -> QuickAdvanceStatus {
@@ -302,9 +382,11 @@ pub fn set_enabled(
             .filter(|s| s.join("patches").join("hm-quick-advance.json").is_file())
             .or_else(|| bundled_skin.map(Path::to_path_buf))
             .ok_or_else(|| Error::other("Hollyman UI delta file is missing. Reinstall the skin first."))?;
-        ensure_installed(ctx, &game, &skin_dir, &mut state)?;
-        state.save(&ctx.dirs)?;
-    } else {
+        let outcome = ensure_installed(ctx, &game, &skin_dir, &mut state)?;
+        if let Some(warning) = outcome.warning {
+            return Err(Error::other(warning));
+        }
+        state.save(&ctx.dirs)?;    } else {
         restore_bundle_inner(ctx, &game, &mut state)?;
         state.quick_advance_enabled = false;
         state.save(&ctx.dirs)?;

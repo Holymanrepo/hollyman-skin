@@ -475,7 +475,7 @@ async fn inspect_trophies(path: PathBuf) -> UiResult<TrophyFolder> {
     .await
 }
 
-async fn trophy_task<T, F>(app: AppHandle, shared: Arc<Shared>, work: F) -> UiResult<T>
+async fn trophy_task<T, F>(app: AppHandle, shared: Arc<Shared>, label: &'static str, work: F) -> UiResult<T>
 where
     T: Send + 'static,
     F: FnOnce(&Context<'_>) -> hollyman_core::Result<T> + Send + 'static,
@@ -489,7 +489,10 @@ where
         let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &reporter);
         let result = work(&ctx);
         if let Err(error) = &result {
-            ctx.log(format!("Trophies: {error}"));
+            // The label has to match the task: stadium errors used to be
+            // written as "Trophies: ...", which sent people looking in the
+            // wrong pack for a problem that was in their stadium folder.
+            ctx.log(format!("{label}: {error}"));
         }
         Ok(result?)
     })
@@ -498,17 +501,17 @@ where
 
 #[tauri::command]
 async fn install_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, source: PathBuf) -> UiResult<TrophyReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| trophies::install(ctx, &source)).await
+    trophy_task(app, shared.inner().clone(), "Trophies", move |ctx| trophies::install(ctx, &source)).await
 }
 
 #[tauri::command]
 async fn setup_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, path: PathBuf) -> UiResult<TrophyReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| trophies::setup(ctx, &path)).await
+    trophy_task(app, shared.inner().clone(), "Trophies", move |ctx| trophies::setup(ctx, &path)).await
 }
 
 #[tauri::command]
 async fn undo_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, path: PathBuf) -> UiResult<TrophyUndoReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| trophies::undo(ctx, &path)).await
+    trophy_task(app, shared.inner().clone(), "Trophies", move |ctx| trophies::undo(ctx, &path)).await
 }
 
 #[tauri::command]
@@ -546,7 +549,7 @@ async fn setup_stadiums(
     shared: tauri::State<'_, Arc<Shared>>,
     path: PathBuf,
 ) -> UiResult<StadiumReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| stadiums::setup(ctx, &path)).await
+    trophy_task(app, shared.inner().clone(), "Stadiums", move |ctx| stadiums::setup(ctx, &path)).await
 }
 
 #[tauri::command]
@@ -555,7 +558,7 @@ async fn undo_stadiums(
     shared: tauri::State<'_, Arc<Shared>>,
     path: PathBuf,
 ) -> UiResult<StadiumUndoReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| stadiums::undo(ctx, &path)).await
+    trophy_task(app, shared.inner().clone(), "Stadiums", move |ctx| stadiums::undo(ctx, &path)).await
 }
 
 #[tauri::command]
@@ -582,7 +585,7 @@ async fn auto_configure_graphics(
     app: AppHandle,
     shared: tauri::State<'_, Arc<Shared>>,
 ) -> UiResult<AutoSetupReport> {
-    trophy_task(app, shared.inner().clone(), move |ctx| {
+    trophy_task(app, shared.inner().clone(), "Graphics", move |ctx| {
         graphics_packs::auto_configure_all(ctx)
     })
     .await
@@ -599,6 +602,16 @@ fn parse_pack_category(category: &str) -> UiResult<PackCategory> {
     }
 }
 
+fn category_label(category: PackCategory) -> &'static str {
+    match category {
+        PackCategory::Faces => "Faces",
+        PackCategory::Kits => "Kits",
+        PackCategory::Stadiums => "Stadiums",
+        PackCategory::Cities => "Cities",
+        PackCategory::Trophies => "Trophies",
+    }
+}
+
 #[tauri::command]
 async fn install_graphics_pack(
     app: AppHandle,
@@ -607,7 +620,8 @@ async fn install_graphics_pack(
     source: PathBuf,
 ) -> UiResult<PackInstallReport> {
     let cat = parse_pack_category(category.as_str())?;
-    trophy_task(app, shared.inner().clone(), move |ctx| {
+    let label = category_label(cat);
+    trophy_task(app, shared.inner().clone(), label, move |ctx| {
         graphics_packs::install_pack_zip(ctx, cat, &source)
     })
     .await
@@ -621,7 +635,8 @@ async fn setup_graphics_folder(
     source: PathBuf,
 ) -> UiResult<PackInstallReport> {
     let cat = parse_pack_category(category.as_str())?;
-    trophy_task(app, shared.inner().clone(), move |ctx| {
+    let label = category_label(cat);
+    trophy_task(app, shared.inner().clone(), label, move |ctx| {
         graphics_packs::setup_pack_folder(ctx, cat, &source)
     })
     .await

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.7] - 2026-12-14
+
+### Companion Hotfix
+- **Eliminated False "Repair Needed" Loop After Install:** `stadiums::sync_skin_tv_stadium_mode()` now records the updated SHA-256 hash of `styles/hm-tv-stadium-mode.uss` inside `state.json` via `update_recorded_hash`, so installing or updating Hollyman Skin with a stadium pack immediately shows **Up to Date** with zero spurious repair prompts.
+- **Instant In-App Update Detection:** Prioritized `releases/latest/download/latest.json` ahead of `raw.githubusercontent.com/main/channels/app.json` in Tauri updater endpoints, eliminating the 5-minute CDN delay when checking for new Companion updates.
+
 ## [2.0.0-alpha.6] - 2026-12-14
 
 ### Companion & Skin Highlights

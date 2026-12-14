@@ -503,9 +503,10 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
     util::write_atomic(&cfg_path, xml.as_bytes())?;
 
     // Enable FEA TV stadium backdrop in the installed skin if present
-    let state = State::load(&ctx.dirs);
-    if let Some(user_dir) = state.user_dir.as_deref() {
-        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(user_dir), true);
+    let mut state = State::load(&ctx.dirs);
+    if let Some(user_dir) = state.user_dir.clone() {
+        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(&user_dir), true, &mut state);
+        let _ = state.save(&ctx.dirs);
     }
 
     ctx.log(format!(
@@ -544,13 +545,14 @@ pub fn undo(ctx: &Context<'_>, folder: &Path) -> Result<StadiumUndoReport> {
 
     let _ = fs::remove_file(folder.join(FALLBACK_FILE));
     ctx.log(format!("Undid FEA TV stadium config in {}", folder.display()));
-    let state = State::load(&ctx.dirs);
-    if let Some(user_dir) = state.user_dir.as_deref() {
+    let mut state = State::load(&ctx.dirs);
+    if let Some(user_dir) = state.user_dir.clone() {
         let any_ready = status(ctx)
             .folders
             .iter()
             .any(|f| f.state == StadiumState::Ready);
-        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(user_dir), any_ready);
+        sync_skin_tv_stadium_mode(&crate::plan::skin_dir(&user_dir), any_ready, &mut state);
+        let _ = state.save(&ctx.dirs);
     }
     Ok(StadiumUndoReport {
         path: folder.to_path_buf(),
@@ -560,8 +562,9 @@ pub fn undo(ctx: &Context<'_>, folder: &Path) -> Result<StadiumUndoReport> {
 
 /// Writes `styles/hm-tv-stadium-mode.uss` inside the installed skin so the TV
 /// shows live stadium photos only when a stadium pack is actually configured
-/// (preventing FM27's procedural 3D kit fallback for users without a stadium pack).
-pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool) {
+/// (preventing FM27's procedural 3D kit fallback for users without a stadium pack),
+/// and updates its recorded SHA-256 in `state` so Companion never flags the skin as Modified.
+pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool, state: &mut State) {
     let path = skin_dir.join("styles").join("hm-tv-stadium-mode.uss");
     if !path.is_file() {
         return;
@@ -570,12 +573,24 @@ pub fn sync_skin_tv_stadium_mode(skin_dir: &Path, enabled: bool) {
     let body = format!(
         "/* Managed automatically by Hollyman Skin Companion */\n.hm-fea-tv-stadium-wrap {{\n  display: {display};\n}}\n"
     );
-    let _ = util::write_atomic(&path, body.as_bytes());
+    let bytes = body.as_bytes();
+    if util::write_atomic(&path, bytes).is_ok() {
+        crate::variants::update_recorded_hash(
+            state,
+            "styles/hm-tv-stadium-mode.uss",
+            &util::sha256_bytes(bytes),
+        );
+    }
 }
 
 /// Automatically configures all detected stadium pack folders under `<user_dir>/graphics`
 /// during skin install/update and syncs `styles/hm-tv-stadium-mode.uss`.
-pub fn auto_configure_and_sync_skin(ctx: &Context<'_>, user_dir: &Path, skin_dir: &Path) {
+pub fn auto_configure_and_sync_skin(
+    ctx: &Context<'_>,
+    user_dir: &Path,
+    skin_dir: &Path,
+    state: &mut State,
+) {
     let graphics = user_dir.join("graphics");
     let candidates = [
         (default_dir(user_dir), true),
@@ -612,13 +627,15 @@ pub fn auto_configure_and_sync_skin(ctx: &Context<'_>, user_dir: &Path, skin_dir
             seen.push(cand);
         }
     }
-    sync_skin_tv_stadium_mode(skin_dir, any_ready);
+    sync_skin_tv_stadium_mode(skin_dir, any_ready, state);
 }
 
 /// Automatically configures `<user_dir>/graphics/Stadium` during skin install
 /// when the folder already exists and needs setup.
 pub fn auto_configure_default(ctx: &Context<'_>, user_dir: &Path) {
-    auto_configure_and_sync_skin(ctx, user_dir, &crate::plan::skin_dir(user_dir));
+    let mut state = State::load(&ctx.dirs);
+    auto_configure_and_sync_skin(ctx, user_dir, &crate::plan::skin_dir(user_dir), &mut state);
+    let _ = state.save(&ctx.dirs);
 }
 
 #[cfg(test)]

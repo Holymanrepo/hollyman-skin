@@ -975,17 +975,20 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
                 stadiums_mapped += rep.mapped_clubs;
                 configured_categories += 1;
             }
-            stadiums::StadiumState::Superseded => warnings.push(format!(
-                "{} was skipped: another stadium pack is already configured and only one can \
-                 supply the club photos.",
-                folder.path.display()
-            )),
+            stadiums::StadiumState::Superseded => {}
             _ => {}
         }
     }
     // A second pack mapping the same clubs is the classic "the photo does not
     // match the club": every pack writes the same picture slot.
-    stadiums::enforce_single_owner(ctx, &user_dir);
+    let cleaned = stadiums::enforce_single_owner(ctx, &user_dir);
+    if cleaned > 0 {
+        warnings.push(
+            "Several stadium packs were installed. Only the one covering the most clubs now \
+             supplies the club photos; the others were cleaned (their config.xml is backed up)."
+                .to_string(),
+        );
+    }
 
     // 2. Auto-configure all detected city folders -> writes `hmcity` into config.xml cleanly
     ctx.progress(Step::Configuring, "Configuring city pictures", 38.0, false);

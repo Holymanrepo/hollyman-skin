@@ -597,12 +597,18 @@ fn collect_all_configs(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Ordering key for "which pack should own the club photo slot": a configured
-/// pack wins, then the biggest pack, then the conventional `graphics/Stadium`.
-fn rank(info: &StadiumFolder) -> (u8, usize, u8) {
+/// Ordering key for "which pack should own the club photo slot": the pack
+/// that covers the most clubs wins, then the one with more images, then a
+/// configured one, then the conventional `graphics/Stadium`.
+///
+/// `Ready` used to come first, and that was wrong: a 4-image `backgrounds`
+/// folder with an old config.xml counted as Ready and beat a 7.900-image
+/// `Stadium` folder that merely needed a re-run, so the real pack was stripped.
+fn rank(info: &StadiumFolder) -> (usize, usize, u8, u8) {
     (
-        u8::from(info.state == StadiumState::Ready),
+        info.mapped_clubs,
         info.images,
+        u8::from(info.state == StadiumState::Ready),
         u8::from(info.is_default),
     )
 }
@@ -625,19 +631,24 @@ fn pick_owner(candidates: &[(PathBuf, StadiumFolder)]) -> Option<usize> {
 /// Each of them used to map the same clubs to the same picture slot, FM27
 /// picked whichever folder it read last, and the photo on screen belonged to a
 /// different club — reported as "the images do not match".
-pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) {
+pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) -> usize {
     let candidates = collect_candidates(user_dir);
     let Some(owner_idx) = pick_owner(&candidates) else {
-        return;
+        return 0;
     };
     let (owner, info) = &candidates[owner_idx];
     if info.state != StadiumState::Ready {
-        return;
+        return 0;
     }
     let owner_cfg = owner.join(CONFIG);
-    if !owner_cfg.is_file() {
-        return;
+    let Ok(owner_text) = fs::read_to_string(&owner_cfg) else {
+        return 0;
+    };
+    let owner_count = count_real_hmstadium(&owner_text);
+    if owner_count == 0 {
+        return 0;
     }
+    let mut cleaned_configs = 0usize;
     let mut configs = Vec::new();
     collect_all_configs(&user_dir.join("graphics"), 0, &mut configs);
     for cfg in configs {
@@ -648,6 +659,17 @@ pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) {
             continue;
         };
         if !text.contains("/kits/hmstadium") {
+            continue;
+        }
+        // Never strip a pack that covers more clubs than the owner. The owner
+        // choice can be wrong (an old tiny pack that looked Ready), and the
+        // images of the bigger pack must not disappear because of it.
+        if count_real_hmstadium(&text) > owner_count {
+            ctx.log(format!(
+                "Left {} alone: it maps more clubs than {}",
+                cfg.display(),
+                owner.display()
+            ));
             continue;
         }
         let backup = cfg.with_file_name(CONFIG_BACKUP);
@@ -666,12 +688,22 @@ pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) {
             ctx.log(format!("Could not clean {}: {error}", cfg.display()));
             continue;
         }
+        cleaned_configs += 1;
         ctx.log(format!(
             "Only one stadium pack can supply club photos: {} now takes them from {}",
             cfg.display(),
             owner.display()
         ));
     }
+    cleaned_configs
+}
+
+/// Real `hmstadium` mappings in a config.xml, ignoring the per-club fallback
+/// records that every configured pack writes.
+fn count_real_hmstadium(text: &str) -> usize {
+    text.lines()
+        .filter(|line| line.contains("/kits/hmstadium") && !line.contains(FALLBACK_STEM))
+        .count()
 }
 
 /// Candidate stadium packs, overlapping paths merged, each inspected once.
@@ -1188,5 +1220,22 @@ mod tests {
             Path::new("C:/graphics/Stadium"),
             Path::new("C:/graphics/Stadiums")
         ));
+    }
+
+    #[test]
+    fn the_pack_covering_more_clubs_outranks_a_ready_tiny_one() {
+        let make = |state, images, mapped, is_default| StadiumFolder {
+            path: PathBuf::from("C:/graphics/x"),
+            state,
+            images,
+            mapped_clubs: mapped,
+            can_undo: false,
+            is_default,
+        };
+        // A 4-image folder with an old config.xml is Ready; the real pack that
+        // merely needs a re-run must still win.
+        let tiny = make(StadiumState::Ready, 4, 4, false);
+        let big = make(StadiumState::NeedsSetup, 7915, 11341, true);
+        assert!(rank(&big) > rank(&tiny));
     }
 }

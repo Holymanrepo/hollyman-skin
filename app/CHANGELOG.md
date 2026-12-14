@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.5] - 2026-12-14
+
+### Companion & Skin Highlights
+- **FEA TV Stadium Backgrounds Auto-Configurator (Extras):** Added a dedicated **FEA TV Stadium Backgrounds** card in Extras (linking to the `sortitoutsi-backgrounds-megapack`) backed by `hollyman-core`'s new `stadiums.rs` engine and a 47,781-club FM27 ID mapping table. Automatically configures `graphics/Stadium/config.xml` for both Club-ID (`sortitoutsi-backgrounds-megapack`) and Stadium-ID (`stadium_<ID>.jpg`) packs with zero file renaming, automatic backup, 1-click Undo, and automatic setup during skin install — localized across all 7 languages.
+- **Multi-Bundle Schema-3 Clean-Room Patcher:** Upgraded `quick_advance.rs` & `state.rs` to apply, back up, and restore multi-bundle clean-room VTA/TilesLayout deltas across all 3 FM27 bundles (`gameworld`, `tileslayouts`, `global`) on Windows & macOS, powering the new Portal **Boxy Retro CRT `FEA TV`**, synced **League Fixtures + League Table**, **22 Official Club TV Channel Logos**, and the swapped **Calendar → Fixtures** layout with **Compact Square `FEA TV`**.
+
 ## [2.0.0-alpha.4] - 2026-12-14
 
 ### Hotfix

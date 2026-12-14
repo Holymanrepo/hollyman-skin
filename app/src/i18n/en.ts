@@ -256,6 +256,23 @@ const en = {
     noImages: "No trophy images found",
     trophyCount: (count: number) => `${n(count)} ${count === 1 ? "trophy" : "trophies"}`,
     unmatched: (count: number) => `${n(count)} unmatched`,
+    stadiumsTitle: "FEA TV Stadium Backgrounds",
+    stadiumsIntro:
+      "Show the real match-venue stadium inside FEA TV on the Portal and Calendar screens. Automatically configures graphics/Stadium config.xml using FM27's club-to-stadium ID table.",
+    stadiumsYourPack: "Your stadium pack",
+    stadiumsNoPack:
+      "No stadium pack detected in graphics/Stadium yet. Download a stadium pack below, extract it into graphics/Stadium, or choose an existing folder.",
+    stadiumsDownloadTitle: "Download the sortitoutsi Backgrounds Megapack",
+    stadiumsDownloadBody:
+      "Works with sortitoutsi Backgrounds Megapack (club IDs) and Stadium ID packs (stadium_<ID>.jpg) automatically — image files are never renamed.",
+    stadiumsOwnFolder: "Already extracted a stadium pack in another folder inside graphics?",
+    stadiumsOpenFolder: "Open stadium folder",
+    stadiumsStats: (clubs: number, images: number) => `${n(clubs)} clubs mapped · ${n(images)} images`,
+    stadiumsDoneTitle: (clubs: number) => `${n(clubs)} club stadiums configured`,
+    stadiumsDoneBody: "config.xml has been updated for FEA TV. Reload the skin or restart FM27 to see the real stadiums.",
+    stadiumsUndoTitle: "Stadium config restored",
+    stadiumsUndoBody: "The original config.xml has been put back.",
+    stadiumsPicker: "Choose a stadium backgrounds folder",
   },
 
   settings: {

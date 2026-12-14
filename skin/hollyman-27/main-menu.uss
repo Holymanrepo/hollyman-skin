@@ -11,13 +11,16 @@
   display: none;
 }
 
-/* Fullscreen Main Menu, Loading Screen ("Oyun Yükleniyor"), Scene Transition & Career Setup wallpaper
-   (swapped dynamically by Companion for all 47 themes & clubs) */
+/* Fullscreen Main Menu, Loading Screen ("Oyun Yükleniyor"), Match Warmup ("Takımlar ısınıyor"),
+   Scene Transition & Career Setup wallpaper (swapped dynamically by Companion for all 47 themes & clubs) */
 #intro-panel,
 .startScreen_background_texuture,
 .manager-creator-bg,
 .components-persona-bg,
 .panel-fade #Background.modal-sheet-background,
+#Background.modal-sheet-background.panel-fade,
+BindingRoot.panel-fade > .row-direction-normal,
+.match-processing-overlay-phone-background,
 #fullscreen-center.panel-fade,
 #fullscreen-center.panel-fade > VisualElement {
   background-color: var(--hollyman-background-dark);
@@ -27,9 +30,11 @@
   opacity: 1;
 }
 
-/* Hide FM27's static pink/purple neon chevron SIImages inside LoadGameLoadingScreen
-   and LoadingScreen transitions while keeping the bottom-right spinning FM ball visible */
-.panel-fade #Background.modal-sheet-background > .menu-tile-background {
+/* Hide FM27's static pink/purple neon chevron SIImages inside LoadGameLoadingScreen,
+   LoadMatchProgressPanel ("Takımlar ısınıyor"), and LoadingScreen transitions
+   while keeping the bottom-right spinning FM ball and active theme wallpaper visible */
+.panel-fade #Background.modal-sheet-background > .menu-tile-background,
+BindingRoot.panel-fade > .row-direction-normal > .menu-tile-background {
   display: none;
   visibility: hidden;
   opacity: 0;

@@ -24,6 +24,7 @@ use crate::state::State;
 use crate::{process, status, util};
 
 pub const BUNDLE_NAME: &str = "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle";
+pub const TILES_BUNDLE_NAME: &str = "ui-tileslayouts_assets_all.bundle";
 pub const DELTA_REL_PATH: &str = "patches/hm-quick-advance.json";
 const LZ4_BLOCK_SIZE: usize = 128 * 1024;
 
@@ -42,8 +43,39 @@ pub struct QuickAdvanceStatus {
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct VtaDeltaBundle {
+struct VtaDeltaFile {
     pub schema: u32,
+    #[serde(default)]
+    pub bundle: Option<String>,
+    #[serde(default)]
+    pub patches: Vec<VtaPatchEntry>,
+    #[serde(default)]
+    pub bundles: Vec<VtaDeltaBundle>,
+}
+
+impl VtaDeltaFile {
+    fn into_bundles(self) -> Vec<VtaDeltaBundle> {
+        if self.schema >= 3 && !self.bundles.is_empty() {
+            self.bundles
+        } else if self.schema == 2 {
+            if let Some(bundle) = self.bundle {
+                if !self.patches.is_empty() {
+                    return vec![VtaDeltaBundle {
+                        bundle,
+                        patches: self.patches,
+                    }];
+                }
+            }
+            Vec::new()
+        } else {
+            Vec::new()
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct VtaDeltaBundle {
     pub bundle: String,
     pub patches: Vec<VtaPatchEntry>,
 }
@@ -87,9 +119,35 @@ fn find_delta_path(skin_dir: Option<&Path>, bundled_skin: Option<&Path>) -> Opti
     None
 }
 
-/// Automatically applies the built-in Hollyman UI enhancements (Quick Advance bar +
-/// cyclic Tactics Pitch Switcher) during `install` / `install_local_skin`.
-/// Uses the existing vanilla backup when upgrading from an earlier Hollyman patch.
+fn get_bundle_backup(state: &State, bundle_name: &str) -> Option<String> {
+    if bundle_name == BUNDLE_NAME {
+        state.quick_advance_backup.clone()
+    } else {
+        state.extra_bundle_backups.get(bundle_name).cloned()
+    }
+}
+
+fn get_bundle_patched_sha(state: &State, bundle_name: &str) -> Option<String> {
+    if bundle_name == BUNDLE_NAME {
+        state.quick_advance_patched_sha.clone()
+    } else {
+        state.extra_bundle_patched_shas.get(bundle_name).cloned()
+    }
+}
+
+fn set_bundle_state(state: &mut State, bundle_name: &str, backup_sha: String, patched_sha: String) {
+    if bundle_name == BUNDLE_NAME {
+        state.quick_advance_backup = Some(backup_sha);
+        state.quick_advance_patched_sha = Some(patched_sha);
+    } else {
+        state.extra_bundle_backups.insert(bundle_name.to_string(), backup_sha);
+        state.extra_bundle_patched_shas.insert(bundle_name.to_string(), patched_sha);
+    }
+}
+
+/// Automatically applies the built-in Hollyman UI enhancements (Quick Advance bar,
+/// cyclic Tactics Pitch Switcher, and Retro FEA TV Portal layout) during `install` / `install_local_skin`.
+/// Uses existing vanilla backups when upgrading from an earlier Hollyman patch.
 pub fn ensure_installed(
     ctx: &Context<'_>,
     game: &GameInstall,
@@ -102,71 +160,85 @@ pub fn ensure_installed(
     let Some(delta_path) = find_delta_path(Some(skin_dir), None) else {
         return Ok(false);
     };
-    let bundle_path = game.bundle_dir.join(BUNDLE_NAME);
-    if !bundle_path.is_file() {
-        return Ok(false);
-    }
 
     let delta_text = fs::read_to_string(&delta_path)
         .ctx(|| format!("Could not read {}", delta_path.display()))?;
-    let delta: VtaDeltaBundle = serde_json::from_str(&delta_text)
+    let delta_file: VtaDeltaFile = serde_json::from_str(&delta_text)
         .map_err(|e| Error::other(format!("Invalid Hollyman UI delta file: {e}")))?;
-    if delta.schema != 2 || delta.bundle != BUNDLE_NAME || delta.patches.is_empty() {
+    let target_bundles = delta_file.into_bundles();
+    if target_bundles.is_empty() {
         return Ok(false);
     }
 
-    let on_disk_bytes = fs::read(&bundle_path)
-        .ctx(|| format!("Could not read {}", bundle_path.display()))?;
-    let on_disk_sha = sha256_hex(&on_disk_bytes);
+    let mut applied_any = false;
+    for delta in &target_bundles {
+        if delta.patches.is_empty() {
+            continue;
+        }
+        let bundle_path = game.bundle_dir.join(&delta.bundle);
+        if !bundle_path.is_file() {
+            continue;
+        }
 
-    // Choose vanilla base: if on-disk is our previous patch, upgrade cleanly from saved vanilla backup
-    let (vanilla_bytes, vanilla_sha) = if state.quick_advance_patched_sha.as_deref()
-        == Some(on_disk_sha.as_str())
-    {
-        if let Some(backup_sha) = state.quick_advance_backup.clone() {
-            let backup_path = ctx.dirs.backup_file(ctx.platform, &backup_sha);
-            if backup_path.is_file() {
-                let b = fs::read(&backup_path)
-                    .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
-                (b, backup_sha)
+        let on_disk_bytes = fs::read(&bundle_path)
+            .ctx(|| format!("Could not read {}", bundle_path.display()))?;
+        let on_disk_sha = sha256_hex(&on_disk_bytes);
+
+        // Choose vanilla base: if on-disk is our previous patch, upgrade cleanly from saved vanilla backup
+        let (vanilla_bytes, vanilla_sha) =
+            if get_bundle_patched_sha(state, &delta.bundle).as_deref() == Some(on_disk_sha.as_str())
+            {
+                if let Some(backup_sha) = get_bundle_backup(state, &delta.bundle) {
+                    let backup_path = ctx.dirs.backup_file(ctx.platform, &backup_sha);
+                    if backup_path.is_file() {
+                        let b = fs::read(&backup_path)
+                            .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
+                        (b, backup_sha)
+                    } else {
+                        continue;
+                    }
+                } else {
+                    continue;
+                }
             } else {
-                return Ok(false);
+                (on_disk_bytes, on_disk_sha.clone())
+            };
+
+        let patched_bytes = match patch_unityfs_bundle(&vanilla_bytes, delta) {
+            Ok(bytes) => bytes,
+            Err(err) => {
+                ctx.log(format!(
+                    "Skipped built-in UI enhancements for {}: {err}",
+                    delta.bundle
+                ));
+                continue;
             }
-        } else {
-            return Ok(false);
+        };
+        let patched_sha = sha256_hex(&patched_bytes);
+        if patched_sha == on_disk_sha {
+            applied_any = true;
+            continue;
         }
-    } else {
-        (on_disk_bytes, on_disk_sha.clone())
-    };
 
-    let patched_bytes = match patch_unityfs_bundle(&vanilla_bytes, &delta) {
-        Ok(bytes) => bytes,
-        Err(err) => {
-            ctx.log(format!("Skipped built-in UI enhancements: {err}"));
-            return Ok(false);
+        // Back up clean vanilla bundle atomically before swapping
+        let backup_path = ctx.dirs.backup_file(ctx.platform, &vanilla_sha);
+        if !backup_path.is_file() {
+            util::write_atomic(&backup_path, &vanilla_bytes)?;
         }
-    };
-    let patched_sha = sha256_hex(&patched_bytes);
-    if patched_sha == on_disk_sha {
+
+        util::write_atomic(&bundle_path, &patched_bytes)?;
+        set_bundle_state(state, &delta.bundle, vanilla_sha, patched_sha);
+        applied_any = true;
+        ctx.log(format!(
+            "Applied Hollyman UI enhancements to {}",
+            bundle_path.display()
+        ));
+    }
+
+    if applied_any {
         state.quick_advance_enabled = true;
-        return Ok(true);
     }
-
-    // Back up clean vanilla bundle atomically before swapping
-    let backup_path = ctx.dirs.backup_file(ctx.platform, &vanilla_sha);
-    if !backup_path.is_file() {
-        util::write_atomic(&backup_path, &vanilla_bytes)?;
-    }
-
-    util::write_atomic(&bundle_path, &patched_bytes)?;
-    state.quick_advance_enabled = true;
-    state.quick_advance_backup = Some(vanilla_sha);
-    state.quick_advance_patched_sha = Some(patched_sha);
-    ctx.log(format!(
-        "Applied Hollyman UI enhancements (Quick Advance + Pitch Switcher) to {}",
-        bundle_path.display()
-    ));
-    Ok(true)
+    Ok(applied_any)
 }
 
 pub fn status(ctx: &Context<'_>, bundled_skin: Option<&Path>) -> QuickAdvanceStatus {
@@ -246,7 +318,10 @@ pub fn set_buttons(
 
 /// Called by `restore::restore` and `restore::uninstall` so original game files are always put back.
 pub fn restore_if_patched(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
-    if state.quick_advance_patched_sha.is_none() && !state.quick_advance_enabled {
+    if state.quick_advance_patched_sha.is_none()
+        && state.extra_bundle_patched_shas.is_empty()
+        && !state.quick_advance_enabled
+    {
         return Ok(false);
     }
     let restored = restore_bundle_inner(ctx, game, state)?;
@@ -254,32 +329,68 @@ pub fn restore_if_patched(ctx: &Context<'_>, game: &GameInstall, state: &mut Sta
     Ok(restored)
 }
 
-fn restore_bundle_inner(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
-    let bundle_path = game.bundle_dir.join(BUNDLE_NAME);
-    let Some(backup_sha) = state.quick_advance_backup.clone() else {
-        state.quick_advance_patched_sha = None;
+fn restore_one_bundle(
+    ctx: &Context<'_>,
+    game: &GameInstall,
+    bundle_name: &str,
+    backup_sha: Option<&str>,
+    patched_sha: Option<&str>,
+) -> Result<bool> {
+    let bundle_path = game.bundle_dir.join(bundle_name);
+    let Some(backup_sha) = backup_sha else {
         return Ok(false);
     };
-    let backup_path = ctx.dirs.backup_file(ctx.platform, &backup_sha);
+    let backup_path = ctx.dirs.backup_file(ctx.platform, backup_sha);
     if !backup_path.is_file() {
-        return Err(Error::other(
-            "The original game bundle backup is missing. Use Steam / Xbox Verify Game Files to restore it.",
-        ));
+        return Err(Error::other(format!(
+            "The original game bundle backup for {bundle_name} is missing. Use Steam / Xbox Verify Game Files to restore it."
+        )));
     }
     if bundle_path.is_file() {
         let on_disk = fs::read(&bundle_path)
             .ctx(|| format!("Could not read {}", bundle_path.display()))?;
         let on_disk_sha = sha256_hex(&on_disk);
-        if state.quick_advance_patched_sha.as_deref() == Some(on_disk_sha.as_str()) {
+        if patched_sha == Some(on_disk_sha.as_str()) {
             let orig = fs::read(&backup_path)
                 .ctx(|| format!("Could not read backup {}", backup_path.display()))?;
             util::write_atomic(&bundle_path, &orig)?;
-            state.quick_advance_patched_sha = None;
             return Ok(true);
         }
     }
-    state.quick_advance_patched_sha = None;
     Ok(false)
+}
+
+fn restore_bundle_inner(ctx: &Context<'_>, game: &GameInstall, state: &mut State) -> Result<bool> {
+    let mut restored_any = false;
+
+    if restore_one_bundle(
+        ctx,
+        game,
+        BUNDLE_NAME,
+        state.quick_advance_backup.as_deref(),
+        state.quick_advance_patched_sha.as_deref(),
+    )? {
+        restored_any = true;
+    }
+    state.quick_advance_patched_sha = None;
+
+    let extra_keys: Vec<String> = state.extra_bundle_patched_shas.keys().cloned().collect();
+    for bname in extra_keys {
+        let backup_sha = state.extra_bundle_backups.get(&bname).cloned();
+        let patched_sha = state.extra_bundle_patched_shas.get(&bname).cloned();
+        if restore_one_bundle(
+            ctx,
+            game,
+            &bname,
+            backup_sha.as_deref(),
+            patched_sha.as_deref(),
+        )? {
+            restored_any = true;
+        }
+        state.extra_bundle_patched_shas.remove(&bname);
+    }
+
+    Ok(restored_any)
 }
 
 // ============================================================================
@@ -591,7 +702,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn delta_v2_parses_and_patches_all_3_vtas() {
+    fn delta_v3_parses_and_patches_all_bundles() {
         let delta_path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("..")
@@ -601,19 +712,30 @@ mod tests {
             .join("hm-quick-advance.json");
         if delta_path.is_file() {
             let text = fs::read_to_string(&delta_path).unwrap();
-            let delta: VtaDeltaBundle = serde_json::from_str(&text).unwrap();
-            assert_eq!(delta.schema, 2);
-            assert_eq!(delta.bundle, BUNDLE_NAME);
-            assert_eq!(delta.patches.len(), 3);
+            let file: VtaDeltaFile = serde_json::from_str(&text).unwrap();
+            assert_eq!(file.schema, 3);
+            let bundles = file.into_bundles();
+            assert_eq!(bundles.len(), 3);
+            assert_eq!(bundles[0].bundle, BUNDLE_NAME);
+            assert_eq!(bundles[0].patches.len(), 4);
+            assert_eq!(bundles[1].bundle, TILES_BUNDLE_NAME);
+            assert_eq!(bundles[1].patches.len(), 5);
+            assert_eq!(
+                bundles[2].bundle,
+                "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
+            );
+            assert_eq!(bundles[2].patches.len(), 2);
 
-            let vanilla = Path::new(r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64")
-                .join(BUNDLE_NAME);
-            if vanilla.is_file() {
-                let orig = fs::read(&vanilla).unwrap();
-                let patched = patch_unityfs_bundle(&orig, &delta).unwrap();
-                assert!(patched.len() > orig.len() / 2);
-                if let Ok(out) = std::env::var("HM_QA_TEST_OUT") {
-                    fs::write(out, &patched).unwrap();
+            let vanilla_dir = Path::new(r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64");
+            for b in &bundles {
+                let vanilla = vanilla_dir.join(&b.bundle);
+                if vanilla.is_file() {
+                    let orig = fs::read(&vanilla).unwrap();
+                    let patched = patch_unityfs_bundle(&orig, b).unwrap();
+                    assert!(patched.len() > orig.len() / 2);
+                    if let Ok(out_dir) = std::env::var("HM_QA_TEST_DIR") {
+                        fs::write(Path::new(&out_dir).join(&b.bundle), &patched).unwrap();
+                    }
                 }
             }
         }

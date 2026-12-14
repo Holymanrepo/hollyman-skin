@@ -51,6 +51,12 @@ pub struct State {
     /// SHA-256 of the patched bundle placed by Quick Advance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quick_advance_patched_sha: Option<String>,
+    /// Additional clean-room delta bundle vanilla backups (`bundle_filename -> vanilla_sha256`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra_bundle_backups: BTreeMap<String, String>,
+    /// Additional clean-room delta bundle patched SHAs (`bundle_filename -> patched_sha256`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra_bundle_patched_shas: BTreeMap<String, String>,
 }
 
 fn default_true() -> bool {
@@ -74,6 +80,8 @@ impl Default for State {
             quick_advance_match: true,
             quick_advance_backup: None,
             quick_advance_patched_sha: None,
+            extra_bundle_backups: BTreeMap::new(),
+            extra_bundle_patched_shas: BTreeMap::new(),
         }
     }
 }

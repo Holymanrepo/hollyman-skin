@@ -244,6 +244,35 @@ export interface TrophyUndoReport {
   configs: number;
 }
 
+// Stadium backgrounds (core/src/stadiums.rs)
+
+export type StadiumState = "missing" | "empty" | "needsSetup" | "ready";
+
+export interface StadiumFolder {
+  path: string;
+  state: StadiumState;
+  images: number;
+  mappedClubs: number;
+  canUndo: boolean;
+  isDefault: boolean;
+}
+
+export interface StadiumStatus {
+  defaultDir: string | null;
+  folders: StadiumFolder[];
+}
+
+export interface StadiumReport {
+  path: string;
+  images: number;
+  mappedClubs: number;
+}
+
+export interface StadiumUndoReport {
+  path: string;
+  restoredBackup: boolean;
+}
+
 export type FolderKind = "logs" | "backups" | "game" | "user" | "skin" | "competitions";
 
 export interface AppUpdate {

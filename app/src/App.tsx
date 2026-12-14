@@ -13,6 +13,8 @@ import type {
   Progress,
   RestoreReport,
   Snapshot,
+  StadiumFolder,
+  StadiumStatus,
   ThemeVariant,
   TrophyFolder,
   TrophyReport,
@@ -58,6 +60,7 @@ export function App() {
   const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
   const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
+  const [stadiums, setStadiums] = useState<StadiumStatus | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
@@ -109,11 +112,13 @@ export function App() {
   const refreshTrophies = useCallback(async () => {
     try {
       const client = await api();
-      const [trophyData, fixtureData] = await Promise.all([
+      const [trophyData, stadiumData, fixtureData] = await Promise.all([
         client.trophies(),
+        client.stadiums(),
         client.fixtureArtStatus(),
       ]);
       setTrophies(trophyData);
+      setStadiums(stadiumData);
       setFixtureArt(fixtureData);
     } catch {
       // Extras actions report their own errors.
@@ -583,6 +588,68 @@ export function App() {
     }
   };
 
+  const runSetUpStadiums = (folder: StadiumFolder) => {
+    void runTrophies("trophies", async (client) => {
+      const report = await client.setupStadiums(folder.path);
+      return {
+        title: t.extras.stadiumsDoneTitle(report.mappedClubs),
+        body: (
+          <>
+            <FileList names={[report.path]} />
+            <p>{t.extras.stadiumsDoneBody}</p>
+          </>
+        ),
+      };
+    });
+  };
+
+  const runUndoStadiums = (folder: StadiumFolder) => {
+    void runTrophies("trophyUndo", async (client) => {
+      await client.undoStadiums(folder.path);
+      return {
+        title: t.extras.stadiumsUndoTitle,
+        body: (
+          <>
+            <FileList names={[folder.path]} />
+            <p>{t.extras.stadiumsUndoBody}</p>
+          </>
+        ),
+      };
+    });
+  };
+
+  const chooseStadiumFolder = async () => {
+    try {
+      const client = await api();
+      const picked = await client.pickFolder(t.extras.stadiumsPicker, stadiums?.defaultDir ?? snapshot?.userDir);
+      if (!picked) return;
+      const folder = await client.inspectStadiums(picked);
+      if (folder.mappedClubs === 0) {
+        setPrompt({
+          title: t.extras.stadiumsTitle,
+          body: (
+            <>
+              <FileList names={[picked]} />
+              <p>{t.extras.noImages}</p>
+            </>
+          ),
+        });
+      } else {
+        runSetUpStadiums(folder);
+      }
+    } catch (failure) {
+      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
+  const openStadiumFolder = async (path: string) => {
+    try {
+      await (await api()).openStadiumFolder(path);
+    } catch (failure) {
+      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
+    }
+  };
+
   const openLink = (url: string) => void api().then((client) => client.openLink(url).catch(() => {}));
 
   const cancelTask = async () => {
@@ -657,6 +724,7 @@ export function App() {
           <Extras
             snapshot={snapshot}
             trophies={trophies}
+            stadiums={stadiums}
             fixtureArt={fixtureArt}
             togglingFixtureArt={togglingFixtureArt}
             onOpenLink={openLink}
@@ -665,6 +733,10 @@ export function App() {
             onSetUpTrophies={askSetUpTrophies}
             onUndoTrophies={askUndoTrophies}
             onOpenTrophyFolder={(path) => void openTrophyFolder(path)}
+            onChooseStadiumFolder={() => void chooseStadiumFolder()}
+            onSetUpStadiums={runSetUpStadiums}
+            onUndoStadiums={runUndoStadiums}
+            onOpenStadiumFolder={(path) => void openStadiumFolder(path)}
             onToggleFixtureArt={(enabled) => void toggleFixtureArt(enabled)}
             onOpenCompetitionsFolder={() => void openFolder("competitions")}
           />

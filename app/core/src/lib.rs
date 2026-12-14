@@ -20,6 +20,7 @@ pub mod publish;
 pub mod quick_advance;
 pub mod report;
 pub mod restore;
+pub mod stadiums;
 pub mod state;
 pub mod status;
 pub mod trophies;

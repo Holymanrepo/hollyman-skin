@@ -60,13 +60,60 @@ _patch_unitypy_null_ref_writer()
 VANILLA_BUNDLE = Path(
     r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64\ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
 )
+VANILLA_TILES_BUNDLE = Path(
+    r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64\ui-tileslayouts_assets_all.bundle"
+)
+VANILLA_GLOBAL_BUNDLE = Path(
+    r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64\ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
+)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DELTA_OUT = REPO_ROOT / "skin" / "hollyman-27" / "patches" / "hm-quick-advance.json"
 BUNDLE_NAME = "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
+TILES_BUNDLE_NAME = "ui-tileslayouts_assets_all.bundle"
+GLOBAL_BUNDLE_NAME = "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
 
 PID_SECNAV = 4643068090026484269
 PID_PITCH_SINGLE = -4411574370150944845
 PID_PITCH_HEADER = -3533848660192749266
+PID_PORTAL_ADAPTIVE = 1519143939276111167
+
+PID_PORTAL_LARGE = 4144768012324290304
+PID_PORTAL_MEDIUM = 4841405723422986869
+PID_PORTAL_SMALL = -7158910139791183268
+
+PID_CAL_FIX_LARGE = 4311903997157031830
+PID_CAL_FIX_STANDARD = 2354905441855563899
+PID_CAL_FIX_SMALL = 2289734037671929422
+
+PID_CAL_CARD_MAX = 38384231140656066
+PID_CAL_CARD_MIN = -2061930755644103522
+PID_GLOBAL_TEMPLATES = -9211596620732837621
+
+# 22 Club Broadcast TV Channel Bugs (exact FM27 Club UniqueIds)
+TV_CHANNEL_CLUBS: list[tuple[str, int]] = [
+    ("fenerbahce", 1870),
+    ("galatasaray", 1871),
+    ("besiktas", 1866),
+    ("bursaspor", 1867),
+    ("real-madrid", 1736),
+    ("barcelona", 1708),
+    ("man-utd", 680),
+    ("liverpool", 676),
+    ("chelsea", 630),
+    ("arsenal", 602),
+    ("juventus", 1139),
+    ("ac-milan", 1099),
+    ("inter", 1135),
+    ("benfica", 1487),
+    ("porto", 1478),
+    ("sporting-cp", 1489),
+    ("celtic", 1569),
+    ("rangers", 1570),
+    ("lyon", 865),
+    ("bayern", 915),
+    ("al-ahly", 106756),
+    ("zamalek", 106755),
+]
 
 
 def _binding_path_block(path: str) -> bytes:
@@ -154,6 +201,35 @@ def build_bool_cond_setter_args(src_path: str, dst_path: str, cond_bool_path: st
         struct.pack("<I", 0),
     )
     return list(bytes([5]) + a1 + a2 + a3 + a4 + a5)
+
+
+def build_dyn_kit_image_args(
+    object_data_path: str, resource_type: int, kit_type: str, use_default: bool = False
+) -> list[int]:
+    """
+    Build VisualArg stream for DynamicReferenceToAddressableID (GUID 6579775e848422d42a8a5ab277ded932):
+      1) BindingPath(object_data_path)
+      2) Enum FM.Graphics.GraphicsUtils+ResourceType (6 = Kit2D -> graphics/pictures/team/<id>/kits/<kit_type>)
+      3) String(kit_type)
+      4) Boolean(use_default)
+    """
+    def pack_arg(type_name: bytes, payload: bytes) -> bytes:
+        body = bytes([len(type_name)]) + type_name + payload
+        return struct.pack("<I", len(body)) + body
+
+    od_b = object_data_path.encode("ascii")
+    kt_b = kit_type.encode("ascii")
+    a1 = pack_arg(
+        b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]",
+        bytes([1, len(od_b)]) + od_b,
+    )
+    a2 = pack_arg(
+        b"SI.VisualScripting.EnumVisualArg`1[FM.Graphics.GraphicsUtils+ResourceType]",
+        struct.pack("<I", resource_type),
+    )
+    a3 = pack_arg(b"SI.VisualScripting.StringVisualArg", bytes([1, len(kt_b)]) + kt_b)
+    a4 = pack_arg(b"SI.VisualScripting.BooleanVisualArg", bytes([1 if use_default else 0]))
+    return list(bytes([4]) + a1 + a2 + a3 + a4)
 
 
 def build_int_eq_style_args(binding_path: str, eq_val: int, true_class: str, false_class: str = "") -> list[int]:
@@ -306,6 +382,7 @@ def main() -> None:
     tpl_sitext = None
     tpl_stylesetter = None
     tpl_switch = None
+    tpl_siimage = None
 
     objs = {}
     trees = {}
@@ -314,7 +391,7 @@ def main() -> None:
     for obj in env.objects:
         if obj.type.name != "MonoBehaviour":
             continue
-        if obj.path_id in (PID_SECNAV, PID_PITCH_SINGLE, PID_PITCH_HEADER):
+        if obj.path_id in (PID_SECNAV, PID_PITCH_SINGLE, PID_PITCH_HEADER, PID_PORTAL_ADAPTIVE):
             objs[obj.path_id] = obj
             orig_raws[obj.path_id] = bytes(obj.get_raw_data())
             trees[obj.path_id] = obj.read_typetree()
@@ -329,6 +406,7 @@ def main() -> None:
             or tpl_sitext is None
             or tpl_stylesetter is None
             or tpl_switch is None
+            or tpl_siimage is None
         ):
             if any(
                 k in raw
@@ -337,6 +415,7 @@ def main() -> None:
                     b"GoOnHolidayWidget",
                     b"Label/UxmlSerializedData",
                     b"TacticalPlannerCollapsablePitchesSingle",
+                    b"SIImage/UxmlSerializedData",
                 )
             ):
                 try:
@@ -364,8 +443,10 @@ def main() -> None:
                         tpl_stylesetter = copy.deepcopy(r)
                     elif cls == "BindableSwitchElement/UxmlSerializedData" and tpl_switch is None:
                         tpl_switch = copy.deepcopy(r)
+                    elif cls == "SIImage/UxmlSerializedData" and tpl_siimage is None:
+                        tpl_siimage = copy.deepcopy(r)
 
-    assert len(objs) == 3, f"Missing target VTAs: found {list(objs.keys())}"
+    assert len(objs) == 4, f"Missing target VTAs: found {list(objs.keys())}"
     assert all(
         x is not None
         for x in (
@@ -378,6 +459,7 @@ def main() -> None:
             tpl_sitext,
             tpl_stylesetter,
             tpl_switch,
+            tpl_siimage,
         )
     )
 
@@ -772,7 +854,315 @@ def main() -> None:
     objs[PID_PITCH_HEADER].save_typetree(t_ph)
 
     # =========================================================================
-    # 4. Save bundle in memory, reload via UnityPy to verify 100% integrity & emit delta
+    # VTA 4: PortalAdaptiveContentBlock — Clean-Room Retro FEA TV + News/Table
+    # =========================================================================
+    t_pa = trees[PID_PORTAL_ADAPTIVE]
+    pa_refs = t_pa["references"]["RefIds"]
+    pa_by_rid = {r["rid"]: r for r in pa_refs}
+
+    # Register MatchPreviewCardHeader & CompetitionSiteFixturesTile_4x6 in m_Usings (Addressables GUIDs from vanilla)
+    if not any(u.get("alias") == "MatchPreviewCardHeader" for u in t_pa["m_Usings"]):
+        t_pa["m_Usings"].append({
+            "alias": "MatchPreviewCardHeader",
+            "path": "e5a1489ba47a2a8458e1e395882462a8",
+            "asset": {"m_FileID": 0, "m_PathID": 0},
+        })
+    if not any(u.get("alias") == "CompetitionSiteFixturesTile_4x6" for u in t_pa["m_Usings"]):
+        t_pa["m_Usings"].append({
+            "alias": "CompetitionSiteFixturesTile_4x6",
+            "path": "9851305a2eb81b94babe789da041ef4a",
+            "asset": {"m_FileID": 0, "m_PathID": 0},
+        })
+
+    # Extract clean VisualElement/UxmlSerializedData & TemplateContainer/UxmlSerializedData from vanilla PortalAdaptiveContentBlock
+    tpl_ve = copy.deepcopy(pa_by_rid[pa_by_rid[1008]["data"]["m_SerializedData"]["rid"]])
+    tpl_tmpl_el = copy.deepcopy(pa_by_rid[1076])
+    tpl_tmpl_data = copy.deepcopy(pa_by_rid[pa_by_rid[1076]["data"]["m_SerializedData"]["rid"]])
+
+    # 1) Remove News ([1020]) & FixtureSchedule ([1021] EmployedOnly) from LHS ([1016]);
+    #    League Fixtures (CompetitionSiteFixturesTile_4x6 bound to `comp`) will be placed in LHS below.
+    pa_by_rid[1016]["data"]["m_Children"] = []
+    # 2) Remove PlayerStats ([1045]) from Employed ([1032]) so LeagueTable fills bottom-right
+    pa_by_rid[1032]["data"]["m_Children"] = [
+        c for c in pa_by_rid[1032]["data"]["m_Children"] if c["rid"] != 1045
+    ]
+    # 3) Clear hardcoded 600px inline height on LeagueTable ([1065])
+    pa_by_rid[1065]["data"]["m_RuleIndex"] = -1
+
+    # 4) Turn [1008] into vertical stage (.hm-portal-stage) and tag [1014] as .hm-portal-bottom-row
+    pa_by_rid[1008]["data"]["m_Classes"] = ["hm-portal-stage"]
+    if "hm-portal-bottom-row" not in pa_by_rid[1014]["data"]["m_Classes"]:
+        pa_by_rid[1014]["data"]["m_Classes"].append("hm-portal-bottom-row")
+
+    def make_ve_pair(
+        rid_el: int,
+        rid_data: int,
+        parent_rid: int,
+        elem_id: int,
+        name: str,
+        classes: list[str],
+        children: list[int],
+        ignore_picking: bool = False,
+    ):
+        el = make_ve_asset(
+            rid_el, parent_rid, elem_id, "UnityEngine.UIElements.VisualElement", classes, rid_data, children
+        )
+        data = copy.deepcopy(tpl_ve)
+        data["rid"] = rid_data
+        d = data["data"]
+        d["uxmlAssetId"] = elem_id
+        d["name"] = name
+        d["name_UxmlAttributeFlags"] = 1 if name else 0
+        d["pickingMode"] = 1 if ignore_picking else 0
+        d["pickingMode_UxmlAttributeFlags"] = 1 if ignore_picking else 0
+        return el, data
+
+    pa_rid = max(r["rid"] for r in pa_refs) + 20
+    pa_new: list[dict] = []
+
+    def alloc2() -> tuple[int, int]:
+        nonlocal pa_rid
+        a, b = pa_rid, pa_rid + 1
+        pa_rid += 2
+        return a, b
+
+    r_stage_el, r_stage_dt = alloc2()
+    r_shell_el, r_shell_dt = alloc2()
+    r_clip_el, r_clip_dt = alloc2()
+    r_fix_remap_el, r_fix_remap_dt = alloc2()
+    r_fix_sw_el, r_fix_sw_dt = alloc2()
+    r_standby_el, r_standby_dt = alloc2()
+    r_standby_lbl_el, r_standby_lbl_dt = alloc2()
+    r_match_el, r_match_dt = alloc2()
+    r_stad_remap_el, r_stad_remap_dt = alloc2()
+    r_stad_img_el, r_stad_img_dt = alloc2()
+    r_card_el, r_card_dt = alloc2()
+    r_bug_anc_el, r_bug_anc_dt = alloc2()
+    r_club_remap_el, r_club_remap_dt = alloc2()
+    r_bug_logo_el, r_bug_logo_dt = alloc2()
+    r_bezel_el, r_bezel_dt = alloc2()
+    r_lfix_el, r_lfix_dt = alloc2()
+
+    # Chain 22 native SIStyleSetters for club TV channel corner bugs (hm_club.UniqueId == <uid>)
+    first_setter_rid = pa_rid
+    setter_parent = r_club_remap_el
+    setter_chain: list[dict] = []
+    for idx_ch, (slug, club_uid) in enumerate(TV_CHANNEL_CLUBS):
+        s_el_rid, s_dt_rid = alloc2()
+        next_child_rid = pa_rid if idx_ch < len(TV_CHANNEL_CLUBS) - 1 else r_bug_logo_el
+        eid = 710275100 + idx_ch
+        s_el = make_ve_asset(
+            s_el_rid,
+            setter_parent,
+            eid,
+            "SI.Bindable.SIStyleSetter",
+            ["hm-tv-bug-setter"],
+            s_dt_rid,
+            [next_child_rid],
+        )
+        s_dt = copy.deepcopy(tpl_stylesetter)
+        s_dt["rid"] = s_dt_rid
+        sd = s_dt["data"]
+        sd["uxmlAssetId"] = eid
+        sd["name"] = f"hm-tv-setter-{slug}"
+        sd["name_UxmlAttributeFlags"] = 1
+        sd["pickingMode"] = 1
+        sd["pickingMode_UxmlAttributeFlags"] = 1
+        sd["BindFunction"] = {
+            "m_target": {"m_guid": "140747f179a528b4b9e2447e9eb7122f"},
+            "m_inputs": {
+                "m_variable": {
+                    "m_argumentBytes": build_int_eq_style_args(
+                        "hm_club.UniqueId", club_uid, f"hm-tv-ch-{slug}", ""
+                    )
+                }
+            },
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        }
+        sd["BindFunction_UxmlAttributeFlags"] = 1
+        setter_chain.extend([s_el, s_dt])
+        setter_parent = s_el_rid
+
+    # Assemble FEA TV tree
+    pa_new.extend(make_ve_pair(r_stage_el, r_stage_dt, 1008, 710275001, "hm-portal-tv-stage", ["hm-portal-tv-stage"], [r_shell_el]))
+    pa_new.extend(make_ve_pair(r_shell_el, r_shell_dt, r_stage_el, 710275002, "hm-fea-tv-shell", ["hm-fea-tv-shell"], [r_clip_el, r_bezel_el]))
+    pa_new.extend(make_ve_pair(r_clip_el, r_clip_dt, r_shell_el, 710275003, "hm-fea-tv-screen-clip", ["hm-fea-tv-screen-clip"], [r_fix_remap_el, r_bug_anc_el]))
+
+    # Fixture BindingRemapper (fixture -> team.NextFixture, type 1718188148)
+    fr_el = make_ve_asset(
+        r_fix_remap_el, r_clip_el, 710275004, "SI.Bindable.BindingRemapper", ["hm-fea-tv-remapper"], r_fix_remap_dt, [r_fix_sw_el]
+    )
+    fr_dt = copy.deepcopy(tpl_remapper)
+    fr_dt["rid"] = r_fix_remap_dt
+    fr_dt["data"]["uxmlAssetId"] = 710275004
+    fr_dt["data"]["name"] = "hm-tv-fixture-remapper"
+    fr_dt["data"]["name_UxmlAttributeFlags"] = 1
+    fr_dt["data"]["Mappings"] = [{
+        "m_serialisedType": 0,
+        "from": "fixture",
+        "to": {"m_path": "team.NextFixture"},
+        "type": {"id": 1718188148},
+    }]
+    fr_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+    pa_new.extend([fr_el, fr_dt])
+
+    # Fixture BindableSwitchElement (0 = NoFixture standby, 1 = MatchPreviewCardHeader)
+    fsw_el = make_ve_asset(
+        r_fix_sw_el, r_fix_remap_el, 710275005, "SI.Bindable.BindableSwitchElement", ["hm-fea-tv-switch"], r_fix_sw_dt, [r_standby_el, r_match_el]
+    )
+    fsw_dt = copy.deepcopy(tpl_switch)
+    fsw_dt["rid"] = r_fix_sw_dt
+    fswd = fsw_dt["data"]
+    fswd["uxmlAssetId"] = 710275005
+    fswd["name"] = "hm-tv-fixture-switch"
+    fswd["name_UxmlAttributeFlags"] = 1
+    fswd["AlwaysInstantiate"] = 0
+    fswd["VisibilityType"] = 0
+    fswd["BindDirectAsMask"] = 0
+    fswd["InvertDirectBinding"] = 0
+    fswd["Binding"] = {
+        "m_kind": 1,
+        "m_direct": {"Path": {"m_path": "fixture"}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": ""},
+            "m_inputs": {"m_variable": {"m_argumentBytes": []}},
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    fswd["Binding_UxmlAttributeFlags"] = 1
+    pa_new.extend([fsw_el, fsw_dt])
+
+    # Standby child (when no upcoming fixture / unemployed)
+    pa_new.extend(make_ve_pair(r_standby_el, r_standby_dt, r_fix_sw_el, 710275006, "hm-fea-tv-standby", ["hm-fea-tv-standby"], [r_standby_lbl_el]))
+    pa_new.extend(make_label_pair(r_standby_lbl_el, r_standby_lbl_dt, r_standby_el, 710275007, "FEA BROADCAST · CH 27", ["hm-fea-tv-standby-label"]))
+
+    # Match child: Live Stadium Photo SIImage (behind) + native MatchPreviewCardHeader (foreground)
+    pa_new.extend(make_ve_pair(r_match_el, r_match_dt, r_fix_sw_el, 710275008, "hm-fea-tv-match", ["hm-fea-tv-match"], [r_stad_remap_el, r_card_el]))
+
+    # Live match-venue stadium background via DynamicReferenceToAddressableID -> graphics/pictures/team/<home_id>/kits/hmstadium
+    sr_el = make_ve_asset(
+        r_stad_remap_el, r_match_el, 710275014, "SI.Bindable.BindingRemapper", ["hm-fea-tv-stadium-wrap"], r_stad_remap_dt, [r_stad_img_el]
+    )
+    sr_dt = copy.deepcopy(tpl_remapper)
+    sr_dt["rid"] = r_stad_remap_dt
+    sr_dt["data"]["uxmlAssetId"] = 710275014
+    sr_dt["data"]["name"] = "hm-tv-stadium-remapper"
+    sr_dt["data"]["name_UxmlAttributeFlags"] = 1
+    sr_dt["data"]["pickingMode"] = 1
+    sr_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+    sr_dt["data"]["Mappings"] = [{
+        "m_serialisedType": 0,
+        "from": "hm_home",
+        "to": {"m_path": "fixture.HomeTeam"},
+        "type": {"id": 1145176088},
+    }]
+    sr_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+
+    si_el = make_ve_asset(
+        r_stad_img_el, r_stad_remap_el, 710275015, "SI.Bindable.SIImage", ["hm-fea-tv-stadium-bg"], r_stad_img_dt, []
+    )
+    si_dt = copy.deepcopy(tpl_siimage)
+    si_dt["rid"] = r_stad_img_dt
+    sid = si_dt["data"]
+    sid["uxmlAssetId"] = 710275015
+    sid["name"] = "hm-fea-tv-stadium-bg"
+    sid["name_UxmlAttributeFlags"] = 1
+    sid["pickingMode"] = 1
+    sid["pickingMode_UxmlAttributeFlags"] = 1
+    if "source" in sid:
+        sid["source"] = {"m_FileID": 0, "m_PathID": 0}
+        sid["source_UxmlAttributeFlags"] = 0
+    sid["Binding"] = {
+        "m_kind": 2,
+        "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
+        "m_visualFunction": {
+            "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+            "m_inputs": {
+                "m_variable": {
+                    "m_argumentBytes": build_dyn_kit_image_args("hm_home.KitHome", 6, "hmstadium", False)
+                }
+            },
+            "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+        },
+    }
+    sid["Binding_UxmlAttributeFlags"] = 1
+    pa_new.extend([sr_el, sr_dt, si_el, si_dt])
+
+    card_el = copy.deepcopy(tpl_tmpl_el)
+    card_el["rid"] = r_card_el
+    card_el["data"]["m_Id"] = 710275009
+    card_el["data"]["m_Parent"] = {"rid": r_match_el}
+    card_el["data"]["m_Children"] = []
+    card_el["data"]["m_RuleIndex"] = -1
+    card_el["data"]["m_Classes"] = ["hm-fea-tv-card"]
+    card_el["data"]["m_SerializedData"] = {"rid": r_card_dt}
+    card_el["data"]["m_TemplateAlias"] = "MatchPreviewCardHeader"
+    card_dt = copy.deepcopy(tpl_tmpl_data)
+    card_dt["rid"] = r_card_dt
+    card_dt["data"]["uxmlAssetId"] = 710275009
+    card_dt["data"]["name"] = "hm-fea-tv-card"
+    card_dt["data"]["name_UxmlAttributeFlags"] = 1
+    card_dt["data"]["pickingMode"] = 0
+    card_dt["data"]["pickingMode_UxmlAttributeFlags"] = 0
+    card_dt["data"]["templateId"] = "MatchPreviewCardHeader"
+    card_dt["data"]["templateId_UxmlAttributeFlags"] = 1
+    pa_new.extend([card_el, card_dt])
+
+    # Top-left Club Broadcast TV Bug overlay (hm_club -> human.club -> 22 SIStyleSetters -> .hm-tv-bug-logo)
+    pa_new.extend(make_ve_pair(r_bug_anc_el, r_bug_anc_dt, r_clip_el, 710275010, "hm-tv-bug-anchor", ["hm-tv-bug-anchor"], [r_club_remap_el], ignore_picking=True))
+    cr_el = make_ve_asset(
+        r_club_remap_el, r_bug_anc_el, 710275011, "SI.Bindable.BindingRemapper", ["hm-tv-bug-setter"], r_club_remap_dt, [first_setter_rid]
+    )
+    cr_dt = copy.deepcopy(tpl_remapper)
+    cr_dt["rid"] = r_club_remap_dt
+    cr_dt["data"]["uxmlAssetId"] = 710275011
+    cr_dt["data"]["name"] = "hm-tv-club-remapper"
+    cr_dt["data"]["name_UxmlAttributeFlags"] = 1
+    cr_dt["data"]["pickingMode"] = 1
+    cr_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+    cr_dt["data"]["Mappings"] = [{
+        "m_serialisedType": 0,
+        "from": "hm_club",
+        "to": {"m_path": "human.club"},
+        "type": {"id": 1145176067},
+    }]
+    cr_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+    pa_new.extend([cr_el, cr_dt])
+    pa_new.extend(setter_chain)
+    pa_new.extend(make_ve_pair(r_bug_logo_el, r_bug_logo_dt, setter_parent, 710275012, "hm-tv-bug-logo", ["hm-tv-bug-logo"], [], ignore_picking=True))
+
+    # Retro CRT Bezel Frame Overlay (click-through)
+    pa_new.extend(make_ve_pair(r_bezel_el, r_bezel_dt, r_shell_el, 710275013, "hm-fea-tv-bezel", ["hm-fea-tv-bezel"], [], ignore_picking=True))
+
+    # League Fixtures widget in bottom-left LHS ([1016]), bound automatically to `comp` (synced with League Table dropdown!)
+    lfix_el = copy.deepcopy(tpl_tmpl_el)
+    lfix_el["rid"] = r_lfix_el
+    lfix_el["data"]["m_Id"] = 710275016
+    lfix_el["data"]["m_Parent"] = {"rid": 1016}
+    lfix_el["data"]["m_Children"] = []
+    lfix_el["data"]["m_RuleIndex"] = -1
+    lfix_el["data"]["m_Classes"] = ["hm-portal-league-fixtures"]
+    lfix_el["data"]["m_SerializedData"] = {"rid": r_lfix_dt}
+    lfix_el["data"]["m_TemplateAlias"] = "CompetitionSiteFixturesTile_4x6"
+    lfix_dt = copy.deepcopy(tpl_tmpl_data)
+    lfix_dt["rid"] = r_lfix_dt
+    lfix_dt["data"]["uxmlAssetId"] = 710275016
+    lfix_dt["data"]["name"] = "hm-portal-league-fixtures"
+    lfix_dt["data"]["name_UxmlAttributeFlags"] = 1
+    lfix_dt["data"]["pickingMode"] = 0
+    lfix_dt["data"]["pickingMode_UxmlAttributeFlags"] = 0
+    lfix_dt["data"]["templateId"] = "CompetitionSiteFixturesTile_4x6"
+    lfix_dt["data"]["templateId_UxmlAttributeFlags"] = 1
+    pa_new.extend([lfix_el, lfix_dt])
+    pa_by_rid[1016]["data"]["m_Children"] = [{"rid": r_lfix_el}]
+
+    # Insert FEA TV Stage at index 0 of [1008] (above [1014] bottom row)
+    pa_by_rid[1008]["data"]["m_Children"].insert(0, {"rid": r_stage_el})
+    pa_refs.extend(pa_new)
+    objs[PID_PORTAL_ADAPTIVE].save_typetree(t_pa)
+
+    # =========================================================================
+    # 4. Save gameworld bundle in memory, reload via UnityPy & build deltas
     # =========================================================================
     patched_bundle_bytes = env.file.save(packer="lz4")
     verify_env = UnityPy.load(patched_bundle_bytes)
@@ -780,8 +1170,9 @@ def main() -> None:
         (PID_SECNAV, "SecondaryNavigationBar"),
         (PID_PITCH_SINGLE, "TacticalPlannerCollapsablePitchesSingle"),
         (PID_PITCH_HEADER, "TacticalPlannerTeamShapePitchHeader"),
+        (PID_PORTAL_ADAPTIVE, "PortalAdaptiveContentBlock"),
     ]
-    patches_out = []
+    gameworld_patches = []
     total_inserted = 0
 
     for pid, expected_name in target_meta:
@@ -795,7 +1186,7 @@ def main() -> None:
         assert vt["m_Name"] == expected_name
         patched_raw = bytes(found.get_raw_data())
         orig_raw = orig_raws[pid]
-        assert len(patched_raw) > len(orig_raw), f"{expected_name} size did not grow"
+        assert patched_raw != orig_raw, f"{expected_name} did not change"
         ops = make_delta(orig_raw, patched_raw)
         assert apply_delta(orig_raw, ops) == patched_raw, f"Delta verification failed for {expected_name}"
         ins = sum(len(base64.b64decode(o["data"])) for o in ops if o["op"] == "insert")
@@ -803,7 +1194,451 @@ def main() -> None:
         orig_sha = hashlib.sha256(orig_raw).hexdigest()
         patched_sha = hashlib.sha256(patched_raw).hexdigest()
         print(f"[OK] {expected_name}: {len(orig_raw)} -> {len(patched_raw)} bytes (+{ins} inserted bytes, {len(ops)} ops)")
-        patches_out.append({
+        gameworld_patches.append({
+            "assetName": expected_name,
+            "pathId": pid,
+            "originalSha256": orig_sha,
+            "patchedSha256": patched_sha,
+            "originalSize": len(orig_raw),
+            "patchedSize": len(patched_raw),
+            "ops": ops,
+        })
+
+    # =========================================================================
+    # 5. Bundle 2: ui-tileslayouts_assets_all.bundle — Portal-Medium & Portal-Small
+    #    Keeps Messages on the left (as requested!) + Right Column intact,
+    #    replaces FixtureSchedule on Medium/Small with TransferBudget & WageBudget.
+    #    Portal-Large (Messages 0..6, PortalAdaptiveContent 6..16, Right Col 16..20)
+    #    stays clean with Messages on the left!
+    # =========================================================================
+    if not VANILLA_TILES_BUNDLE.is_file():
+        raise SystemExit(f"Vanilla FM27 tiles bundle not found: {VANILLA_TILES_BUNDLE}")
+
+    env_tiles = UnityPy.load(str(VANILLA_TILES_BUNDLE))
+    tile_pids = (
+        PID_PORTAL_LARGE,
+        PID_PORTAL_MEDIUM,
+        PID_PORTAL_SMALL,
+        PID_CAL_FIX_LARGE,
+        PID_CAL_FIX_STANDARD,
+        PID_CAL_FIX_SMALL,
+    )
+    t_objs = {}
+    t_orig_raws = {}
+    t_trees = {}
+    for obj in env_tiles.objects:
+        if obj.type.name == "MonoBehaviour" and obj.path_id in tile_pids:
+            t_objs[obj.path_id] = obj
+            t_orig_raws[obj.path_id] = bytes(obj.get_raw_data())
+            t_trees[obj.path_id] = obj.read_typetree()
+    assert len(t_objs) == len(tile_pids), f"Missing tile compositions: found {list(t_objs.keys())}"
+
+    pl_comps = t_trees[PID_PORTAL_LARGE]["m_gridComponents"]
+    tpl_transfer = copy.deepcopy(next(c for c in pl_comps if c["m_elementID"] == "TransferBudget"))
+    tpl_wage = copy.deepcopy(next(c for c in pl_comps if c["m_elementID"] == "WageBudget"))
+
+    # Portal-Medium (16x8): keep Messages (0,0,4x8) & PortalAdaptiveContent (4,0,8x8),
+    # replace FixtureSchedule (12,4,4x4) with TransferBudget (12,4,4x2) + WageBudget (12,6,4x2)
+    new_pm = [c for c in t_trees[PID_PORTAL_MEDIUM]["m_gridComponents"] if c["m_elementID"] != "FixtureSchedule"]
+    tb_med = copy.deepcopy(tpl_transfer)
+    tb_med["m_location"] = {"x": 12, "y": 4, "width": 4, "height": 2}
+    tb_med["m_features"] = 0
+    wb_med = copy.deepcopy(tpl_wage)
+    wb_med["m_location"] = {"x": 12, "y": 6, "width": 4, "height": 2}
+    wb_med["m_features"] = 0
+    new_pm.extend([tb_med, wb_med])
+    t_trees[PID_PORTAL_MEDIUM]["m_gridComponents"] = new_pm
+    t_objs[PID_PORTAL_MEDIUM].save_typetree(t_trees[PID_PORTAL_MEDIUM])
+
+    # Portal-Small (12x8): keep Messages (0,0,4x8) & PortalAdaptiveContent (4,0,4x8),
+    # replace FixtureSchedule (8,4,4x4) with TransferBudget (8,4,4x2) + WageBudget (8,6,4x2)
+    new_ps = [c for c in t_trees[PID_PORTAL_SMALL]["m_gridComponents"] if c["m_elementID"] != "FixtureSchedule"]
+    tb_sm = copy.deepcopy(tpl_transfer)
+    tb_sm["m_location"] = {"x": 8, "y": 4, "width": 4, "height": 2}
+    tb_sm["m_features"] = 0
+    wb_sm = copy.deepcopy(tpl_wage)
+    wb_sm["m_location"] = {"x": 8, "y": 6, "width": 4, "height": 2}
+    wb_sm["m_features"] = 0
+    new_ps.extend([tb_sm, wb_sm])
+    t_trees[PID_PORTAL_SMALL]["m_gridComponents"] = new_ps
+    t_objs[PID_PORTAL_SMALL].save_typetree(t_trees[PID_PORTAL_SMALL])
+
+    # Calendar -> Fixtures Left/Right Swap (Large 20x9, Standard 16x7, Small 12x7):
+    # Move Selected Match / Compact Square FEA TV column to LEFT, Fixtures table to RIGHT.
+    cal_swaps = {
+        PID_CAL_FIX_LARGE: {
+            "FixtureTeamBody": {"x": 0, "y": 0, "width": 6, "height": 7},
+            "PreviousMeetings": {"x": 0, "y": 7, "width": 4, "height": 2},
+            "MatchReport": {"x": 4, "y": 7, "width": 2, "height": 2},
+            "CalendarFixtures": {"x": 6, "y": 0, "width": 14, "height": 9},
+        },
+        PID_CAL_FIX_STANDARD: {
+            "FixtureTeamBody": {"x": 0, "y": 0, "width": 4, "height": 5},
+            "PreviousMeetings": {"x": 0, "y": 5, "width": 2, "height": 2},
+            "MatchReport": {"x": 2, "y": 5, "width": 2, "height": 2},
+            "CalendarFixtures": {"x": 4, "y": 0, "width": 12, "height": 7},
+        },
+        PID_CAL_FIX_SMALL: {
+            "FixtureTeamBody": {"x": 0, "y": 0, "width": 4, "height": 5},
+            "PreviousMeetings": {"x": 0, "y": 5, "width": 2, "height": 2},
+            "MatchReport": {"x": 2, "y": 5, "width": 2, "height": 2},
+            "CalendarFixtures": {"x": 4, "y": 0, "width": 8, "height": 7},
+        },
+    }
+    for pid, locs in cal_swaps.items():
+        for comp in t_trees[pid]["m_gridComponents"]:
+            eid = comp["m_elementID"]
+            if eid in locs:
+                comp["m_location"] = locs[eid]
+        t_objs[pid].save_typetree(t_trees[pid])
+
+    patched_tiles_bytes = env_tiles.file.save(packer="lz4")
+    verify_tiles = UnityPy.load(patched_tiles_bytes)
+    tiles_meta = [
+        (PID_PORTAL_MEDIUM, "Portal-Medium"),
+        (PID_PORTAL_SMALL, "Portal-Small"),
+        (PID_CAL_FIX_LARGE, "CalendarToolFixturesGridComposition-Large"),
+        (PID_CAL_FIX_STANDARD, "CalendarToolFixturesGridComposition-Standard"),
+        (PID_CAL_FIX_SMALL, "CalendarToolFixturesGridComposition-Small"),
+    ]
+    tiles_patches = []
+    for pid, expected_name in tiles_meta:
+        found = next((o for o in verify_tiles.objects if o.type.name == "MonoBehaviour" and o.path_id == pid), None)
+        assert found is not None, f"Reload missing {expected_name}"
+        vt = found.read_typetree()
+        assert vt["m_Name"] == expected_name
+        patched_raw = bytes(found.get_raw_data())
+        orig_raw = t_orig_raws[pid]
+        assert patched_raw != orig_raw, f"{expected_name} did not change"
+        ops = make_delta(orig_raw, patched_raw)
+        assert apply_delta(orig_raw, ops) == patched_raw, f"Delta verification failed for {expected_name}"
+        ins = sum(len(base64.b64decode(o["data"])) for o in ops if o["op"] == "insert")
+        total_inserted += ins
+        orig_sha = hashlib.sha256(orig_raw).hexdigest()
+        patched_sha = hashlib.sha256(patched_raw).hexdigest()
+        print(f"[OK] {expected_name}: {len(orig_raw)} -> {len(patched_raw)} bytes (+{ins} inserted bytes, {len(ops)} ops)")
+        tiles_patches.append({
+            "assetName": expected_name,
+            "pathId": pid,
+            "originalSha256": orig_sha,
+            "patchedSha256": patched_sha,
+            "originalSize": len(orig_raw),
+            "patchedSize": len(patched_raw),
+            "ops": ops,
+        })
+
+    # =========================================================================
+    # 6. Bundle 3: ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle
+    #    CalendarFixtureCard_MaxRes & CalendarFixtureCard_MinRes:
+    #    Wrap [1007] Header inside Compact Square Retro CRT FEA TV with:
+    #      - Live match-venue stadium photo (hm_home -> fixture.HomeTeam)
+    #      - 22 real official club TV logos at top-left (empty for other clubs)
+    #      - Compact square bezel overlay (assets/fea-tv-frame-compact.png)
+    # =========================================================================
+    if not VANILLA_GLOBAL_BUNDLE.is_file():
+        raise SystemExit(f"Vanilla FM27 global VTA bundle not found: {VANILLA_GLOBAL_BUNDLE}")
+
+    env_glob = UnityPy.load(str(VANILLA_GLOBAL_BUNDLE))
+    g_objs = {}
+    g_orig_raws = {}
+    g_trees = {}
+    for obj in env_glob.objects:
+        if obj.type.name == "MonoBehaviour" and obj.path_id in (
+            PID_CAL_CARD_MAX,
+            PID_CAL_CARD_MIN,
+            PID_GLOBAL_TEMPLATES,
+        ):
+            g_objs[obj.path_id] = obj
+            g_orig_raws[obj.path_id] = bytes(obj.get_raw_data())
+            g_trees[obj.path_id] = obj.read_typetree()
+
+    assert PID_CAL_CARD_MAX in g_objs and PID_CAL_CARD_MIN in g_objs and PID_GLOBAL_TEMPLATES in g_objs
+
+    g_tpl_refs = g_trees[PID_GLOBAL_TEMPLATES]["references"]["RefIds"]
+    g_tpl_remapper = copy.deepcopy(
+        next(r for r in g_tpl_refs if r["type"]["class"] == "BindingRemapper/UxmlSerializedData")
+    )
+    g_tpl_stylesetter = copy.deepcopy(
+        next(r for r in g_tpl_refs if r["type"]["class"] == "SIStyleSetter/UxmlSerializedData")
+    )
+    g_tpl_siimage = copy.deepcopy(
+        next(r for r in g_tpl_refs if r["type"]["class"] == "SIImage/UxmlSerializedData")
+    )
+
+    def patch_calendar_card_tv(tt: dict, id_base: int) -> None:
+        refs = tt["references"]["RefIds"]
+        by_rid = {r["rid"]: r for r in refs}
+        header_el = by_rid[1007]
+        tpl_ve = copy.deepcopy(by_rid[header_el["data"]["m_SerializedData"]["rid"]])
+
+        # Add compact TV stage class to [1007] Header
+        if "hm-cal-tv-stage" not in header_el["data"]["m_Classes"]:
+            header_el["data"]["m_Classes"].append("hm-cal-tv-stage")
+
+        orig_header_kids = [c["rid"] for c in header_el["data"]["m_Children"]]
+        assert len(orig_header_kids) == 2, f"Expected [Background, Content], got {orig_header_kids}"
+
+        next_rid = max(r["rid"] for r in refs) + 20
+        added: list[dict] = []
+
+        def alloc2() -> tuple[int, int]:
+            nonlocal next_rid
+            a, b = next_rid, next_rid + 1
+            next_rid += 2
+            return a, b
+
+        def make_ve_pair_g(
+            el_rid: int,
+            dt_rid: int,
+            parent_rid: int,
+            elem_id: int,
+            name: str,
+            classes: list[str],
+            children: list[int],
+            ignore_picking: bool = False,
+        ) -> list[dict]:
+            el = make_ve_asset(
+                el_rid, parent_rid, elem_id, "UnityEngine.UIElements.VisualElement", classes, dt_rid, children
+            )
+            dt = copy.deepcopy(tpl_ve)
+            dt["rid"] = dt_rid
+            d = dt["data"]
+            d["uxmlAssetId"] = elem_id
+            d["name"] = name
+            d["name_UxmlAttributeFlags"] = 1
+            d["pickingMode"] = 1 if ignore_picking else 0
+            d["pickingMode_UxmlAttributeFlags"] = 1 if ignore_picking else 0
+            return [el, dt]
+
+        r_shell_el, r_shell_dt = alloc2()
+        r_clip_el, r_clip_dt = alloc2()
+        r_stad_remap_el, r_stad_remap_dt = alloc2()
+        r_stad_img_el, r_stad_img_dt = alloc2()
+        r_bug_anc_el, r_bug_anc_dt = alloc2()
+        r_club_remap_el, r_club_remap_dt = alloc2()
+        r_bug_logo_el, r_bug_logo_dt = alloc2()
+        r_bezel_el, r_bezel_dt = alloc2()
+
+        # 22 chained SIStyleSetters for official club TV logos
+        first_setter_rid = next_rid
+        setter_parent = r_club_remap_el
+        setter_chain: list[dict] = []
+        for idx_ch, (slug, club_uid) in enumerate(TV_CHANNEL_CLUBS):
+            s_el_rid, s_dt_rid = alloc2()
+            next_child_rid = next_rid if idx_ch < len(TV_CHANNEL_CLUBS) - 1 else r_bug_logo_el
+            eid = id_base + 100 + idx_ch
+            s_el = make_ve_asset(
+                s_el_rid,
+                setter_parent,
+                eid,
+                "SI.Bindable.SIStyleSetter",
+                ["hm-tv-bug-setter"],
+                s_dt_rid,
+                [next_child_rid],
+            )
+            s_dt = copy.deepcopy(g_tpl_stylesetter)
+            s_dt["rid"] = s_dt_rid
+            sd = s_dt["data"]
+            sd["uxmlAssetId"] = eid
+            sd["name"] = f"hm-cal-tv-setter-{slug}"
+            sd["name_UxmlAttributeFlags"] = 1
+            sd["pickingMode"] = 1
+            sd["pickingMode_UxmlAttributeFlags"] = 1
+            sd["BindFunction"] = {
+                "m_target": {"m_guid": "140747f179a528b4b9e2447e9eb7122f"},
+                "m_inputs": {
+                    "m_variable": {
+                        "m_argumentBytes": build_int_eq_style_args(
+                            "hm_club.UniqueId", club_uid, f"hm-tv-ch-{slug}", ""
+                        )
+                    }
+                },
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            }
+            sd["BindFunction_UxmlAttributeFlags"] = 1
+            setter_chain.extend([s_el, s_dt])
+            setter_parent = s_el_rid
+
+        # Reparent original [Background, Content] under r_clip_el
+        for krid in orig_header_kids:
+            by_rid[krid]["data"]["m_Parent"] = {"rid": r_clip_el}
+
+        # Build compact square FEA TV shell
+        added.extend(
+            make_ve_pair_g(
+                r_shell_el, r_shell_dt, 1007, id_base + 1, "hm-cal-tv-shell", ["hm-cal-tv-shell"], [r_clip_el, r_bezel_el]
+            )
+        )
+        added.extend(
+            make_ve_pair_g(
+                r_clip_el,
+                r_clip_dt,
+                r_shell_el,
+                id_base + 2,
+                "hm-cal-tv-screen-clip",
+                ["hm-cal-tv-screen-clip"],
+                [r_stad_remap_el, orig_header_kids[0], orig_header_kids[1], r_bug_anc_el],
+            )
+        )
+
+        # Live match-venue stadium background (hm_home -> fixture.HomeTeam)
+        sr_el = make_ve_asset(
+            r_stad_remap_el,
+            r_clip_el,
+            id_base + 3,
+            "SI.Bindable.BindingRemapper",
+            ["hm-fea-tv-stadium-wrap"],
+            r_stad_remap_dt,
+            [r_stad_img_el],
+        )
+        sr_dt = copy.deepcopy(g_tpl_remapper)
+        sr_dt["rid"] = r_stad_remap_dt
+        sr_dt["data"]["uxmlAssetId"] = id_base + 3
+        sr_dt["data"]["name"] = "hm-cal-tv-stadium-remapper"
+        sr_dt["data"]["name_UxmlAttributeFlags"] = 1
+        sr_dt["data"]["pickingMode"] = 1
+        sr_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+        sr_dt["data"]["Mappings"] = [{
+            "m_serialisedType": 0,
+            "from": "hm_home",
+            "to": {"m_path": "fixture.HomeTeam"},
+            "type": {"id": 1145176088},
+        }]
+        sr_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+
+        si_el = make_ve_asset(
+            r_stad_img_el,
+            r_stad_remap_el,
+            id_base + 4,
+            "SI.Bindable.SIImage",
+            ["hm-fea-tv-stadium-bg"],
+            r_stad_img_dt,
+            [],
+        )
+        si_dt = copy.deepcopy(g_tpl_siimage)
+        si_dt["rid"] = r_stad_img_dt
+        sid = si_dt["data"]
+        sid["uxmlAssetId"] = id_base + 4
+        sid["name"] = "hm-cal-tv-stadium-bg"
+        sid["name_UxmlAttributeFlags"] = 1
+        sid["pickingMode"] = 1
+        sid["pickingMode_UxmlAttributeFlags"] = 1
+        if "source" in sid:
+            sid["source"] = {"m_FileID": 0, "m_PathID": 0}
+            sid["source_UxmlAttributeFlags"] = 0
+        sid["Binding"] = {
+            "m_kind": 2,
+            "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
+            "m_visualFunction": {
+                "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+                "m_inputs": {
+                    "m_variable": {
+                        "m_argumentBytes": build_dyn_kit_image_args("hm_home.KitHome", 6, "hmstadium", False)
+                    }
+                },
+                "m_outputs": {"m_variable": {"m_argumentBytes": []}},
+            },
+        }
+        sid["Binding_UxmlAttributeFlags"] = 1
+        added.extend([sr_el, sr_dt, si_el, si_dt])
+
+        # Top-left 22-club official TV logo overlay (hm_club -> human.club)
+        added.extend(
+            make_ve_pair_g(
+                r_bug_anc_el,
+                r_bug_anc_dt,
+                r_clip_el,
+                id_base + 5,
+                "hm-cal-tv-bug-anchor",
+                ["hm-cal-tv-bug-anchor"],
+                [r_club_remap_el],
+                ignore_picking=True,
+            )
+        )
+        cr_el = make_ve_asset(
+            r_club_remap_el,
+            r_bug_anc_el,
+            id_base + 6,
+            "SI.Bindable.BindingRemapper",
+            ["hm-tv-bug-setter"],
+            r_club_remap_dt,
+            [first_setter_rid],
+        )
+        cr_dt = copy.deepcopy(g_tpl_remapper)
+        cr_dt["rid"] = r_club_remap_dt
+        cr_dt["data"]["uxmlAssetId"] = id_base + 6
+        cr_dt["data"]["name"] = "hm-cal-tv-club-remapper"
+        cr_dt["data"]["name_UxmlAttributeFlags"] = 1
+        cr_dt["data"]["pickingMode"] = 1
+        cr_dt["data"]["pickingMode_UxmlAttributeFlags"] = 1
+        cr_dt["data"]["Mappings"] = [{
+            "m_serialisedType": 0,
+            "from": "hm_club",
+            "to": {"m_path": "human.club"},
+            "type": {"id": 1145176067},
+        }]
+        cr_dt["data"]["Mappings_UxmlAttributeFlags"] = 1
+        added.extend([cr_el, cr_dt])
+        added.extend(setter_chain)
+        added.extend(
+            make_ve_pair_g(
+                r_bug_logo_el,
+                r_bug_logo_dt,
+                setter_parent,
+                id_base + 7,
+                "hm-tv-bug-logo",
+                ["hm-tv-bug-logo"],
+                [],
+                ignore_picking=True,
+            )
+        )
+
+        # Compact square CRT Bezel Overlay (click-through)
+        added.extend(
+            make_ve_pair_g(
+                r_bezel_el,
+                r_bezel_dt,
+                r_shell_el,
+                id_base + 8,
+                "hm-cal-tv-bezel",
+                ["hm-cal-tv-bezel"],
+                [],
+                ignore_picking=True,
+            )
+        )
+
+        header_el["data"]["m_Children"] = [{"rid": r_shell_el}]
+        refs.extend(added)
+
+    patch_calendar_card_tv(g_trees[PID_CAL_CARD_MAX], 710276000)
+    g_objs[PID_CAL_CARD_MAX].save_typetree(g_trees[PID_CAL_CARD_MAX])
+
+    patch_calendar_card_tv(g_trees[PID_CAL_CARD_MIN], 710277000)
+    g_objs[PID_CAL_CARD_MIN].save_typetree(g_trees[PID_CAL_CARD_MIN])
+
+    patched_global_bytes = env_glob.file.save(packer="lz4")
+    verify_glob = UnityPy.load(patched_global_bytes)
+    global_meta = [
+        (PID_CAL_CARD_MAX, "CalendarFixtureCard_MaxRes"),
+        (PID_CAL_CARD_MIN, "CalendarFixtureCard_MinRes"),
+    ]
+    global_patches = []
+    for pid, expected_name in global_meta:
+        found = next((o for o in verify_glob.objects if o.type.name == "MonoBehaviour" and o.path_id == pid), None)
+        assert found is not None, f"Reload missing {expected_name}"
+        vt = found.read_typetree()
+        assert vt["m_Name"] == expected_name
+        patched_raw = bytes(found.get_raw_data())
+        orig_raw = g_orig_raws[pid]
+        assert patched_raw != orig_raw, f"{expected_name} did not change"
+        ops = make_delta(orig_raw, patched_raw)
+        assert apply_delta(orig_raw, ops) == patched_raw, f"Delta verification failed for {expected_name}"
+        ins = sum(len(base64.b64decode(o["data"])) for o in ops if o["op"] == "insert")
+        total_inserted += ins
+        orig_sha = hashlib.sha256(orig_raw).hexdigest()
+        patched_sha = hashlib.sha256(patched_raw).hexdigest()
+        print(f"[OK] {expected_name}: {len(orig_raw)} -> {len(patched_raw)} bytes (+{ins} inserted bytes, {len(ops)} ops)")
+        global_patches.append({
             "assetName": expected_name,
             "pathId": pid,
             "originalSha256": orig_sha,
@@ -815,13 +1650,28 @@ def main() -> None:
 
     DELTA_OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "schema": 2,
-        "format": "hm-vta-delta-v2",
-        "bundle": BUNDLE_NAME,
-        "patches": patches_out,
+        "schema": 3,
+        "format": "hm-vta-delta-v3",
+        "bundles": [
+            {
+                "bundle": BUNDLE_NAME,
+                "patches": gameworld_patches,
+            },
+            {
+                "bundle": TILES_BUNDLE_NAME,
+                "patches": tiles_patches,
+            },
+            {
+                "bundle": GLOBAL_BUNDLE_NAME,
+                "patches": global_patches,
+            },
+        ],
     }
     DELTA_OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"[OK] Wrote 3-VTA clean-room delta: {DELTA_OUT} ({DELTA_OUT.stat().st_size} bytes, {total_inserted} total inserted bytes, 0 SI assets)")
+    print(
+        f"[OK] Wrote Schema-3 multi-bundle clean-room delta: {DELTA_OUT} "
+        f"({DELTA_OUT.stat().st_size:,} bytes, {total_inserted:,} total inserted bytes, 0 SI assets)"
+    )
 
 
 if __name__ == "__main__":

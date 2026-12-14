@@ -1,0 +1,593 @@
+//! Automatic stadium background configuration for Hollyman Skin FEA TV.
+//!
+//! FM27's UI toolkit does not ship a `graphics/pictures/stadium/` resource
+//! loader; custom per-match stadium photos load reliably through
+//! `graphics/pictures/team/<CLUB_UID>/kits/hmstadium`.
+//!
+//! Community packs come in two layouts:
+//! 1. **Stadium-ID packs** (`stadium_<STADIUM_UID>.jpg`, or `config.xml`
+//!    mapping `graphics/pictures/stadium/<STADIUM_UID>/...`). We translate each
+//!    Stadium UID to the Club UID(s) that play there using the bundled FM27
+//!    club-to-stadium ID table (`data/fm27-club-stadiums.tsv`, pure integer ID
+//!    pairs).
+//! 2. **Club-ID packs** (such as the Sortitoutsi Backgrounds Megapack, whose
+//!    `config.xml` maps `graphics/pictures/team/<CLUB_UID>/background` or
+//!    `graphics/pictures/club/<CLUB_UID>/background`). We preserve the original
+//!    records and add matching `graphics/pictures/team/<CLUB_UID>/kits/hmstadium`
+//!    entries.
+//!
+//! Image files are never renamed or moved; only `config.xml` is written, with
+//! an automatic `config.xml.hollyman-backup` so changes can be undone in one
+//! click.
+
+use std::collections::{BTreeMap, HashMap};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+use serde::Serialize;
+
+use crate::error::{Error, IoContext, Result};
+use crate::report::{Context, Step};
+use crate::state::State;
+use crate::util;
+
+const CONFIG: &str = "config.xml";
+const CONFIG_BACKUP: &str = "config.xml.hollyman-backup";
+const MARKER: &str = "Written by Hollyman Skin Companion (FEA TV Stadiums)";
+const MAX_DEPTH: usize = 4;
+
+const CLUB_STADIUM_TSV: &str = include_str!("../data/fm27-club-stadiums.tsv");
+
+struct StadiumDb {
+    /// stadium_uid -> sorted list of club_uids playing at this stadium
+    stad_to_clubs: HashMap<u32, Vec<u32>>,
+}
+
+fn stadium_db() -> &'static StadiumDb {
+    static DB: OnceLock<StadiumDb> = OnceLock::new();
+    DB.get_or_init(|| {
+        let mut stad_to_clubs: HashMap<u32, Vec<u32>> = HashMap::with_capacity(28_000);
+        for line in CLUB_STADIUM_TSV.lines() {
+            let mut parts = line.split('\t');
+            if let (Some(c_str), Some(s_str)) = (parts.next(), parts.next()) {
+                if let (Ok(c_uid), Ok(s_uid)) = (c_str.trim().parse::<u32>(), s_str.trim().parse::<u32>()) {
+                    stad_to_clubs.entry(s_uid).or_default().push(c_uid);
+                }
+            }
+        }
+        StadiumDb { stad_to_clubs }
+    })
+}
+
+/// Default stadium folder inside the FM27 user directory (`graphics/Stadium`).
+pub fn default_dir(user_dir: &Path) -> PathBuf {
+    user_dir.join("graphics").join("Stadium")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum StadiumState {
+    Missing,
+    Empty,
+    NeedsSetup,
+    Ready,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StadiumFolder {
+    pub path: PathBuf,
+    pub state: StadiumState,
+    /// Number of image files found in the folder.
+    pub images: usize,
+    /// Number of club -> stadium FEA TV mappings generated or ready.
+    pub mapped_clubs: usize,
+    /// True when this app wrote/modified `config.xml` and can restore it.
+    pub can_undo: bool,
+    /// True for `graphics/Stadium`.
+    pub is_default: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StadiumStatus {
+    pub default_dir: Option<PathBuf>,
+    pub folders: Vec<StadiumFolder>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StadiumReport {
+    pub path: PathBuf,
+    pub images: usize,
+    pub mapped_clubs: usize,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StadiumUndoReport {
+    pub path: PathBuf,
+    pub restored_backup: bool,
+}
+
+fn is_image_ext(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| matches!(ext.to_ascii_lowercase().as_str(), "jpg" | "jpeg" | "png" | "webp"))
+}
+
+fn collect_images(root: &Path, dir: &Path, depth: usize, out: &mut Vec<(String, PathBuf)>) {
+    if depth > MAX_DEPTH {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(meta) = entry.metadata() else {
+            continue;
+        };
+        if meta.is_dir() {
+            let name = entry.file_name();
+            if name.to_string_lossy().starts_with('.') {
+                continue;
+            }
+            collect_images(root, &path, depth + 1, out);
+        } else if meta.is_file() && is_image_ext(&path) {
+            if let Ok(rel) = path.strip_prefix(root) {
+                let mut rel_no_ext = rel.to_path_buf();
+                rel_no_ext.set_extension("");
+                let rel_key = rel_no_ext.to_string_lossy().replace('\\', "/");
+                out.push((rel_key, path));
+            }
+        }
+    }
+}
+
+/// Extract `(from, to)` pairs from an FM `config.xml` using lightweight attribute scanning.
+fn parse_config_records(xml: &str) -> Vec<(String, String)> {
+    let mut records = Vec::new();
+    for line in xml.lines() {
+        let trimmed = line.trim();
+        if !trimmed.contains("<record") || !trimmed.contains("from=") || !trimmed.contains("to=") {
+            continue;
+        }
+        if let (Some(from), Some(to)) = (extract_attr(trimmed, "from"), extract_attr(trimmed, "to")) {
+            records.push((from, to));
+        }
+    }
+    records
+}
+
+fn extract_attr(s: &str, name: &str) -> Option<String> {
+    let pat = format!("{name}=\"");
+    let start = s.find(&pat)? + pat.len();
+    let rest = &s[start..];
+    let end = rest.find('"')?;
+    Some(rest[..end].to_string())
+}
+
+fn xml_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// Extract numeric ID from FM graphics target paths like
+/// `graphics/pictures/team/1871/background`, `graphics/pictures/club/1871/background`,
+/// `graphics/pictures/stadium/70023831/background`.
+fn parse_target_id(to: &str) -> Option<(&'static str, u32)> {
+    let lower = to.to_ascii_lowercase();
+    let parts: Vec<&str> = lower.split('/').collect();
+    for i in 0..parts.len().saturating_sub(1) {
+        let kind = match parts[i] {
+            "team" | "club" => "club",
+            "stadium" => "stadium",
+            _ => continue,
+        };
+        if let Ok(id) = parts[i + 1].parse::<u32>() {
+            return Some((kind, id));
+        }
+    }
+    None
+}
+
+struct PlanResult {
+    images: usize,
+    /// club_uid -> relative image stem (no extension, forward slashes)
+    club_maps: BTreeMap<u32, String>,
+    /// Original non-hmstadium records from backup/original config.xml to preserve
+    preserved_records: Vec<(String, String)>,
+}
+
+fn plan_folder(folder: &Path) -> PlanResult {
+    let db = stadium_db();
+    let mut images = Vec::new();
+    collect_images(folder, folder, 0, &mut images);
+    images.sort_by(|a, b| a.0.cmp(&b.0));
+
+    // Build lookup of available relative stems (lowercased -> exact case)
+    let mut by_lower_rel: HashMap<String, String> = HashMap::with_capacity(images.len());
+    for (rel, _) in &images {
+        by_lower_rel.insert(rel.to_ascii_lowercase(), rel.clone());
+    }
+
+    // Read original config.xml (prefer backup if we previously wrote config.xml)
+    let bak_path = folder.join(CONFIG_BACKUP);
+    let cfg_path = folder.join(CONFIG);
+    let source_xml = if bak_path.is_file() {
+        fs::read_to_string(&bak_path).ok()
+    } else if cfg_path.is_file() {
+        let content = fs::read_to_string(&cfg_path).ok();
+        match content {
+            Some(c) if !c.contains(MARKER) => Some(c),
+            _ => None,
+        }
+    } else {
+        None
+    };
+
+    let mut club_maps: BTreeMap<u32, String> = BTreeMap::new();
+    let mut preserved_records: Vec<(String, String)> = Vec::new();
+
+    // 1. Parse original config.xml records (handles Sortitoutsi Backgrounds Megapack & custom configs!)
+    if let Some(xml) = &source_xml {
+        for (from, to) in parse_config_records(xml) {
+            let norm_from = from.replace('\\', "/");
+            let to_lower = to.to_ascii_lowercase();
+            if !to_lower.ends_with("/kits/hmstadium") {
+                preserved_records.push((from.clone(), to.clone()));
+            }
+            if let Some(actual_rel) = by_lower_rel.get(&norm_from.to_ascii_lowercase()) {
+                if let Some((kind, id)) = parse_target_id(&to) {
+                    match kind {
+                        "club" => {
+                            club_maps.entry(id).or_insert_with(|| actual_rel.clone());
+                        }
+                        "stadium" => {
+                            if let Some(clubs) = db.stad_to_clubs.get(&id) {
+                                for &c_uid in clubs {
+                                    club_maps.entry(c_uid).or_insert_with(|| actual_rel.clone());
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. Scan filenames directly (`stadium_<STADIUM_UID>.*` or numeric `<ID>.*`)
+    for (rel, path) in &images {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        if let Some(sid_str) = stem.strip_prefix("stadium_") {
+            if let Ok(stad_uid) = sid_str.parse::<u32>() {
+                if let Some(clubs) = db.stad_to_clubs.get(&stad_uid) {
+                    for &c_uid in clubs {
+                        club_maps.entry(c_uid).or_insert_with(|| rel.clone());
+                    }
+                }
+            }
+        } else if let Ok(num_id) = stem.parse::<u32>() {
+            // Decide whether a bare numeric filename is a Stadium UID or Club UID:
+            // If parent path explicitly says "club" or "team", treat as Club UID;
+            // otherwise if it exists as a stadium UID in FM27 DB, translate via stad_to_clubs,
+            // else fall back to Club UID.
+            let lower_rel = rel.to_ascii_lowercase();
+            let is_club_dir = lower_rel.contains("club/")
+                || lower_rel.contains("clubs/")
+                || lower_rel.contains("team/")
+                || lower_rel.contains("teams/");
+            if is_club_dir {
+                club_maps.entry(num_id).or_insert_with(|| rel.clone());
+            } else if let Some(clubs) = db.stad_to_clubs.get(&num_id) {
+                for &c_uid in clubs {
+                    club_maps.entry(c_uid).or_insert_with(|| rel.clone());
+                }
+            } else {
+                club_maps.entry(num_id).or_insert_with(|| rel.clone());
+            }
+        }
+    }
+
+    PlanResult {
+        images: images.len(),
+        club_maps,
+        preserved_records,
+    }
+}
+
+pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
+    if !folder.is_dir() {
+        return StadiumFolder {
+            path: folder.to_path_buf(),
+            state: StadiumState::Missing,
+            images: 0,
+            mapped_clubs: 0,
+            can_undo: false,
+            is_default,
+        };
+    }
+
+    let plan = plan_folder(folder);
+    let cfg_path = folder.join(CONFIG);
+    let bak_path = folder.join(CONFIG_BACKUP);
+    let cfg_text = fs::read_to_string(&cfg_path).unwrap_or_default();
+    let has_hmstadium = cfg_text.contains("/kits/hmstadium");
+    let has_marker = cfg_text.contains(MARKER);
+    let can_undo = bak_path.is_file() || has_marker;
+
+    let state = if plan.images == 0 || plan.club_maps.is_empty() {
+        StadiumState::Empty
+    } else if has_hmstadium {
+        // Count how many hmstadium mappings are currently written; if close to planned, ready!
+        let existing_count = cfg_text.matches("/kits/hmstadium").count();
+        if existing_count >= plan.club_maps.len() {
+            StadiumState::Ready
+        } else {
+            StadiumState::NeedsSetup
+        }
+    } else {
+        StadiumState::NeedsSetup
+    };
+
+    StadiumFolder {
+        path: folder.to_path_buf(),
+        state,
+        images: plan.images,
+        mapped_clubs: plan.club_maps.len(),
+        can_undo,
+        is_default,
+    }
+}
+
+/// Discovers stadium pack folders under the user's `graphics` folder.
+pub fn status(ctx: &Context<'_>) -> StadiumStatus {
+    let state = State::load(&ctx.dirs);
+    let Some(user_dir) = state.user_dir else {
+        return StadiumStatus {
+            default_dir: None,
+            folders: Vec::new(),
+        };
+    };
+    let default = default_dir(&user_dir);
+    let mut folders = Vec::new();
+    let mut seen = Vec::new();
+
+    if default.is_dir() {
+        seen.push(default.clone());
+        folders.push(inspect(&default, true));
+    }
+
+    // Also scan common community locations inside `graphics/`
+    let graphics = user_dir.join("graphics");
+    let candidates = [
+        graphics.join("stadiums"),
+        graphics.join("backgrounds").join("stadiums"),
+        graphics.join("backgrounds").join("clubs"),
+        graphics.join("backgrounds"),
+    ];
+    for cand in candidates {
+        if !cand.is_dir() {
+            continue;
+        }
+        let already = seen.iter().any(|s| {
+            s.eq_ignore_ascii_case(&cand)
+                || cand.starts_with(s)
+                || s.starts_with(&cand)
+        });
+        if already {
+            continue;
+        }
+        let info = inspect(&cand, false);
+        if info.mapped_clubs > 0 {
+            seen.push(cand);
+            folders.push(info);
+        }
+    }
+
+    StadiumStatus {
+        default_dir: Some(default),
+        folders,
+    }
+}
+
+trait PathEqIgnoreCase {
+    fn eq_ignore_ascii_case(&self, other: &Path) -> bool;
+}
+
+impl PathEqIgnoreCase for PathBuf {
+    fn eq_ignore_ascii_case(&self, other: &Path) -> bool {
+        self.to_string_lossy().eq_ignore_ascii_case(&other.to_string_lossy())
+    }
+}
+
+/// Writes `config.xml` inside `folder` mapping all detected stadium images to
+/// `graphics/pictures/team/<CLUB_UID>/kits/hmstadium`.
+pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
+    if !folder.is_dir() {
+        return Err(Error::other(format!(
+            "Stadium folder does not exist: {}",
+            folder.display()
+        )));
+    }
+    ctx.progress(Step::Configuring, "Scanning stadium images", 20.0, false);
+    let plan = plan_folder(folder);
+    if plan.club_maps.is_empty() {
+        return Err(Error::other(format!(
+            "No stadium images could be matched to FM27 clubs in {}.",
+            folder.display()
+        )));
+    }
+
+    ctx.progress(Step::Configuring, "Writing config.xml", 70.0, false);
+    let cfg_path = folder.join(CONFIG);
+    let bak_path = folder.join(CONFIG_BACKUP);
+    if cfg_path.is_file() && !bak_path.is_file() {
+        let existing = fs::read_to_string(&cfg_path).unwrap_or_default();
+        if !existing.contains(MARKER) {
+            fs::copy(&cfg_path, &bak_path)
+                .ctx(|| format!("Could not back up {}", cfg_path.display()))?;
+        }
+    }
+
+    let mut xml = String::with_capacity(plan.club_maps.len() * 88 + plan.preserved_records.len() * 88 + 512);
+    xml.push_str("<record>\n");
+    xml.push_str("  <boolean id=\"preload\" value=\"false\"/>\n");
+    xml.push_str("  <boolean id=\"amap\" value=\"false\"/>\n");
+    xml.push_str(&format!("  <!-- {MARKER} -->\n"));
+    xml.push_str("  <list id=\"maps\">\n");
+    for (from, to) in &plan.preserved_records {
+        xml.push_str(&format!(
+            "    <record from=\"{}\" to=\"{}\"/>\n",
+            xml_escape(from),
+            xml_escape(to)
+        ));
+    }
+    for (club_uid, rel) in &plan.club_maps {
+        xml.push_str(&format!(
+            "    <record from=\"{}\" to=\"graphics/pictures/team/{}/kits/hmstadium\"/>\n",
+            xml_escape(rel),
+            club_uid
+        ));
+    }
+    xml.push_str("  </list>\n");
+    xml.push_str("</record>\n");
+
+    util::write_atomic(&cfg_path, xml.as_bytes())?;
+
+    ctx.log(format!(
+        "Configured FEA TV stadiums in {}: {} clubs mapped from {} image(s)",
+        folder.display(),
+        plan.club_maps.len(),
+        plan.images
+    ));
+    ctx.progress(Step::Finishing, "", 100.0, false);
+
+    Ok(StadiumReport {
+        path: folder.to_path_buf(),
+        images: plan.images,
+        mapped_clubs: plan.club_maps.len(),
+    })
+}
+
+/// Restores `config.xml.hollyman-backup` (or removes our generated `config.xml`).
+pub fn undo(ctx: &Context<'_>, folder: &Path) -> Result<StadiumUndoReport> {
+    let cfg_path = folder.join(CONFIG);
+    let bak_path = folder.join(CONFIG_BACKUP);
+    let mut restored_backup = false;
+
+    if bak_path.is_file() {
+        fs::copy(&bak_path, &cfg_path)
+            .ctx(|| format!("Could not restore {}", cfg_path.display()))?;
+        let _ = fs::remove_file(&bak_path);
+        restored_backup = true;
+    } else if cfg_path.is_file() {
+        let content = fs::read_to_string(&cfg_path).unwrap_or_default();
+        if content.contains(MARKER) {
+            fs::remove_file(&cfg_path)
+                .ctx(|| format!("Could not remove {}", cfg_path.display()))?;
+        }
+    }
+
+    ctx.log(format!("Undid FEA TV stadium config in {}", folder.display()));
+    Ok(StadiumUndoReport {
+        path: folder.to_path_buf(),
+        restored_backup,
+    })
+}
+
+/// Automatically configures `<user_dir>/graphics/Stadium` during skin install
+/// when the folder already exists and needs setup.
+pub fn auto_configure_default(ctx: &Context<'_>, user_dir: &Path) {
+    let default = default_dir(user_dir);
+    if !default.is_dir() {
+        return;
+    }
+    let info = inspect(&default, true);
+    if info.state == StadiumState::NeedsSetup {
+        let _ = setup(ctx, &default);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::paths::AppDirs;
+    use crate::report::Reporter;
+    use crate::Platform;
+
+    struct NullReporter;
+    impl Reporter for NullReporter {}
+
+    fn test_ctx(tmp: &Path) -> Context<'static> {
+        static REPORTER: NullReporter = NullReporter;
+        Context::new(AppDirs::at(tmp.join("app")), Platform::Win, "2.0.0", &REPORTER)
+    }
+
+    #[test]
+    fn maps_stadium_id_filenames_via_fm27_db() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("Stadium");
+        fs::create_dir_all(&dir).unwrap();
+        // RAMS Park (70023831 -> Galatasaray 1871), Sinigaglia (1188 -> Como 1123),
+        // Cairo International (103037 -> both Al-Ahly 106756 & Zamalek 106755)
+        fs::write(dir.join("stadium_70023831.jpg"), b"fake").unwrap();
+        fs::write(dir.join("stadium_1188.jpg"), b"fake").unwrap();
+        fs::write(dir.join("stadium_103037.jpg"), b"fake").unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        let before = inspect(&dir, true);
+        assert_eq!(before.state, StadiumState::NeedsSetup);
+        assert!(before.mapped_clubs >= 4);
+
+        let report = setup(&ctx, &dir).unwrap();
+        assert_eq!(report.images, 3);
+        assert!(report.mapped_clubs >= 4);
+
+        let xml = fs::read_to_string(dir.join(CONFIG)).unwrap();
+        assert!(xml.contains(r#"from="stadium_70023831" to="graphics/pictures/team/1871/kits/hmstadium""#));
+        assert!(xml.contains(r#"from="stadium_1188" to="graphics/pictures/team/1123/kits/hmstadium""#));
+        assert!(xml.contains(r#"from="stadium_103037" to="graphics/pictures/team/106756/kits/hmstadium""#));
+        assert!(xml.contains(r#"from="stadium_103037" to="graphics/pictures/team/106755/kits/hmstadium""#));
+
+        let after = inspect(&dir, true);
+        assert_eq!(after.state, StadiumState::Ready);
+        assert!(after.can_undo);
+
+        let undone = undo(&ctx, &dir).unwrap();
+        assert!(!undone.restored_backup);
+        assert!(!dir.join(CONFIG).exists());
+    }
+
+    #[test]
+    fn maps_sortitoutsi_club_background_pack_and_preserves_original_config() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("backgrounds");
+        fs::create_dir_all(dir.join("clubs")).unwrap();
+        fs::write(dir.join("clubs").join("1870.jpg"), b"fake").unwrap();
+        let orig_xml = "<record>\n  <list id=\"maps\">\n    <record from=\"clubs/1870\" to=\"graphics/pictures/team/1870/background\"/>\n  </list>\n</record>\n";
+        fs::write(dir.join(CONFIG), orig_xml).unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        let report = setup(&ctx, &dir).unwrap();
+        assert_eq!(report.mapped_clubs, 1);
+
+        let xml = fs::read_to_string(dir.join(CONFIG)).unwrap();
+        assert!(xml.contains(r#"to="graphics/pictures/team/1870/background""#));
+        assert!(xml.contains(r#"from="clubs/1870" to="graphics/pictures/team/1870/kits/hmstadium""#));
+        assert!(dir.join(CONFIG_BACKUP).is_file());
+
+        let undone = undo(&ctx, &dir).unwrap();
+        assert!(undone.restored_backup);
+        assert_eq!(fs::read_to_string(dir.join(CONFIG)).unwrap(), orig_xml);
+    }
+}

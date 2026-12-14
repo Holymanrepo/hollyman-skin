@@ -1,13 +1,22 @@
 import type { ReactNode } from "react";
 import { Badge, Button, Card, Notice, OpenButton, Row } from "../components/ui";
 import { useI18n, type Strings } from "../i18n";
-import type { FixtureArtStatus, Snapshot, TrophyFolder, TrophyStatus } from "../lib/types";
+import type {
+  FixtureArtStatus,
+  Snapshot,
+  StadiumFolder,
+  StadiumStatus,
+  TrophyFolder,
+  TrophyStatus,
+} from "../lib/types";
 
 export const TROPHY_PACK_URL = "https://sortitoutsi.net/graphics/style/32/trophies-megapack";
+export const STADIUM_PACK_URL = "https://sortitoutsi.net/graphics/style/17/sortitoutsi-backgrounds-megapack";
 
 interface ExtrasProps {
   snapshot: Snapshot | null;
   trophies: TrophyStatus | null;
+  stadiums: StadiumStatus | null;
   fixtureArt: FixtureArtStatus | null;
   togglingFixtureArt: boolean;
   onOpenLink: (url: string) => void;
@@ -16,6 +25,10 @@ interface ExtrasProps {
   onSetUpTrophies: (folder: TrophyFolder) => void;
   onUndoTrophies: (folder: TrophyFolder) => void;
   onOpenTrophyFolder: (path: string) => void;
+  onChooseStadiumFolder: () => void;
+  onSetUpStadiums: (folder: StadiumFolder) => void;
+  onUndoStadiums: (folder: StadiumFolder) => void;
+  onOpenStadiumFolder: (path: string) => void;
   onToggleFixtureArt: (enabled: boolean) => void;
   onOpenCompetitionsFolder: () => void;
 }
@@ -23,9 +36,10 @@ interface ExtrasProps {
 /** Optional additions: 25-League Fixture Art + Official FM27 Trophy Pack manager. */
 export function Extras(props: ExtrasProps) {
   const { t } = useI18n();
-  const { snapshot, trophies, fixtureArt } = props;
+  const { snapshot, trophies, stadiums, fixtureArt } = props;
   const noUserDir = !!snapshot && !snapshot.userDir;
   const folders = trophies?.folders ?? [];
+  const stadiumFolders = stadiums?.folders ?? [];
   const trophiesInstalled = folders.some((folder) => folder.isDefault && folder.trophies > 0);
   const competitions = fixtureArt?.competitions ?? [];
 
@@ -81,7 +95,89 @@ export function Extras(props: ExtrasProps) {
             <p className="mt-3 text-[12px] text-text-faint">{t.fixtureArt.customHint}</p>
           </Card>
 
-          {/* 2. Official FM27 Trophy Pack Card */}
+          {/* 2. FEA TV Stadium Backgrounds Card */}
+          <Card>
+            <h2 className="card-title">{t.extras.stadiumsTitle}</h2>
+            <p className="mt-1 text-text-soft">{t.extras.stadiumsIntro}</p>
+
+            {noUserDir && (
+              <Notice tone="warning" title={t.extras.noUserDirTitle} className="mt-4">
+                {t.extras.noUserDirBody}
+              </Notice>
+            )}
+
+            <h3 className="label mt-5">{t.extras.stadiumsYourPack}</h3>
+            <div className="mt-2 rounded-button bg-surface-raised p-4 [&>:first-child]:mt-0">
+              {stadiumFolders.length > 0 ? (
+                stadiumFolders.map((folder) => (
+                  <Row
+                    key={folder.path}
+                    title={folderName(folder.path)}
+                    status={
+                      <Badge dot className={STATUS_CLASS[folder.state]}>
+                        {t.extras.states[folder.state]}
+                      </Badge>
+                    }
+                    detail={
+                      folder.images > 0
+                        ? t.extras.stadiumsStats(folder.mappedClubs, folder.images)
+                        : t.extras.noImages
+                    }
+                    value={folder.path}
+                    actions={
+                      <>
+                        {folder.state !== "missing" && (
+                          <OpenButton
+                            label={t.extras.stadiumsOpenFolder}
+                            onClick={() => props.onOpenStadiumFolder(folder.path)}
+                          />
+                        )}
+                        {folder.canUndo && folder.state === "ready" && (
+                          <Button size="sm" onClick={() => props.onUndoStadiums(folder)}>
+                            {t.extras.undo}
+                          </Button>
+                        )}
+                        {folder.state === "needsSetup" && (
+                          <Button size="sm" variant="primary" onClick={() => props.onSetUpStadiums(folder)}>
+                            {t.extras.setUp}
+                          </Button>
+                        )}
+                      </>
+                    }
+                  />
+                ))
+              ) : (
+                <p className="text-[13px] text-text-soft">{t.extras.stadiumsNoPack}</p>
+              )}
+            </div>
+
+            <ol className="mt-4">
+              <Step
+                number={1}
+                title={
+                  <>
+                    {t.extras.stadiumsDownloadTitle}
+                    <Badge className="bg-primary/15 text-primary">{t.extras.recommended}</Badge>
+                  </>
+                }
+                body={t.extras.stadiumsDownloadBody}
+                button={
+                  <Button size="sm" onClick={() => props.onOpenLink(STADIUM_PACK_URL)}>
+                    {t.extras.getPack}
+                  </Button>
+                }
+              />
+            </ol>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <p className="min-w-0 flex-1 text-[13px] text-text-soft">{t.extras.stadiumsOwnFolder}</p>
+              <Button size="sm" variant="ghost" disabled={noUserDir} onClick={props.onChooseStadiumFolder}>
+                {t.extras.useFolder}
+              </Button>
+            </div>
+          </Card>
+
+          {/* 3. Official FM27 Trophy Pack Card */}
           <Card>
             <h2 className="card-title">{t.extras.trophies}</h2>
             <p className="mt-1 text-text-soft">{t.extras.intro}</p>

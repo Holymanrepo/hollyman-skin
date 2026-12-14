@@ -6,6 +6,8 @@ import type {
   Progress,
   QuickAdvanceStatus,
   Snapshot,
+  StadiumFolder,
+  StadiumStatus,
   ThemeVariant,
   TrophyFolder,
   TrophyStatus,
@@ -1142,6 +1144,30 @@ export function mockApi(): Api {
       return { path, renamed: 320, configs: 1 };
     },
     openTrophyFolder: async () => {},
+    stadiums: async (): Promise<StadiumStatus> => ({
+      defaultDir: `${userDir}/graphics/Stadium`,
+      folders: [
+        {
+          path: `${userDir}/graphics/Stadium`,
+          state: "ready",
+          images: 7915,
+          mappedClubs: 11341,
+          canUndo: true,
+          isDefault: true,
+        },
+      ],
+    }),
+    inspectStadiums: async (path): Promise<StadiumFolder> => ({
+      path,
+      state: "needsSetup",
+      images: 7915,
+      mappedClubs: 11341,
+      canUndo: false,
+      isDefault: false,
+    }),
+    setupStadiums: async (path) => ({ path, images: 7915, mappedClubs: 11341 }),
+    undoStadiums: async (path) => ({ path, restoredBackup: true }),
+    openStadiumFolder: async () => {},
     openLink: async (url) => {
       window.open(url, "_blank", "noopener,noreferrer");
     },

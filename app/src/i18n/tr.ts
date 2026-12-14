@@ -255,6 +255,23 @@ const tr: Strings = {
     noImages: "Kupa görseli bulunamadı",
     trophyCount: (count: number) => `${n(count)} kupa`,
     unmatched: (count: number) => `${n(count)} eşleşmeyen`,
+    stadiumsTitle: "FEA TV Stadyum Görselleri",
+    stadiumsIntro:
+      "Portal ve Takvim ekranlarındaki FEA TV içinde her maçın oynandığı gerçek stadyumu gösterir. FM27 kulüp-stadyum eşleştirme tablosu ile graphics/Stadium/config.xml dosyasını otomatik düzenler.",
+    stadiumsYourPack: "Stadyum paketiniz",
+    stadiumsNoPack:
+      "graphics/Stadium klasöründe henüz stadyum paketi bulunamadı. Aşağıdan stadyum paketini indirip graphics/Stadium içine çıkarın veya mevcut bir klasör seçin.",
+    stadiumsDownloadTitle: "sortitoutsi Backgrounds Megapack paketini indir",
+    stadiumsDownloadBody:
+      "sortitoutsi Backgrounds Megapack (kulüp ID) ve stadyum ID paketleri (stadium_<ID>.jpg) ile otomatik çalışır — görsel dosyalarınızın adı değiştirilmez.",
+    stadiumsOwnFolder: "Stadyum paketiniz graphics içinde başka bir klasörde mi?",
+    stadiumsOpenFolder: "Stadyum klasörünü aç",
+    stadiumsStats: (clubs: number, images: number) => `${n(clubs)} kulüp eşleşti · ${n(images)} görsel`,
+    stadiumsDoneTitle: (clubs: number) => `${n(clubs)} kulüp stadyumu ayarlandı`,
+    stadiumsDoneBody: "FEA TV için config.xml otomatik olarak güncellendi. Gerçek stadyumları görmek için FM27'yi yeniden başlatın.",
+    stadiumsUndoTitle: "Stadyum config dosyası geri alındı",
+    stadiumsUndoBody: "Özgün config.xml dosyası geri yüklendi.",
+    stadiumsPicker: "Bir stadyum görselleri klasörü seçin",
   },
 
   settings: {

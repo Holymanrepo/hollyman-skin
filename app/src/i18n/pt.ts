@@ -253,6 +253,23 @@ const pt: Strings = {
     noImages: "Nenhuma imagem de troféu encontrada",
     trophyCount: (count: number) => `${n(count)} ${count === 1 ? "troféu" : "troféus"}`,
     unmatched: (count: number) => `${n(count)} sem correspondência`,
+    stadiumsTitle: "Estádios na FEA TV",
+    stadiumsIntro:
+      "Mostra o estádio real de cada partida dentro da FEA TV no Portal e Calendário. Configura automaticamente o graphics/Stadium/config.xml.",
+    stadiumsYourPack: "Seu pacote de estádios",
+    stadiumsNoPack:
+      "Nenhum pacote encontrado em graphics/Stadium. Baixe o pacote abaixo ou escolha uma pasta existente.",
+    stadiumsDownloadTitle: "Baixar o sortitoutsi Backgrounds Megapack",
+    stadiumsDownloadBody:
+      "Funciona automaticamente com o sortitoutsi Backgrounds Megapack (IDs de clubes) e pacotes por ID de estádio (stadium_<ID>.jpg).",
+    stadiumsOwnFolder: "Já tem um pacote de estádios em outra pasta dentro de graphics?",
+    stadiumsOpenFolder: "Abrir pasta de estádios",
+    stadiumsStats: (clubs: number, images: number) => `${n(clubs)} clubes mapeados · ${n(images)} imagens`,
+    stadiumsDoneTitle: (clubs: number) => `${n(clubs)} estádios configurados`,
+    stadiumsDoneBody: "config.xml foi atualizado para a FEA TV. Reinicie o FM27 para ver os estádios reais.",
+    stadiumsUndoTitle: "Configuração de estádios restaurada",
+    stadiumsUndoBody: "O arquivo config.xml original foi restaurado.",
+    stadiumsPicker: "Escolher pasta de estádios",
   },
 
   settings: {

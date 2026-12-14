@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.4",
+    "version": "2.0.0-alpha.5",
     "date": "2026-12-14",
-    "notes": "Hotfix: Fixed Pre-Match Team Sheet black-on-white row contrast, preserved Main Menu FEA SKIN emblem and cyclic Tactics pitch switcher across Companion theme switches.",
-    "minApp": "2.0.0-alpha.4",
+    "notes": "Portal & Calendar FEA TV with 22 official club TV channel logos, live match-venue real stadium backgrounds with automatic Companion configurator (47,781-club FM27 ID table), synced League Fixtures + League Table on Portal, and swapped Calendar Fixtures layout with compact square FEA TV.",
+    "minApp": "2.0.0-alpha.5",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.4/hollyman-27-skin-2.0.0-alpha.4.zip",
-      "sha256": "f5064aac4dfa48590d58421376622f8efd5a6860f655e281e5cd3b762d98a44f",
-      "size": 44110647
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.5/hollyman-27-skin-2.0.0-alpha.5.zip",
+      "sha256": "32893911e507e8439946a1a8e09bd5536c0c8d6db7711dc456a3f14a50de3ff2",
+      "size": 44950925
     }
   },
   "platforms": {
@@ -28,6 +28,11 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.5",
+      "date": "2026-12-14",
+      "body": "- Portal Overview redesigned with Boxy Retro CRT FEA TV, synced League Fixtures + League Table, and Messages on the left.\n- 22 authentic official club TV channel logos at top-left of FEA TV (empty for all other clubs).\n- Live match-venue real stadium backgrounds inside FEA TV + Companion Extras auto-configurator (sortitoutsi-backgrounds-megapack & Stadium-ID packs).\n- Calendar -> Fixtures left/right swap with Compact Square 4:3 Retro CRT FEA TV on the left across Large, Standard, and Small layouts."
+    },
     {
       "version": "2.0.0-alpha.4",
       "date": "2026-12-14",

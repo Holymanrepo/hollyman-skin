@@ -11,6 +11,10 @@ import type {
   QuickAdvanceStatus,
   RestoreReport,
   Snapshot,
+  StadiumFolder,
+  StadiumReport,
+  StadiumStatus,
+  StadiumUndoReport,
   TrophyFolder,
   TrophyReport,
   TrophyStatus,
@@ -44,6 +48,11 @@ export interface Api {
   setupTrophies(path: string): Promise<TrophyReport>;
   undoTrophies(path: string): Promise<TrophyUndoReport>;
   openTrophyFolder(path: string): Promise<void>;
+  stadiums(): Promise<StadiumStatus>;
+  inspectStadiums(path: string): Promise<StadiumFolder>;
+  setupStadiums(path: string): Promise<StadiumReport>;
+  undoStadiums(path: string): Promise<StadiumUndoReport>;
+  openStadiumFolder(path: string): Promise<void>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
@@ -122,6 +131,11 @@ async function tauriApi(): Promise<Api> {
     setupTrophies: (path) => invoke<TrophyReport>("setup_trophies", { path }),
     undoTrophies: (path) => invoke<TrophyUndoReport>("undo_trophies", { path }),
     openTrophyFolder: (path) => invoke("open_trophy_folder", { path }),
+    stadiums: () => invoke<StadiumStatus>("stadiums"),
+    inspectStadiums: (path) => invoke<StadiumFolder>("inspect_stadiums", { path }),
+    setupStadiums: (path) => invoke<StadiumReport>("setup_stadiums", { path }),
+    undoStadiums: (path) => invoke<StadiumUndoReport>("undo_stadiums", { path }),
+    openStadiumFolder: (path) => invoke("open_stadium_folder", { path }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

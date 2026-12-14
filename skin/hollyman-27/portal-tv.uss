@@ -1,0 +1,564 @@
+/* ============================================================================
+   Hollyman Skin 2.0 — Portal Overview Boxy Retro CRT FEA TV & Stage Layout
+   100% clean-room stylesheet built for FM27 (Unity 6000.3.18f1).
+   Matches exact boxy CRT cutout of assets/fea-tv-frame.png (1360x620):
+     left: 3.4% | right: 21.4% | top: 6.4% | bottom: 6.4%
+   ============================================================================ */
+
+/* ---- 1. PORTAL CENTER STAGE (Messages on left, Right Column on right) ---- */
+.hm-portal-stage {
+  flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 1;
+  align-self: stretch;
+  align-items: stretch;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Boxy retro CRT TV stage proportioned cleanly for the 10-col center stage */
+.hm-portal-tv-stage {
+  flex-grow: 0;
+  flex-shrink: 0;
+  height: 43%;
+  min-height: 230px;
+  max-height: 410px;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.hm-portal-bottom-row {
+  flex-direction: row;
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  align-self: stretch;
+  align-items: stretch;
+  min-height: 0;
+  min-width: 0;
+}
+
+.hm-portal-bottom-row .portal-lhs {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  min-width: 0;
+  margin-right: 12px;
+}
+
+.hm-portal-bottom-row #News,
+.hm-portal-bottom-row .hm-portal-league-fixtures {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.hm-portal-league-fixtures #tile-tall-4x6,
+.hm-portal-league-fixtures .tile-content {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+.hm-portal-bottom-row #RHS {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.hm-portal-bottom-row #Employed,
+.hm-portal-bottom-row #IsNation,
+.hm-portal-bottom-row #LeagueTable {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+/* ---- 2. BOXY RETRO CRT BROADCAST FEA TV SHELL & EXACT GLASS CUTOUT ---- */
+.hm-fea-tv-shell {
+  position: relative;
+  flex-grow: 1;
+  width: 100%;
+  max-width: 960px;
+  height: 100%;
+  overflow: hidden;
+  align-self: center;
+}
+
+/* Mathematically locked to the transparent glass cutout of boxy fea-tv-frame.png */
+.hm-fea-tv-screen-clip {
+  position: absolute;
+  left: 3.4%;
+  right: 21.4%;
+  top: 6.4%;
+  bottom: 6.4%;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: #070c17;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.hm-fea-tv-remapper,
+.hm-fea-tv-switch,
+.hm-fea-tv-match {
+  position: relative;
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* Live match-venue stadium background photo filling the CRT glass */
+.hm-fea-tv-stadium-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.hm-fea-tv-stadium-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  -unity-background-scale-mode: scale-and-crop;
+  opacity: 0.96;
+}
+
+/* Vintage standby screen when unemployed or between seasons */
+.hm-fea-tv-standby {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background-color: #0a1222;
+}
+
+.hm-fea-tv-standby-label {
+  color: rgba(235, 226, 198, 0.72);
+  font-size: 16px;
+  -unity-font-style: bold;
+  letter-spacing: 3px;
+  -unity-text-align: middle-center;
+}
+
+/* ---- 3. MATCH BROADCAST GRAPHICS OVER LIVE STADIUM PHOTO (ZERO CLIPPING) ---- */
+.hm-fea-tv-card {
+  position: relative;
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hm-fea-tv-card .calendar-fixture-card-border {
+  border-width: 0;
+  border-radius: 0;
+  background-color: rgba(0, 0, 0, 0);
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hm-fea-tv-card .calendar-fixture-card {
+  border-radius: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+/* Keep native FixtureBackground subtle so the live match stadium photo shines in HD */
+.hm-fea-tv-card #Background {
+  opacity: 0.24;
+}
+
+.hm-fea-tv-card #Content {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-top: 14px;
+  padding-bottom: 12px;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(4, 9, 18, 0.48);
+}
+
+/* Competition header centered cleanly */
+.hm-fea-tv-card #Competition {
+  color: #f8fafc;
+  font-size: 14px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Center matchup row: bold broadcast typography with ellipsis guard */
+.hm-fea-tv-card #HomeTeamName,
+.hm-fea-tv-card #AwayTeamName {
+  color: #ffffff;
+  font-size: 20px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.hm-fea-tv-card .heading-xl,
+.hm-fea-tv-card .heading-xxl {
+  color: #ffffff;
+  font-size: 28px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Bottom metadata strip (Date | Stadium | Weather | Referee) — wrap cleanly so long stadium names never clip */
+.hm-fea-tv-card #Content > .row-direction-normal {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.hm-fea-tv-card #Content > .row-direction-normal.justify-content-center {
+  flex-wrap: nowrap;
+}
+
+.hm-fea-tv-card #Date,
+.hm-fea-tv-card #Stadium,
+.hm-fea-tv-card #Weather,
+.hm-fea-tv-card #Referee,
+.hm-fea-tv-card #YellowCards,
+.hm-fea-tv-card #RedCards {
+  color: rgba(244, 248, 255, 0.95);
+  font-size: 11px;
+  -unity-font-style: bold;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 4. BOXY RETRO CRT BEZEL FRAME OVERLAY (Non-blocking click-through) ---- */
+.hm-fea-tv-bezel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("assets/fea-tv-frame.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* ---- 5. TOP-LEFT REAL OFFICIAL CLUB TV CHANNEL LOGO (22 CLUBS ONLY) ---- */
+.hm-tv-bug-anchor {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  width: 122px;
+  height: 38px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.hm-tv-bug-setter {
+  width: 100%;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* Hidden by default for all clubs outside the 22 club TV channels */
+.hm-tv-bug-logo {
+  display: none;
+  width: 100%;
+  height: 100%;
+  -unity-background-scale-mode: scale-to-fit;
+  opacity: 0.96;
+}
+
+.hm-tv-ch-fenerbahce .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/fenerbahce.png");
+}
+
+.hm-tv-ch-galatasaray .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/galatasaray.png");
+}
+
+.hm-tv-ch-besiktas .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/besiktas.png");
+}
+
+.hm-tv-ch-bursaspor .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/bursaspor.png");
+}
+
+.hm-tv-ch-real-madrid .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/real-madrid.png");
+}
+
+.hm-tv-ch-barcelona .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/barcelona.png");
+}
+
+.hm-tv-ch-man-utd .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/man-utd.png");
+}
+
+.hm-tv-ch-liverpool .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/liverpool.png");
+}
+
+.hm-tv-ch-chelsea .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/chelsea.png");
+}
+
+.hm-tv-ch-arsenal .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/arsenal.png");
+}
+
+.hm-tv-ch-juventus .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/juventus.png");
+}
+
+.hm-tv-ch-ac-milan .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/ac-milan.png");
+}
+
+.hm-tv-ch-inter .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/inter.png");
+}
+
+.hm-tv-ch-benfica .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/benfica.png");
+}
+
+.hm-tv-ch-porto .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/porto.png");
+}
+
+.hm-tv-ch-sporting-cp .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/sporting-cp.png");
+}
+
+.hm-tv-ch-celtic .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/celtic.png");
+}
+
+.hm-tv-ch-rangers .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/rangers.png");
+}
+
+.hm-tv-ch-lyon .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/lyon.png");
+}
+
+.hm-tv-ch-bayern .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/bayern.png");
+}
+
+.hm-tv-ch-al-ahly .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/al-ahly.png");
+}
+
+.hm-tv-ch-zamalek .hm-tv-bug-logo {
+  display: flex;
+  background-image: url("assets/tv-channels/zamalek.png");
+}
+
+/* ============================================================================
+   6. CALENDAR -> FIXTURES COMPACT SQUARE RETRO CRT FEA TV (LEFT COLUMN)
+   Matches exact 4:3 CRT cutout of assets/fea-tv-frame-compact.png (1020x620):
+     left: 4.2% | right: 25.4% | top: 6.4% | bottom: 6.4%
+   ============================================================================ */
+.hm-cal-tv-stage {
+  height: 292px;
+  min-height: 248px;
+  max-height: 340px;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 6px;
+  padding-right: 6px;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.hm-cal-tv-shell {
+  position: relative;
+  flex-grow: 1;
+  width: 100%;
+  max-width: 472px;
+  height: 100%;
+  overflow: hidden;
+  align-self: center;
+}
+
+.hm-cal-tv-screen-clip {
+  position: absolute;
+  left: 4.2%;
+  right: 25.4%;
+  top: 6.4%;
+  bottom: 6.4%;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: #070c17;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.hm-cal-tv-screen-clip #Background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.2;
+}
+
+.hm-cal-tv-screen-clip #Content {
+  position: relative;
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  padding-top: 38px;
+  padding-bottom: 10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(4, 9, 18, 0.52);
+}
+
+.hm-cal-tv-screen-clip #Content > .row-direction-normal {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+}
+
+.hm-cal-tv-screen-clip #Date,
+.hm-cal-tv-screen-clip #FixtureDate,
+.hm-cal-tv-screen-clip #Competition,
+.hm-cal-tv-screen-clip #Stadium,
+.hm-cal-tv-screen-clip #Attendance,
+.hm-cal-tv-screen-clip #AwayAttendance,
+.hm-cal-tv-screen-clip #Weather {
+  color: rgba(246, 250, 255, 0.96);
+  font-size: 11px;
+  -unity-font-style: bold;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.96);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hm-cal-tv-screen-clip #Horizontal {
+  width: 100%;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.hm-cal-tv-screen-clip #HomeTeamName,
+.hm-cal-tv-screen-clip #AwayTeamName {
+  color: #ffffff;
+  font-size: 15px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, 0.98);
+  padding-left: 4px;
+  padding-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.hm-cal-tv-screen-clip #KickoffTimeText,
+.hm-cal-tv-screen-clip #ResultLinkableText {
+  color: #ffffff;
+  font-size: 21px;
+  -unity-font-style: bold;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hm-cal-tv-bug-anchor {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 96px;
+  height: 28px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.hm-cal-tv-bezel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("assets/fea-tv-frame-compact.png");
+  -unity-background-scale-mode: stretch-to-fill;
+}

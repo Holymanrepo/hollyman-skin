@@ -15,6 +15,7 @@ use hollyman_core::paths::AppDirs;
 use hollyman_core::quick_advance::{self, QuickAdvanceStatus};
 use hollyman_core::report::{Context, Progress, Reporter};
 use hollyman_core::restore::{self, RestoreReport};
+use hollyman_core::stadiums::{self, StadiumFolder, StadiumReport, StadiumStatus, StadiumUndoReport};
 use hollyman_core::state::State;
 use hollyman_core::status::{self, ManifestSource, Snapshot};
 use hollyman_core::trophies::{self, TrophyFolder, TrophyReport, TrophyStatus, TrophyUndoReport};
@@ -522,6 +523,48 @@ fn open_trophy_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
         .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
 }
 
+#[tauri::command]
+async fn stadiums() -> UiResult<StadiumStatus> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(stadiums::status(&ctx))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn inspect_stadiums(path: PathBuf) -> UiResult<StadiumFolder> {
+    blocking(move || Ok(stadiums::inspect(&path, false))).await
+}
+
+#[tauri::command]
+async fn setup_stadiums(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    path: PathBuf,
+) -> UiResult<StadiumReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| stadiums::setup(ctx, &path)).await
+}
+
+#[tauri::command]
+async fn undo_stadiums(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    path: PathBuf,
+) -> UiResult<StadiumUndoReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| stadiums::undo(ctx, &path)).await
+}
+
+#[tauri::command]
+fn open_stadium_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
+    if !path.is_dir() {
+        return Err(UiError::other("That folder does not exist yet."));
+    }
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
+}
+
 /// Strict parsed-URL allowlist (prevents prefix/userinfo bypass attacks).
 fn is_allowed_external_url(raw: &str) -> bool {
     let Ok(parsed) = url::Url::parse(raw) else {
@@ -714,6 +757,11 @@ fn main() {
             setup_trophies,
             undo_trophies,
             open_trophy_folder,
+            stadiums,
+            inspect_stadiums,
+            setup_stadiums,
+            undo_stadiums,
+            open_stadium_folder,
         ])
         .run(tauri::generate_context!())
         .expect("Hollyman Skin Companion could not start");

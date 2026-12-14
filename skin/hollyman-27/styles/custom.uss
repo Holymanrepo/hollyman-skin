@@ -1,2 +1,5 @@
-/* Hollyman Skin — styles/custom.uss
-   Add any personal USS overrides below. Loaded last in main.uss. */
+/* Hollyman Skin — User Custom Overrides (styles/custom.uss)
+   Add your own USS overrides below; preserved cleanly by Hollyman Skin. */
+.hm-user-custom-ready {
+  opacity: 1;
+}

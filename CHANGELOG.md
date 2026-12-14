@@ -2,6 +2,15 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [2.0.0-alpha.5] - 2026-12-14
+
+### Major Clean-Room Additions (Portal & Calendar FEA TV + Real Stadiums)
+- **Portal Overview Redesign with Boxy Retro CRT `FEA TV` & Synced League Fixtures:** Redesigned the Portal center stage cleanly with **Messages** on the left, **Boxy Retro CRT `FEA TV`** at the top center, **League Fixtures** (`CompetitionSiteFixturesTile_4x6`, synced live with the League Table competition selector!) on bottom-left, **League Table** on bottom-right, and the full **Right Column** intact.
+- **22 Official Club TV Channel Corner Logos:** Automatically displays the authentic official TV channel logo at the top-left of `FEA TV` when managing any of the 22 clubs (*FB TV, GS TV, BJK TV, BS TV, Real Madrid TV, Barça TV, MUTV, LFCTV GO, Chelsea TV, Arsenal TV, Juventus TV, Milan TV, Inter TV, BTV, Porto Canal, Sporting TV, Celtic TV, RangersTV, OLTV, FC Bayern.tv live, Al Ahly TV, Zamalek TV*) and stays completely clean for all other clubs.
+- **Live Match-Venue Real Stadium Backgrounds + Automatic Configurator:** Displays the real stadium photo of wherever each match is played directly inside `FEA TV` on both Portal and Calendar screens. Added **FEA TV Stadium Backgrounds** to Companion **Extras** (`sortitoutsi-backgrounds-megapack` & Stadium-ID pack support) with a bundled pure-ID FM27 club-to-stadium mapping table (47,781 clubs) that automatically configures `graphics/Stadium/config.xml` with 1-click Undo and zero file renaming.
+- **Calendar → Fixtures Left/Right Swap & Compact Square `FEA TV`:** Swapped the Calendar Fixtures layout across Large, Standard, and Small breakpoints (Selected Match + Compact Square 4:3 Retro CRT `FEA TV` on the **left**, Fixtures list on the **right**), showing the live match-venue stadium and official club TV channel bug for whichever fixture is selected.
+- **Multi-Bundle Schema-3 Rust Delta Patcher:** Upgraded `hollyman-core` to patch all 3 vanilla FM27 UI bundles atomically (`gameworld`, `tileslayouts`, `global`) with SHA-256 backups and 1-click restore on Windows & macOS — zero BepInEx and zero SI copyright assets redistributed.
+
 ## [2.0.0-alpha.4] - 2026-12-14
 
 ### Hotfixes

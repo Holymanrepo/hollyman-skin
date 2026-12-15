@@ -2,6 +2,12 @@
 
 All notable changes to **Hollyman Skin** are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Tactics player cards: the 2D kit overlay was crowding the card and is now hidden (`hm-pitch-kit-2d`), keeping the face, role bar and shirt number.
+- Club Overview stadium backdrop: removed a 1-pixel dark seam inside `assets/hollyman-stadium-bg.png` that looked like a black line across the image when scaled.
+
 ## [2.0.0-alpha.8] - 2026-12-14
 
 ### Major Clean-Room Additions & Companion Overhaul

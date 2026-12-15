@@ -314,10 +314,10 @@
   justify-content: center;
 }
 
+/* The 2D kit overlay crowded the player card, so it is hidden. The face, the
+   role bar and the shirt number stay readable without it. */
 .hm-pitch-kit-2d {
-  width: 36px;
-  height: 36px;
-  -unity-background-scale-mode: scale-to-fit;
+  display: none;
 }
 
 .hm-pitch-kit-num {

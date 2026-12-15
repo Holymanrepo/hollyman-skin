@@ -294,7 +294,144 @@ fn discover_city_dirs(graphics_dir: &Path, configs: &[PathBuf]) -> Vec<PathBuf> 
         }
     }
 
+    // 3. Content-based: a folder holding `hmcity_*`, `rrc_*` or `city_<id>`
+    //    images is a city pack whatever it is called. Users routinely extract
+    //    packs into folders named after the download, not after the content.
+    if let Ok(entries) = fs::read_dir(graphics_dir) {
+        for entry in entries.flatten() {
+            if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                continue;
+            }
+            if entry.file_name().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let p = entry.path();
+            if dir_has_city_images(&p, 0) {
+                push_unique(p);
+            }
+        }
+    }
+
     found
+}
+
+/// True when the folder (or a subfolder) contains images named like a city pack.
+fn dir_has_city_images(dir: &Path, depth: usize) -> bool {
+    if depth > MAX_CONFIG_DEPTH {
+        return false;
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if ft.is_dir() {
+            if !entry.file_name().to_string_lossy().starts_with('.') && dir_has_city_images(&path, depth + 1) {
+                return true;
+            }
+        } else if ft.is_file() && is_image_ext(&path) {
+            let stem = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            if stem.starts_with("hmcity_") || stem.starts_with("rrc_") || stem.starts_with("city_") {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn count_images_recursive(dir: &Path, depth: usize) -> usize {
+    if depth > MAX_CONFIG_DEPTH {
+        return 0;
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return 0;
+    };
+    let mut total = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if ft.is_dir() {
+            if !entry.file_name().to_string_lossy().starts_with('.') {
+                total += count_images_recursive(&path, depth + 1);
+            }
+        } else if ft.is_file() && is_image_ext(&path) {
+            total += 1;
+        }
+    }
+    total
+}
+
+/// The city pack that should own `kits/hmcity`: the one with the most images.
+/// Every configured city pack writes a record for every club (real image or the
+/// fallback), so two configured packs always overwrite each other.
+fn pick_city_owner(dirs: &[PathBuf]) -> Option<PathBuf> {
+    dirs.iter()
+        .map(|dir| (count_images_recursive(dir, 0), dir))
+        .max_by_key(|(count, _)| *count)
+        .map(|(_, dir)| dir.clone())
+}
+
+fn count_real_hmcity(text: &str) -> usize {
+    text.lines()
+        .filter(|line| line.contains("/kits/hmcity") && !line.contains(FALLBACK_STEM))
+        .count()
+}
+
+/// Removes `hmcity` records from every other city config, so a second city pack
+/// cannot overwrite the photos of the configured one. The replaced file is kept
+/// as `config.xml.hollyman-backup`. Returns how many configs were cleaned.
+fn enforce_single_city_owner(graphics_dir: &Path, owner: &Path) -> usize {
+    let owner_cfg = owner.join("config.xml");
+    let Ok(owner_text) = fs::read_to_string(&owner_cfg) else {
+        return 0;
+    };
+    let owner_count = count_real_hmcity(&owner_text);
+    if owner_count == 0 {
+        return 0;
+    }
+    let mut configs = Vec::new();
+    collect_configs(graphics_dir, 0, &mut configs);
+    let mut cleaned = 0usize;
+    for cfg in configs {
+        if cfg.starts_with(owner) {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(&cfg) else {
+            continue;
+        };
+        if !text.contains("/kits/hmcity") {
+            continue;
+        }
+        // Never strip a pack that covers more clubs than the owner.
+        if count_real_hmcity(&text) > owner_count {
+            continue;
+        }
+        let backup = cfg.with_file_name(CITY_CONFIG_BACKUP);
+        if !backup.is_file() && fs::copy(&cfg, &backup).is_err() {
+            continue;
+        }
+        let kept: Vec<&str> = text
+            .lines()
+            .filter(|line| !line.contains("/kits/hmcity"))
+            .collect();
+        let mut output = kept.join("\n");
+        if !output.ends_with('\n') {
+            output.push('\n');
+        }
+        if util::write_atomic(&cfg, output.as_bytes()).is_ok() {
+            cleaned += 1;
+        }
+    }
+    cleaned
 }
 
 fn collect_city_images(root: &Path, dir: &Path, depth: usize, out: &mut Vec<(String, PathBuf)>) {
@@ -926,7 +1063,8 @@ pub fn auto_configure_cities_and_sync(user_dir: &Path, skin_dir: &Path, state: &
     if graphics_dir.is_dir() {
         let mut configs = Vec::new();
         collect_configs(&graphics_dir, 0, &mut configs);
-        for city_dir in discover_city_dirs(&graphics_dir, &configs) {
+        // Only one city pack can own `kits/hmcity`; configure the biggest one.
+        if let Some(city_dir) = pick_city_owner(&discover_city_dirs(&graphics_dir, &configs)) {
             let cfg = city_dir.join("config.xml");
             let already = cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0;
             if already {
@@ -934,6 +1072,7 @@ pub fn auto_configure_cities_and_sync(user_dir: &Path, skin_dir: &Path, state: &
             } else if setup_cities_folder(&city_dir).unwrap_or(0) > 0 {
                 any_city_ready = true;
             }
+            enforce_single_city_owner(&graphics_dir, &city_dir);
         }
     }
     // Stadium readiness comes from the configured pack on disk. Deriving it
@@ -994,7 +1133,9 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
     ctx.progress(Step::Configuring, "Configuring city pictures", 38.0, false);
     let mut configs = Vec::new();
     collect_configs(&graphics_dir, 0, &mut configs);
-    for city_dir in discover_city_dirs(&graphics_dir, &configs) {
+    // Every configured city pack writes a record for every club, so only the
+    // biggest one may own `kits/hmcity`.
+    if let Some(city_dir) = pick_city_owner(&discover_city_dirs(&graphics_dir, &configs)) {
         let cfg = city_dir.join("config.xml");
         let already_hmcity = cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0;
         if !already_hmcity {
@@ -1005,6 +1146,14 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
                 cities_configured += n;
                 configured_categories += 1;
             }
+        }
+        let cleaned_cities = enforce_single_city_owner(&graphics_dir, &city_dir);
+        if cleaned_cities > 0 {
+            warnings.push(
+                "Several city packs were installed. Only the one with the most photos now \
+                 supplies the city card; the others were cleaned (their config.xml is backed up)."
+                    .to_string(),
+            );
         }
     }
 

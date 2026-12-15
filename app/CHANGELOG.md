@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.10] - 2026-12-15
+
+### Companion Fixes
+- **City Packs Found by Content:** a folder holding `hmcity_*`, `rrc_*` or `city_<id>` images is now treated as a city pack whatever it is called, so packs extracted as "sortitoutsi Team City Backgrounds ..." are configured instead of ignored.
+- **One City Pack Owns the City Card:** every configured city pack writes a record for every club, so two packs always overwrite each other. Only the pack with the most photos is configured now; the `hmcity` records of the others are removed after their config.xml is backed up.
+- **Stadium Packs:** already limited to one owner in alpha.9; the same clean-up now applies to cities.
+- **FM 27.2.1 Supported:** the UI delta still applies to the 27.2.1 bundles (verified), and the game build list now includes 27.2.1, so a game update no longer leaves the skin without its stadium and city cards after Companion is run again.
+
 ## [2.0.0-alpha.9] - 2026-12-15
 
 ### Companion Fixes

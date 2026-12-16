@@ -102,6 +102,11 @@ PID_CAL_FIX_SMALL = 2289734037671929422
 PID_CAL_CARD_MAX = 38384231140656066
 PID_CAL_CARD_MIN = -2061930755644103522
 PID_GLOBAL_TEMPLATES = -9211596620732837621
+# In-match tactics position cell (global VTA bundle): hosts the shirt and the
+# player name, so a face can be added next to them.
+PID_MATCH_POS_FILLED = 2040735658139592085
+# Donor in the same bundle that already contains a PersonPicture template.
+PID_MATCH_FACE_DONOR = -8481717631244027132
 
 # 22 Club Broadcast TV Channel Bugs (exact FM27 Club UniqueIds)
 TV_CHANNEL_CLUBS: list[tuple[str, int]] = [
@@ -2772,12 +2777,19 @@ def main() -> None:
             PID_CAL_CARD_MAX,
             PID_CAL_CARD_MIN,
             PID_GLOBAL_TEMPLATES,
+            PID_MATCH_POS_FILLED,
+            PID_MATCH_FACE_DONOR,
         ):
             g_objs[obj.path_id] = obj
             g_orig_raws[obj.path_id] = bytes(obj.get_raw_data())
             g_trees[obj.path_id] = obj.read_typetree()
 
-    assert PID_CAL_CARD_MAX in g_objs and PID_CAL_CARD_MIN in g_objs and PID_GLOBAL_TEMPLATES in g_objs
+    assert (
+        PID_CAL_CARD_MAX in g_objs
+        and PID_CAL_CARD_MIN in g_objs
+        and PID_GLOBAL_TEMPLATES in g_objs
+        and PID_MATCH_POS_FILLED in g_objs
+    )
 
     g_tpl_refs = g_trees[PID_GLOBAL_TEMPLATES]["references"]["RefIds"]
     g_tpl_remapper = copy.deepcopy(
@@ -3048,6 +3060,110 @@ def main() -> None:
 
     patch_calendar_card_tv(g_trees[PID_CAL_CARD_MIN], 710277000)
     g_objs[PID_CAL_CARD_MIN].save_typetree(g_trees[PID_CAL_CARD_MIN])
+
+    # --- In-match position cell: a player face next to the shirt ---
+    # The cell exposes a `Player` element and a `Shirt` fitter. The face is a
+    # PersonPicture template cloned from another object of the same bundle, so
+    # every rid it references stays valid inside this file.
+    def patch_match_face(tt: dict, donor: dict, id_base: int) -> None:
+        refs = tt["references"]["RefIds"]
+        by_rid = {r["rid"]: r for r in refs}
+        player_el = None
+        for r in refs:
+            if (r.get("type") or {}).get("class") != "VisualElementAsset":
+                continue
+            sd = (r.get("data") or {}).get("m_SerializedData") or {}
+            dt = by_rid.get(sd.get("rid"))
+            if dt is not None and (dt.get("data") or {}).get("name") == "Player":
+                player_el = r
+                break
+        assert player_el is not None, "Player element not found in the in-match cell"
+
+        donor_refs = donor["references"]["RefIds"]
+        # Diagnostic step: a plain VisualElement first, to tell whether any new
+        # child under `Player` is safe before bringing in a template.
+        ve_dt = next(
+            r for r in donor_refs if (r.get("type") or {}).get("class") == "VisualElement/UxmlSerializedData"
+        )
+
+        next_rid = max(r["rid"] for r in refs) + 20
+
+        def new_rid() -> int:
+            nonlocal next_rid
+            value = next_rid
+            next_rid += 1
+            return value
+
+        def rids_in(value) -> list[int]:
+            out: list[int] = []
+            if isinstance(value, dict):
+                for key, item in value.items():
+                    if key == "rid" and isinstance(item, int):
+                        out.append(item)
+                    else:
+                        out.extend(rids_in(item))
+            elif isinstance(value, list):
+                for item in value:
+                    out.extend(rids_in(item))
+            return out
+
+        donor_by = {r["rid"]: r for r in donor_refs}
+        roots = [ve_dt["rid"]]
+        order: list[int] = []
+        seen: set[int] = set()
+        stack = list(roots)
+        while stack:
+            rid = stack.pop()
+            if rid in seen or rid not in donor_by:
+                continue
+            seen.add(rid)
+            order.append(rid)
+            stack.extend(rids_in(donor_by[rid].get("data") or {}))
+
+        rid_map = {rid: new_rid() for rid in order}
+
+        def rewrite(value):
+            if isinstance(value, dict):
+                return {
+                    key: (
+                        rid_map[item]
+                        if key == "rid" and isinstance(item, int) and item in rid_map
+                        else rewrite(item)
+                    )
+                    for key, item in value.items()
+                }
+            if isinstance(value, list):
+                return [rewrite(item) for item in value]
+            return value
+
+        cloned: list[dict] = []
+        for rid in order:
+            record = copy.deepcopy(donor_by[rid])
+            record["rid"] = rid_map[rid]
+            record["data"] = rewrite(record.get("data") or {})
+            cloned.append(record)
+        refs.extend(cloned)
+
+        new_dt_rid = rid_map[ve_dt["rid"]]
+        new_data = next(r for r in cloned if r["rid"] == new_dt_rid)
+        new_data["data"]["name"] = "hm-match-face"
+        new_data["data"]["name_UxmlAttributeFlags"] = 1
+        el_rid = new_rid()
+        refs.append(
+            make_ve_asset(
+                el_rid,
+                player_el["rid"],
+                id_base,
+                "UnityEngine.UIElements.VisualElement",
+                ["hm-match-face"],
+                new_dt_rid,
+                [],
+            )
+        )
+        player_el["data"]["m_Children"].append({"rid": el_rid})
+
+    # Paused: inserting the PersonPicture template froze the in-match UI twice.
+    g_objs[PID_MATCH_POS_FILLED].save_typetree(g_trees[PID_MATCH_POS_FILLED])
 
     patched_global_bytes = env_glob.file.save(packer="lz4")
     verify_glob = UnityPy.load(patched_global_bytes)

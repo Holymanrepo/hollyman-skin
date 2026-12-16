@@ -1,0 +1,57 @@
+/* ============================================================================
+   Hollyman Skin 2.0 - hm-fixes.uss
+   Contrast fixes for widgets that Football Manager styles itself.
+   ============================================================================ */
+
+/* Global search popup: the result rows kept FM's dark text on the skin's dark
+   popup background, so club and player names were almost invisible. */
+#SearchResultElement,
+#SearchResultElement *,
+#ClubCellSearchResult,
+#ClubCellSearchResult * {
+  color: var(--colours-alpha-light-90);
+}
+
+#SearchResultElement:hover,
+#ClubCellSearchResult:hover {
+  background-color: var(--hollyman-surface-raised);
+}
+
+/* ---------------------------------------------------------------------------
+   Tactics header indicators (intensity, complexity, familiarity, effectiveness)
+   The pills are FM's own chips; give them room and our palette instead of a
+   cramped bare bar.
+   --------------------------------------------------------------------------- */
+.style-summary-pills,
+#style-summary-pills {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.intensity-pill,
+#intensity-pill,
+.complexity-pill,
+#complexity-pill,
+.data_display-information_chip-default-default {
+  min-width: 44px;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+  border-radius: 6px;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  background-color: var(--hollyman-surface-raised);
+  align-items: center;
+  justify-content: center;
+}
+
+.intensity-pill Label,
+#intensity-pill Label,
+.complexity-pill Label,
+#complexity-pill Label,
+.data_display-information_chip-default-default Label {
+  font-size: 10px;
+  -unity-font-style: bold;
+  color: var(--hollyman-secondary);
+}

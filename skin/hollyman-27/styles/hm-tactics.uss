@@ -164,34 +164,66 @@
   overflow: visible;
 }
 
-/* Stacked Role Movement Icons (IP top, OOP bottom) tucked cleanly on RIGHT edge of 2D kit */
+/* Stacked Role Movement Icons (IP/OOP) sized and centred against the face. */
 .hm-pitch-role-icons-col {
-  flex-direction: column;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Straddles the face: pink badge on the left, green on the right. */
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 70px;
+  height: 48px;
+  margin-left: -35px;
+  margin-top: 0;
+  flex-direction: row;
   align-items: center;
-  justify-content: flex-end;
-  align-self: flex-end;
-  margin-left: -10px;
-  margin-bottom: 1px;
-  flex-shrink: 0;
+  justify-content: space-between;
   overflow: visible;
 }
 
 .hm-pitch-role-item {
+  width: 14px;
+  height: 14px;
+  max-width: 14px;
+  max-height: 14px;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
   margin-top: 0;
-  margin-bottom: 1px;
+  margin-bottom: 0;
   flex-shrink: 0;
 }
 
+/* The two badges kept their native size and overlapped on narrow cards. */
+.hm-pitch-role-item * {
+  width: 14px;
+  height: 14px;
+  max-width: 14px;
+  max-height: 14px;
+}
+
 .hm-pitch-hero-left {
+  /* Back in normal flow: absolute positioning of the face made edge cards
+     (right back) shift a little on every layout pass. */
+  position: relative;
   flex-direction: row;
   align-items: flex-end;
-  justify-content: flex-end;
-  align-self: flex-end;
-  margin-right: -7px;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+  align-self: center;
   flex-shrink: 0;
   overflow: visible;
+}
+
+/* The goalkeeper's 2D shirt duplicated the (now hidden) kit overlay.
+   Only our own elements are targeted: FM's shared shirt classes are used on
+   other screens (match day) and must not be hidden globally. */
+#hm-pitch-kit-gk-img,
+.hm-pitch-kit-gk-img {
+  display: none;
 }
 
 .hm-pitch-empty {
@@ -202,10 +234,15 @@
 
 /* GK-only boots on left of face (never clips off bottom pitch edge) */
 .hm-pitch-gk-boots-switch {
+  /* Absolutely placed so the keeper's face stays centred. */
+  position: absolute;
+  right: auto;
+  left: -30px;
+  top: 10px;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  align-self: center;
+  margin-right: 0;
   flex-shrink: 0;
 }
 
@@ -215,6 +252,15 @@
   justify-content: center;
   margin-right: 1px;
   flex-shrink: 0;
+  /* Same dark pill as the outfield boots. */
+  background-color: rgba(8, 13, 24, 0.84);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding-left: 4px;
+  padding-right: 4px;
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
 
 /* Outfield-only boots floating cleanly directly BELOW the card border */
@@ -275,6 +321,12 @@
   background-color: rgba(0, 0, 0, 0);
   align-items: flex-end;
   justify-content: center;
+  align-self: center;
+  margin-left: auto;
+  margin-right: auto;
+  /* Keep the bottom of the face just above the role text. */
+  margin-bottom: 0px;
+  margin-top: -6px;
   flex-shrink: 0;
 }
 
@@ -285,13 +337,16 @@
 
 /* Tightly-Tucked Match-Adaptive Real 2D Kit Overlay inside FMTacticsShirt */
 .hm-pitch-shirt-host {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  align-self: flex-end;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
+  /* Invisible instead of removed: the shirt button underneath is what opens
+     FM's player instructions, so the face has to stay clickable. */
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  opacity: 0;
+  overflow: hidden;
 }
 
 .hm-pitch-shirt-host .fm-tactics-shirt-kit-image,
@@ -321,16 +376,45 @@
 }
 
 .hm-pitch-kit-num {
+  display: none;
+}
+
+/* Centre the role text under the face. */
+.hm-pitch-card-host .tactics-pitch-role-container {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tactics header indicator pills: give them room and the theme chip look. */
+.intensity-pill,
+#intensity-pill,
+.complexity-pill,
+#complexity-pill {
+  min-width: 44px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 6px;
+  border-width: 1px;
+  border-color: var(--hollyman-glass-border);
+  background-color: var(--hollyman-surface-raised);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Player face in the in-match position cell, centred over the shirt. */
+.hm-match-face-remap {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  -unity-text-align: middle-center;
-  font-size: 12px;
-  -unity-font-style: bold;
-  color: #ffffff;
-  -unity-text-outline-width: 1px;
-  -unity-text-outline-color: rgba(0, 0, 0, 0.94);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 1);
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -18px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hm-match-face {
+  width: 32px;
+  height: 32px;
 }

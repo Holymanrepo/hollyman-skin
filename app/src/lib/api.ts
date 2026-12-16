@@ -7,6 +7,7 @@ import type {
   EngineError,
   FixtureArtStatus,
   FolderKind,
+  FontStatus,
   GraphicsOverview,
   InstallReport,
   PackCategory,
@@ -15,6 +16,7 @@ import type {
   QuickAdvanceStatus,
   RestoreReport,
   Snapshot,
+  StartupBoostStatus,
   StadiumFolder,
   StadiumReport,
   StadiumStatus,
@@ -64,6 +66,10 @@ export interface Api {
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
+  skinFontStatus(): Promise<FontStatus>;
+  setSkinFont(font: string | null, language?: string | null): Promise<FontStatus>;
+  startupBoostStatus(): Promise<StartupBoostStatus>;
+  setStartupBoost(enabled: boolean): Promise<StartupBoostStatus>;
   checkAppUpdate(): Promise<AppUpdate | null>;
   onProgress(handler: (progress: Progress) => void): Promise<() => void>;
   onLog(handler: (line: string) => void): Promise<() => void>;
@@ -151,6 +157,11 @@ async function tauriApi(): Promise<Api> {
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),
+    skinFontStatus: () => invoke<FontStatus>("skin_font_status"),
+    setSkinFont: (font, language) =>
+      invoke<FontStatus>("set_skin_font", { font, language: language ?? null }),
+    startupBoostStatus: () => invoke<StartupBoostStatus>("startup_boost_status"),
+    setStartupBoost: (enabled) => invoke<StartupBoostStatus>("set_startup_boost", { enabled }),
     checkAppUpdate: async () => {
       const [{ check }, { relaunch }] = await Promise.all([
         import("@tauri-apps/plugin-updater"),

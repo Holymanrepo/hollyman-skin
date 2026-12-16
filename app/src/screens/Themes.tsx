@@ -17,6 +17,7 @@ const LEAGUE_ORDER: Array<{ id: LeagueId; accent: string; code: string }> = [
   { id: "serie-a", accent: "#0284c7", code: "IT" },
   { id: "la-liga", accent: "#ff4b44", code: "ES" },
   { id: "super-lig", accent: "#e30a17", code: "TR" },
+  { id: "primeira-liga", accent: "#009c3b", code: "PT" },
   { id: "brasileirao", accent: "#16a34a", code: "BR" },
 ];
 

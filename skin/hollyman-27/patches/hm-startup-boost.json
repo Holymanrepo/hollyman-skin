@@ -1,0 +1,87 @@
+{
+  "schema": 3,
+  "format": "hm-vta-delta-v3",
+  "bundles": [
+    {
+      "bundle": "initscene-assets_assets_all.bundle",
+      "patches": [
+        {
+          "assetName": "FM_SplashScreenVideoList",
+          "pathId": -5506519516204812774,
+          "originalSha256": "438b8539f71bda1d4775e88615c1f0155d0f9351de377c61f19b96bd3c213655",
+          "patchedSha256": "1139bc54223e53d7a910b4b15ddcb9e653ec711221c189d843fe7fe9ee9ebf39",
+          "originalSize": 300,
+          "patchedSize": 300,
+          "ops": [
+            {
+              "op": "copy",
+              "offset": 0,
+              "len": 152
+            },
+            {
+              "op": "insert",
+              "data": "AQ=="
+            },
+            {
+              "op": "copy",
+              "offset": 153,
+              "len": 143
+            },
+            {
+              "op": "insert",
+              "data": "AQ=="
+            },
+            {
+              "op": "copy",
+              "offset": 297,
+              "len": 3
+            }
+          ]
+        },
+        {
+          "assetName": "PhotosensitivityWarning_SplashScreen",
+          "pathId": -1541093835597230229,
+          "originalSha256": "acd9043bf5fbe06294aeae0e5a610dff656273ca96bd0aeb05b9047fdd68f3bf",
+          "patchedSha256": "3aa70c06e60b7b28ff69c6cfb01b20fad6127ab23deeb3f39bc30d1bd4371ecb",
+          "originalSize": 220,
+          "patchedSize": 220,
+          "ops": [
+            {
+              "op": "copy",
+              "offset": 0,
+              "len": 216
+            },
+            {
+              "op": "insert",
+              "data": "AA=="
+            },
+            {
+              "op": "copy",
+              "offset": 217,
+              "len": 3
+            }
+          ]
+        },
+        {
+          "assetName": "PhotosensitivityWarningTimer",
+          "pathId": 1882857129304155583,
+          "originalSha256": "f86a07cfe76d6c98a50a85fbb122ce1e6857a0fbd4ea65dc4cde6c1e644eab73",
+          "patchedSha256": "c614fd47ad9826b6e227f989e171318f35993efef51f4777d9d22a57cf84bf8d",
+          "originalSize": 448,
+          "patchedSize": 448,
+          "ops": [
+            {
+              "op": "copy",
+              "offset": 0,
+              "len": 446
+            },
+            {
+              "op": "insert",
+              "data": "AAA="
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

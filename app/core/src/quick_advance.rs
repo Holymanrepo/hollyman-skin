@@ -732,7 +732,7 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
                             as usize;
                     if let Some(abs_start) = data_offset.checked_add(bstart) {
                         if let Some(abs_end) = abs_start.checked_add(bsize) {
-                            if abs_end <= cab.len() && bsize > 500 && bsize < 10_000_000 {
+                            if abs_end <= cab.len() && bsize >= 16 && bsize < 10_000_000 {
                                 let obj_sha = sha256_hex(&cab[abs_start..abs_end]);
                                 if obj_sha == entry.original_sha256 {
                                     found_entry = Some((entry_pos, abs_start, bsize));
@@ -845,6 +845,20 @@ fn patch_unityfs_bundle(raw: &[u8], delta: &VtaDeltaBundle) -> Result<Vec<u8>> {
     out[size_pos..size_pos + 8].copy_from_slice(&total_size.to_be_bytes());
 
     Ok(out)
+}
+
+/// Applies the first bundle of a Schema-3 VTA delta to raw bundle bytes.
+///
+/// Shared with the optional startup-boost extra so both use the same verified
+/// patcher instead of a second implementation.
+pub(crate) fn apply_vta_delta(raw: &[u8], delta_text: &str) -> Result<Vec<u8>> {
+    let file: VtaDeltaFile = serde_json::from_str(delta_text)
+        .map_err(|e| Error::other(format!("Invalid Hollyman UI delta file: {e}")))?;
+    let bundles = file.into_bundles();
+    let bundle = bundles
+        .first()
+        .ok_or_else(|| Error::other("The Hollyman UI delta file contains no bundles."))?;
+    patch_unityfs_bundle(raw, bundle)
 }
 
 #[cfg(test)]

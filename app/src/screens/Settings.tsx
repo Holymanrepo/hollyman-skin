@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Action, Button, Card, OpenButton, Row, Select } from "../components/ui";
 import { localeCodes, locales, useI18n } from "../i18n";
+import { api } from "../lib/api";
 import { BRAND } from "../lib/brand";
 import { formatBytes } from "../lib/format";
-import type { AppUpdate, FolderKind, Snapshot } from "../lib/types";
+import type { AppUpdate, FolderKind, FontStatus, Snapshot } from "../lib/types";
 
 interface SettingsProps {
   snapshot: Snapshot | null;
@@ -31,6 +32,44 @@ export function Settings(props: SettingsProps) {
       snapshot.skin === "modified" ||
       snapshot.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderRelease"));
   const busyGame = snapshot?.gameRunning ?? false;
+
+  const [font, setFont] = useState<FontStatus | null>(null);
+  const [fontChoice, setFontChoice] = useState("");
+  const [alphabet, setAlphabet] = useState("auto");
+  const [fontBusy, setFontBusy] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const status = await (await api()).skinFontStatus();
+        setFont(status);
+        setFontChoice(status.active ?? "");
+      } catch {
+        // The card stays hidden when the engine cannot answer.
+      }
+    })();
+  }, []);
+
+  const applyFont = async () => {
+    setFontBusy(true);
+    try {
+      // "auto" follows the interface language; the others let the user try
+      // the Greek/Cyrillic fallback without changing the system language.
+      const language =
+        alphabet === "auto"
+          ? navigator.language
+          : alphabet === "greek"
+            ? "el-GR"
+            : alphabet === "cyrillic"
+              ? "ru-RU"
+              : "tr";
+      const status = await (await api()).setSkinFont(fontChoice || null, language);
+      setFont(status);
+      setFontChoice(status.active ?? "");
+    } finally {
+      setFontBusy(false);
+    }
+  };
 
   const copyMacCmd = () => {
     void navigator.clipboard?.writeText(BRAND.macXattrCommand).then(() => {
@@ -122,6 +161,48 @@ export function Settings(props: SettingsProps) {
             />
             {busyGame && <p className="mt-3 text-[13px] text-warning">{t.settings.closeGame}</p>}
           </Card>
+
+          {font && (
+            <Card>
+              <h2 className="card-title">{t.settings.fontTitle}</h2>
+              <p className="mt-1 text-text-soft">{t.settings.fontIntro}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Select
+                  label={t.settings.fontTitle}
+                  value={fontChoice}
+                  onChange={setFontChoice}
+                  options={[
+                    { value: "", label: t.settings.fontDefault },
+                    ...font.available.map((option) => ({ value: option.file, label: option.label })),
+                  ]}
+                />
+                <Select
+                  label={t.settings.fontAlphabet}
+                  value={alphabet}
+                  onChange={setAlphabet}
+                  options={[
+                    { value: "auto", label: t.settings.fontAuto },
+                    { value: "latin", label: t.settings.fontLatin },
+                    { value: "greek", label: t.settings.fontGreek },
+                    { value: "cyrillic", label: t.settings.fontCyrillic },
+                  ]}
+                />
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={fontBusy || fontChoice === (font.active ?? "")}
+                  onClick={() => void applyFont()}
+                >
+                  {t.settings.fontApply}
+                </Button>
+              </div>
+              <p className="mt-2 text-[12px] text-text-faint">
+                {font.active
+                  ? t.settings.fontActive(font.available.find((f) => f.file === font.active)?.label ?? font.active)
+                  : t.settings.fontDefaultHint}
+              </p>
+            </Card>
+          )}
 
           <Card>
             <h2 className="card-title">{t.settings.app}</h2>

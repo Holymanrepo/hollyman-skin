@@ -1,0 +1,25 @@
+/* ============================================================================
+   Hollyman Skin 2.0 - hm-font.uss
+   Font choice for Hollyman's own widgets.
+
+   Written by Hollyman Skin Companion: changing the font in Settings rewrites
+   this file, and choosing the game default removes it again.
+
+   Only hm- selectors are used on purpose: FM's shared classes are never
+   touched. -unity-font-definition is not set directly because a direct
+   override can hide bound numbers; the family is set through the same
+   --typography-family-thematic variable the game's own rules read.
+   ============================================================================ */
+
+.hm-pitch-card-host,
+.hm-match-face,
+.hm-club-stadium-card,
+.hm-club-city-card,
+.hm-alcove-stage,
+.hm-alcove-win-num,
+.hm-alcove-footnotes,
+.hm-club-trophy-shell,
+.hm-club-right-col {
+  --typography-family-thematic: url("fonts/BarlowCondensed-Bold.ttf");
+  --typography-family-primary: url("fonts/BarlowCondensed-Bold.ttf");
+}

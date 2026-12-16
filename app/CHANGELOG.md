@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [2.0.0-alpha.11] - 2026-12-16
+
+### Companion & Skin Highlights
+- **Font choice for Hollyman's widgets:** `hm-font.uss` is written by Companion, scoped to `hm-` selectors and applied through `--typography-family-thematic` / `--typography-family-primary` (never `-unity-font-definition`). Ships Barlow Condensed, Anton and Rajdhani (OFL) plus Fira Sans as an automatic Greek/Cyrillic fallback, with a manual Alphabet selector and one-click "game default".
+- **Optional Faster Game Startup extra:** a self-made delta makes the splash videos skippable and removes the photosensitivity warning delay. The original `initscene` bundle is backed up with its SHA-256 and restored in one click; a game update makes it refuse to apply instead of corrupting the file.
+- **Trophy cards:** one continuous theme-coloured dark band across every card (also when a club has zero wins), clamped year lists in the full-page gallery, compact grid hides runner-up/third-place years, and the undefined `--hollyman-bg-dark` variable was fixed.
+- **Liga Portugal themes:** FC Porto, SL Benfica, Sporting CP, SC Braga and Vitória SC, with the league tab renamed World Leagues and crests taken from the local logo pack.
+- **FM 27.2.1 support:** the UI delta still applies to the 27.2.1 bundles.
+
 ## [2.0.0-alpha.10] - 2026-12-15
 
 ### Companion Fixes

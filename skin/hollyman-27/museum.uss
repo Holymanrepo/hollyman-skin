@@ -9,7 +9,7 @@
    1. CLUB HISTORY -> TROPHIES: EXACT 4-COLUMN ILLUMINATED SPOTLIGHT GALLERY WALL
    ============================================================================ */
 .hm-museum-hall {
-  background-color: var(--hollyman-bg-dark);
+  background-color: var(--hollyman-background-dark);
   border-width: 1px;
   border-color: var(--hollyman-border);
   border-radius: 10px;
@@ -117,13 +117,13 @@
 .hm-alcove-stage {
   position: relative;
   width: 100%;
-  height: 222px;
+  height: 204px;
   background-image: url("assets/museum-alcove.png");
   -unity-background-scale-mode: stretch-to-fill;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 22px;
-  padding-bottom: 14px;
+  padding-top: 20px;
+  padding-bottom: 12px;
   padding-left: 18px;
   padding-right: 18px;
   flex-shrink: 0;
@@ -131,8 +131,8 @@
 
 /* Large Hero 3D Competition Trophy standing squarely on the illuminated shelf */
 .hm-alcove-trophy-img {
-  width: 168px;
-  height: 172px;
+  width: 152px;
+  height: 160px;
   -unity-background-scale-mode: scale-to-fit;
   align-self: center;
 }
@@ -142,15 +142,20 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  background-color: rgba(4, 8, 18, 0.92);
+  background-color: var(--hollyman-background-dark);
   border-top-width: 1px;
-  border-top-color: rgba(255, 255, 255, 0.12);
+  border-top-color: var(--hollyman-glass-border);
   border-bottom-width: 1px;
-  border-bottom-color: rgba(255, 255, 255, 0.07);
+  border-bottom-color: var(--hollyman-glass-border);
   padding-top: 5px;
   padding-bottom: 5px;
   margin-top: 0;
-  margin-bottom: 10px;
+  /* Sits flush with #Comp below: one continuous dark band. */
+  margin-bottom: 0;
+  border-bottom-width: 0;
+  /* Same height whether or not the card has a championship pill, so the
+     name and years below stay on one line across the whole gallery. */
+  min-height: 30px;
 }
 
 .hm-vitrine-card #SIVisible_Winners > #Row {
@@ -165,7 +170,7 @@
   min-width: 124px;
   align-items: center;
   justify-content: center;
-  background-color: var(--hollyman-bg-dark);
+  background-color: var(--hollyman-background-dark);
   border-width: 1px;
   border-color: var(--hollyman-primary);
   border-radius: 4px;
@@ -173,6 +178,7 @@
   padding-right: 14px;
   padding-top: 3px;
   padding-bottom: 3px;
+  min-height: 22px;
 }
 
 .hm-vitrine-card #Cell1 {
@@ -215,8 +221,16 @@
   justify-content: center;
   padding-left: 14px;
   padding-right: 14px;
-  margin-top: 2px;
-  margin-bottom: 4px;
+  margin-top: 0;
+  margin-bottom: 0;
+  min-height: 30px;
+  /* The badge shelf is hidden when a club has never won a competition; this
+     dark band keeps those cards looking like the others. Same colour as the
+     shelf above so both read as one block. */
+  background-color: var(--hollyman-background-dark);
+  border-top-width: 0;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hollyman-glass-border);
 }
 
 /* Hide redundant tiny inline badge in CompCell so each trophy appears ONCE */
@@ -228,7 +242,7 @@
 
 .hm-vitrine-card #Comp SIText,
 .hm-vitrine-card #Comp Label {
-  color: #f8fafc;
+  color: var(--hollyman-secondary);
   font-size: 15px;
   -unity-font-style: bold;
   -unity-text-align: middle-center;
@@ -257,7 +271,7 @@
 
 .hm-vitrine-card #StageName {
   font-size: 11px;
-  color: rgba(215, 224, 238, 0.72);
+  color: var(--hollyman-secondary);
   -unity-text-align: middle-center;
 }
 
@@ -266,17 +280,22 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  padding-left: 18px;
-  padding-right: 18px;
-  margin-top: 6px;
-  margin-bottom: 8px;
+  padding-left: 24px;
+  padding-right: 24px;
+  margin-top: 2px;
+  margin-bottom: 6px;
+  overflow: hidden;
 }
 
 .hm-vitrine-card #WinnerYears {
-  color: rgba(226, 232, 240, 0.80);
-  font-size: 10px;
+  color: var(--hollyman-secondary);
+  font-size: 9px;
   -unity-text-align: middle-center;
   white-space: normal;
+  /* Long year lists stay inside the card instead of running over its edge. */
+  max-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Bottom Runner-Up & 3rd Place footnotes pinned uniformly at card bottom */
@@ -323,7 +342,7 @@
 .hm-vitrine-card #ThirdPlaces,
 .hm-vitrine-card #ThirdPlacesCount {
   font-size: 10px;
-  color: rgba(203, 213, 225, 0.78);
+  color: var(--hollyman-secondary);
   -unity-text-align: middle-center;
   white-space: nowrap;
 }
@@ -453,7 +472,7 @@
 .hm-club-trophy-shell {
   flex-grow: 1;
   align-self: stretch;
-  background-color: var(--hollyman-bg-dark);
+  background-color: var(--hollyman-background-dark);
   border-width: 1px;
   border-color: var(--hollyman-border);
   border-radius: 8px;
@@ -507,28 +526,30 @@
 }
 
 .hm-museum-grid-club .hm-vitrine-card {
-  min-height: 222px;
+  min-height: 236px;
   padding-bottom: 10px;
 }
 
 .hm-museum-grid-club .hm-alcove-stage {
-  height: 158px;
-  padding-top: 14px;
-  padding-bottom: 10px;
+  height: 146px;
+  padding-top: 10px;
+  padding-bottom: 8px;
   padding-left: 8px;
   padding-right: 8px;
+  overflow: hidden;
 }
 
 .hm-museum-grid-club .hm-alcove-trophy-img {
-  width: 120px;
-  height: 124px;
+  width: 108px;
+  height: 112px;
 }
 
 .hm-museum-grid-club .hm-vitrine-card #SIVisible_Winners {
   padding-top: 4px;
   padding-bottom: 4px;
   margin-top: 0;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  min-height: 24px;
 }
 
 .hm-museum-grid-club .hm-vitrine-card #Label1 {
@@ -547,19 +568,31 @@
 .hm-museum-grid-club .hm-vitrine-card #Comp {
   padding-left: 6px;
   padding-right: 6px;
-  margin-top: 1px;
-  margin-bottom: 0;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  min-height: 18px;
+  background-color: var(--hollyman-surface-dark);
 }
 
 .hm-museum-grid-club .hm-vitrine-card #Comp SIText,
 .hm-museum-grid-club .hm-vitrine-card #Comp Label {
-  color: #e0f2fe;
-  font-size: 12px;
+  color: var(--hollyman-secondary);
+  font-size: 11px;
+  white-space: normal;
 }
 
 .hm-museum-grid-club .hm-vitrine-card #Values1,
 .hm-museum-grid-club .hm-alcove-footnotes,
 .hm-museum-grid-club .hm-vitrine-card #SIVisible_StageName {
+  display: none;
+}
+
+/* Compact club grid: keep the runner-up / third-place counts but drop their
+   year lists, which made the rows overflow. */
+.hm-museum-grid-club .hm-vitrine-card #RunnerUpsYears,
+.hm-museum-grid-club .hm-vitrine-card #ThirdPlacesYears,
+.hm-museum-grid-club .hm-vitrine-card #Values2,
+.hm-museum-grid-club .hm-vitrine-card #Values3 {
   display: none;
 }
 
@@ -578,7 +611,7 @@
   border-radius: 10px;
   border-width: 2px;
   border-color: var(--hollyman-primary);
-  background-color: var(--hollyman-bg-dark);
+  background-color: var(--hollyman-background-dark);
 }
 
 .hm-club-stadium-card {
@@ -597,7 +630,7 @@
   border-radius: 10px;
   border-width: 2px;
   border-color: var(--hollyman-primary);
-  background-color: var(--hollyman-bg-dark);
+  background-color: var(--hollyman-background-dark);
 }
 
 .hm-stadium-frame-photo-wrap {

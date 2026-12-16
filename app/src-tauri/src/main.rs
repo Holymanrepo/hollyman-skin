@@ -800,6 +800,86 @@ fn relaunch_elevated(app: AppHandle) -> UiResult<()> {
     }
 }
 
+#[tauri::command]
+async fn skin_font_status() -> UiResult<hollyman_core::fonts::FontStatus> {
+    blocking(move || {
+        let dirs = dirs()?;
+        let ctx = Context::new(dirs.clone(), platform()?, APP_VERSION, &QuietReporter);
+        let mut state = State::load(&dirs);
+        let user_dir = status::ensure_user_dir(&ctx, &mut state).ok_or(Error::NoUserDir)?;
+        Ok(hollyman_core::fonts::status(
+            &plan::skin_dir(&user_dir),
+            &state,
+        ))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_skin_font(
+    font: Option<String>,
+    language: Option<String>,
+) -> UiResult<hollyman_core::fonts::FontStatus> {
+    blocking(move || {
+        let dirs = dirs()?;
+        let ctx = Context::new(dirs.clone(), platform()?, APP_VERSION, &QuietReporter);
+        let mut state = State::load(&dirs);
+        let user_dir = status::ensure_user_dir(&ctx, &mut state).ok_or(Error::NoUserDir)?;
+        let skin_dir = plan::skin_dir(&user_dir);
+        match font {
+            Some(name) => Ok(hollyman_core::fonts::apply(
+                &dirs,
+                &mut state,
+                &skin_dir,
+                &name,
+                language.as_deref(),
+            )?),
+            None => Ok(hollyman_core::fonts::clear(&dirs, &mut state, &skin_dir)?),
+        }
+    })
+    .await
+}
+
+#[tauri::command]
+async fn startup_boost_status() -> UiResult<hollyman_core::startup_boost::StartupBoostStatus> {
+    blocking(move || {
+        let dirs = dirs()?;
+        let ctx = Context::new(dirs.clone(), platform()?, APP_VERSION, &QuietReporter);
+        let mut state = State::load(&dirs);
+        let (game, _, _) = status::resolve_folders(&ctx, &mut state);
+        Ok(hollyman_core::startup_boost::status(
+            &dirs,
+            &state,
+            game.as_ref(),
+        ))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_startup_boost(
+    enabled: bool,
+) -> UiResult<hollyman_core::startup_boost::StartupBoostStatus> {
+    blocking(move || {
+        let dirs = dirs()?;
+        let platform = platform()?;
+        let ctx = Context::new(dirs.clone(), platform, APP_VERSION, &QuietReporter);
+        let mut state = State::load(&dirs);
+        let (game, _, _) = status::resolve_folders(&ctx, &mut state);
+        let game = game.ok_or(Error::NoGame)?;
+        if enabled {
+            let user_dir = status::ensure_user_dir(&ctx, &mut state).ok_or(Error::NoUserDir)?;
+            let skin_dir = plan::skin_dir(&user_dir);
+            hollyman_core::startup_boost::apply(&dirs, &mut state, platform, &game, &skin_dir)
+                .map_err(Into::into)
+        } else {
+            hollyman_core::startup_boost::restore(&dirs, &mut state, platform, &game)
+                .map_err(Into::into)
+        }
+    })
+    .await
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -828,6 +908,10 @@ fn main() {
             open_link,
             relaunch_elevated,
             verify_game_files,
+            skin_font_status,
+            set_skin_font,
+            startup_boost_status,
+            set_startup_boost,
             trophies,
             inspect_trophies,
             install_trophies,

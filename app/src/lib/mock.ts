@@ -3,6 +3,7 @@ import { BRAND } from "./brand";
 import type {
   AutoSetupReport,
   FixtureArtStatus,
+  FontStatus,
   GraphicsOverview,
   HomeState,
   PackCategory,
@@ -10,6 +11,7 @@ import type {
   Progress,
   QuickAdvanceStatus,
   Snapshot,
+  StartupBoostStatus,
   StadiumFolder,
   StadiumStatus,
   ThemeVariant,
@@ -17,6 +19,22 @@ import type {
   TrophyStatus,
   VariantStatus,
 } from "./types";
+
+let mockStartup: StartupBoostStatus = {
+  supported: true,
+  installed: false,
+  canRestore: false,
+  detail: null,
+};
+
+let mockFont: FontStatus = {
+  active: "BarlowCondensed-Bold.ttf",
+  available: [
+    { file: "BarlowCondensed-Bold.ttf", label: "Barlow Condensed Bold" },
+    { file: "Anton-Regular.ttf", label: "Anton Regular" },
+    { file: "Rajdhani-Bold.ttf", label: "Rajdhani Bold" },
+  ],
+};
 
 const MOCK_VARIANTS: ThemeVariant[] = [
   {
@@ -1207,6 +1225,17 @@ export function mockApi(): Api {
     },
     relaunchElevated: async () => {},
     verifyGameFiles: async () => {},
+    skinFontStatus: async (): Promise<FontStatus> => ({ ...mockFont }),
+    setSkinFont: async (font): Promise<FontStatus> => {
+      mockFont.active = font;
+      return { ...mockFont };
+    },
+    startupBoostStatus: async (): Promise<StartupBoostStatus> => ({ ...mockStartup }),
+    setStartupBoost: async (enabled): Promise<StartupBoostStatus> => {
+      mockStartup.installed = enabled;
+      mockStartup.canRestore = enabled;
+      return { ...mockStartup };
+    },
     checkAppUpdate: async () => null,
     onProgress: async (h) => {
       progressListener = h;

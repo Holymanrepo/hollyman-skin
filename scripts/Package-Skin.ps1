@@ -9,7 +9,7 @@ Packages Hollyman Skin into clean distributable ZIP archives for Windows & macOS
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('\A[0-9]+\.[0-9]+\.[0-9]+\z')]
+    [ValidatePattern('\A[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?\z')]
     [string]$Version
 )
 

@@ -57,6 +57,18 @@ pub struct State {
     /// Additional clean-room delta bundle patched SHAs (`bundle_filename -> patched_sha256`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extra_bundle_patched_shas: BTreeMap<String, String>,
+    /// Font file chosen for Hollyman's own widgets (`fonts/<file>`), if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skin_font: Option<String>,
+    /// Optional Faster Game Startup extra: splash/loading tweaks.
+    #[serde(default)]
+    pub startup_boost_enabled: bool,
+    /// SHA-256 of the clean initscene bundle backed up before the boost.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup_boost_backup: Option<String>,
+    /// SHA-256 of the boosted initscene bundle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup_boost_patched_sha: Option<String>,
 }
 
 fn default_true() -> bool {
@@ -82,6 +94,10 @@ impl Default for State {
             quick_advance_patched_sha: None,
             extra_bundle_backups: BTreeMap::new(),
             extra_bundle_patched_shas: BTreeMap::new(),
+            skin_font: None,
+            startup_boost_enabled: false,
+            startup_boost_backup: None,
+            startup_boost_patched_sha: None,
         }
     }
 }

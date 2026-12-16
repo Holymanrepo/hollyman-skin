@@ -151,7 +151,8 @@ export type LeagueId =
   | "serie-a"
   | "la-liga"
   | "super-lig"
-  | "brasileirao";
+  | "brasileirao"
+  | "primeira-liga";
 
 export interface ThemeVariant {
   slug: string;
@@ -316,4 +317,21 @@ export interface AppUpdate {
   version: string;
   notes: string | null;
   install: (onProgress: (percent: number | null) => void) => Promise<void>;
+}
+
+export interface FontOption {
+  file: string;
+  label: string;
+}
+
+export interface FontStatus {
+  active: string | null;
+  available: FontOption[];
+}
+
+export interface StartupBoostStatus {
+  supported: boolean;
+  installed: boolean;
+  canRestore: boolean;
+  detail: string | null;
 }

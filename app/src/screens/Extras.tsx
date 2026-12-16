@@ -1,3 +1,4 @@
+import { StartupBoostCard } from "../components/StartupBoostCard";
 import { Badge, Button, Card, Notice, OpenButton, Row } from "../components/ui";
 import { useI18n } from "../i18n";
 import type {
@@ -155,6 +156,9 @@ export function Extras(props: ExtrasProps) {
 
             <p className="mt-3 text-[12px] text-text-faint">{t.fixtureArt.customHint}</p>
           </Card>
+
+          {/* 3. Optional Faster Game Startup extra */}
+          <StartupBoostCard />
         </div>
       </div>
     </div>

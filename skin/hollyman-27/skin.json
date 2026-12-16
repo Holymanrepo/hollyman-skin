@@ -13,6 +13,7 @@
     "styles/hm-club-calendar.uss",
     "styles/hm-quick-advance.uss",
     "styles/hm-responsive.uss",
+    "styles/hm-fixes.uss",
     "styles/fixture-art.uss",
     "styles/custom.uss",
     "backdrop.uss",
@@ -20,6 +21,7 @@
     "main-menu.uss",
     "portal-tv.uss",
     "museum.uss",
-    "styles/hm-tv-stadium-mode.uss"
+    "styles/hm-tv-stadium-mode.uss",
+    "styles/hm-font.uss"
   ]
 }

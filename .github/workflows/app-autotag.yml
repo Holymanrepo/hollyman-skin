@@ -1,0 +1,52 @@
+name: App version tag
+
+# Whenever the Companion version is bumped on main, create the matching
+# `app-v<version>` tag and start the App release workflow for it, so Windows and
+# macOS installers are produced without a manual tag push.
+#
+# The tag is created through the API and the release is started with
+# `workflow_dispatch`: tags pushed with GITHUB_TOKEN do not trigger other
+# workflows, but a dispatched workflow run does.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/src-tauri/tauri.conf.json
+      - app/package.json
+      - app/Cargo.toml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: app-version-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create the release tag and start the release workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          tag="app-v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1 || gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already exists; nothing to do."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$tag" \
+            -f sha="$GITHUB_SHA"
+          gh workflow run app-release.yml --ref "$tag"
+          echo "Started App release for $tag."

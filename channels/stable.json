@@ -2,24 +2,24 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.8",
-    "date": "2026-12-14",
-    "notes": "4-Column Illuminated Spotlight Trophy Gallery (Club History -> Trophies), 3-Column Club Overview with 3D-Framed Live Stadium (+ Training/Youth 1-20) & City Cards + interactive Squad/League Table/Fixtures and 3-Col Trophies/Objectives/Finances tabs, Club Facilities 3D-Framed Stadium showcase, and streamlined All-in-One Companion Graphics Manager with automatic hmcity/hmstad setup.",
-    "minApp": "2.0.0-alpha.8",
+    "version": "2.0.0-alpha.11",
+    "date": "2026-12-16",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.11",
+    "minApp": "2.0.0-alpha.10",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.8/hollyman-27-skin-2.0.0-alpha.8.zip",
-      "sha256": "7e135d33beb39f89f8c540dc6758cb2cb77cf62188a07be22e6614a36140bf50",
-      "size": 45069159
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.11/hollyman-27-skin-2.0.0-alpha.11.zip",
+      "sha256": "e818dd1cb7d723f2f1a9a7368a67771cc21124e4536f2b034016e39449376be9",
+      "size": 47904646
     }
   },
   "platforms": {
-    "win": {
+    "mac": {
       "gameBuilds": [
         "27.2.1"
       ],
       "bundles": []
     },
-    "mac": {
+    "win": {
       "gameBuilds": [
         "27.2.1"
       ],
@@ -29,39 +29,147 @@
   "history": [],
   "changelog": [
     {
+      "version": "2.0.0-alpha.11",
+      "date": "2026-12-16",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "Font choice for Hollyman's own widgets: Barlow Condensed, Anton and Rajdhani (OFL) plus an automatic Fira Sans fallback for Greek/Cyrillic, with an Alphabet selector in Companion Settings.",
+            "Optional Faster Game Startup extra, with a SHA-256-named backup of the original bundle that is recorded before anything is patched.",
+            "Liga Portugal themes: FC Porto, SL Benfica, Sporting CP, SC Braga and Vitória SC, with crests matched from the local FM graphics logo pack."
+          ]
+        },
+        {
+          "title": "Changed",
+          "items": [
+            "Club Overview stadium and city cards follow the installed packs: the visibility stylesheet is reconciled whenever the Extras screen reports their state.",
+            "City packs only count real `hmcity` mappings, so a fallback-only config no longer claims to be ready."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Trophy cards: one consistent band-free name row with the championship pill centred above it, clamped year lists, and compact-grid runner-up years hidden.",
+            "Companion update prompt shows the release notes in the active language before downloading.",
+            "Tactics player cards: the 2D kit overlay was crowding the card and is now hidden (`hm-pitch-kit-2d`), keeping the face, role bar and shirt number.",
+            "Club Overview stadium backdrop: removed a 1-pixel dark seam inside `assets/hollyman-stadium-bg.png` that looked like a black line across the image when scaled."
+          ]
+        }
+      ]
+    },
+    {
       "version": "2.0.0-alpha.8",
       "date": "2026-12-14",
-      "body": "- 4-Column Illuminated Spotlight Trophy Gallery on Club -> Club History -> Trophies: full-width studio spotlight bays, centered gold/theme championship count pills on a sleek dark shelf strip, competition titles, winning years, and runner-up/3rd-place footnotes.\n- 3-Column Theme-Adaptive Club Overview: Left column with 3D-Framed Live Club Stadium Card (including live Training & Youth 1-20 ratings) + 3D-Framed Live Club City Card; Middle column with instant First Team Squad | League Table | Fixtures tabs; Right column with instant 3-Col Spotlight Trophies | Club Objectives | Finances tabs.\n- Club Profile -> Facilities: added the matching 3D-Framed Live Club Stadium showcase cleanly above the stadium rows.\n- Streamlined Companion Extras: removed duplicate Stadium/Trophy cards into one unified 5-category Graphics Manager with Get Pack, Use Folder, and Choose ZIP per category, fixed exact category titles in the progress overlay, added automatic hmcity_<id>/hmstad_<id> clash-free naming and deep subfolder discovery, and added independent Stadium/City auto-toggles so missing packs never show procedural 3D kits."
+      "sections": [
+        {
+          "title": "Major Clean-Room Additions & Companion Overhaul",
+          "items": [
+            "**4-Column Illuminated Spotlight Trophy Gallery (`Club → Club History → Trophies`):** Replaced the single-column vanilla list with a full-width 4-column museum spotlight gallery (`WrappedObjectList` + original studio spotlight bay `museum-alcove.png`), showcasing large 3D competition trophies, centered theme-accented championship count badges on a sleek dark shelf band, competition titles, winning years, and runner-up/3rd-place footnotes — adapting automatically to all 47 themes and all screen resolutions.",
+            "**3-Column Redesigned Club Overview (`Club → Overview`):**",
+            "**Left Column:** **3D-Framed Live Club Stadium Card** (`stadium-frame-3d.png`) displaying the real club stadium, stadium name, and live **Training (1–20)** & **Youth (1–20)** facility ratings, paired directly above a matching **3D-Framed Live Club City Card** displaying the real city photo and city name.",
+            "**Middle Column (Interactive 3-Tab Panel):** Instant switching between **First Team Squad**, **League Table**, and **Fixtures** (`BindingVariables` + native `BindableSwitchElement`, zero BepInEx).",
+            "**Right Column (Interactive 3-Tab Panel):** Instant switching between a **3-Column Illuminated Spotlight Trophy Wall**, **Club Objectives**, and **Finances**.",
+            "**Club Profile → Facilities 3D-Framed Stadium Showcase:** Added the matching 3D-framed live club stadium card (with stadium name and Training/Youth ratings) cleanly above the stadium facility rows.",
+            "**Streamlined Companion Extras Hub & Cross-PC Graphics Engine:**",
+            "Removed duplicate FEA TV Stadiums and Trophies cards from **Extras**, consolidating everything into one clean **All-in-One Graphics Manager** (Faces, 2D Kits, Stadiums, Cities, Trophies) with per-category **Get Pack**, **Use Folder**, and **Choose ZIP** actions plus 1-click **Auto-Scan & Configure All**.",
+            "Fixed the progress overlay to always show the exact category being installed/configured instead of \"Setting up trophies\".",
+            "Added automatic deep subfolder & custom folder-name discovery (up to 6 levels), automatic bare-numeric filename prefixing (`hmcity_<id>` / `hmstad_<id>`) to eliminate FM27 global Logo/Face filename clashes on every PC, automatic city pack setup during skin install, and independent `.hm-fea-tv-stadium-wrap` / `.hm-club-city-photo-wrap` auto-toggles so missing stadium or city packs never show FM27's procedural 3D kit fallback."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.6",
       "date": "2026-12-14",
-      "body": "- Tactics Pitch Player Card redesigned cleanly across all 4 views: borderless cut-out player faces, live match-adaptive real 2D kits (Home/Away/GK) with outlined numbers, Green/Yellow/Red foot-strength boots (below card for outfield, left of face for GK), right-stacked IP/OOP role movement badges, and full-size 5 stars.\n- All-in-One Companion Graphics Hub in Extras: scans & auto-configures Faces, 2D Kits, Stadiums, Cities, and Trophies in milliseconds.\n- FEA TV stadium centering locked to ScaleAndCrop, automatic stadium toggle & dark floodlight fallback (no more procedural 3D kit glitches), and fixed Club-ID vs Stadium-ID overrides (e.g. Como -> Stadio Giuseppe Sinigaglia).\n- Critical backup & upgrade fixes: protected patched-bundle backups from pruning, added self-healing upgrades for alpha.4/alpha.5 users (restoring Portal TV automatically without Steam/Xbox Verify), and graceful Uninstall/Restore."
+      "sections": [
+        {
+          "title": "Major Clean-Room Additions & Critical Fixes",
+          "items": [
+            "**Redesigned Tactics Pitch Player Card (All 4 Views: Combined, In-Possession, Out-of-Possession, Dual):**",
+            "Borderless cut-out player faces (`44x44px`) sitting flush on top of the role bar alongside tightly-tucked, **match-adaptive real 2D kits** (`Team.KitHome` / `Team.KitAway` switched live by match location + `Team.KitHomeGK` for goalkeepers) with crisp dark-outlined squad numbers.",
+            "**Color-Coded Foot Strength Boots:** Original custom-drawn football boots dynamically colored **Green** (strong foot, 15–20), **Yellow** (reasonable/weak, 9–14), and **Red** (very weak/unused, 1–8) — positioned neatly below the player card for outfield players (never covering player names) and to the left of the face for goalkeepers.",
+            "**Right-Stacked Role Movement Badges:** Both In-Possession (top) and Out-of-Possession (bottom) movement icons stack cleanly on the right edge of the 2D kit with zero overlap, while preserving full-size crisp vanilla 5-star ratings.",
+            "**All-in-One Graphics Hub in Companion Extras:** Fast non-blocking scanner across all 5 graphics categories (**Faces, 2D Kits, Stadiums, Cities, Trophies**) with 1-click **Auto-Scan & Configure All**, direct `sortitoutsi.net` pack links, and 1-click ZIP installer & configurator (7 languages).",
+            "**FEA TV Stadium Centering, Auto-Detection & Fallback Fixes:** Locked `ScaleAndCrop` (`ScaleMode = 1`) on both Portal and Calendar FEA TV stadium backgrounds so every stadium photo centers cleanly with zero stretching or half-crops; automatically hides the dynamic stadium layer (`hm-tv-stadium-mode.uss`) when no stadium pack is installed and binds a clean dark floodlit backdrop (`hm-tv-fallback.jpg`) for unmapped clubs so FM27 never draws a procedural 3D kit texture; fixed `stadiums.rs` ignoring stale `/kits/hmstadium` records so Club IDs (e.g. Como → *Stadio Giuseppe Sinigaglia*) always map to the real FM27 stadium; expanded auto-setup across `Stadium`, `Stadiums`, `Backgrounds`, and `pictures/stadiums`.",
+            "**Critical Backup Preservation, Self-Healing Upgrade & Graceful Restore:** Fixed `prune_backups()` in `apply.rs` so vanilla backups for `gameworld`, `tileslayouts`, and `global` are never deleted; added self-healing patching in `quick_advance.rs` so users upgrading from `alpha.4`/`alpha.5` receive Portal TV & Tactics cards automatically without Steam/Xbox Verify; made Uninstall/Restore recover gracefully without aborting on any missing legacy backup; tightened Companion Home vertical spacing."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.5",
       "date": "2026-12-14",
-      "body": "- Portal Overview redesigned with Boxy Retro CRT FEA TV, synced League Fixtures + League Table, and Messages on the left.\n- 22 authentic official club TV channel logos at top-left of FEA TV (empty for all other clubs).\n- Live match-venue real stadium backgrounds inside FEA TV + Companion Extras auto-configurator (sortitoutsi-backgrounds-megapack & Stadium-ID packs).\n- Calendar -> Fixtures left/right swap with Compact Square 4:3 Retro CRT FEA TV on the left across Large, Standard, and Small layouts."
+      "sections": [
+        {
+          "title": "Major Clean-Room Additions (Portal & Calendar FEA TV + Real Stadiums)",
+          "items": [
+            "**Portal Overview Redesign with Boxy Retro CRT `FEA TV` & Synced League Fixtures:** Redesigned the Portal center stage cleanly with **Messages** on the left, **Boxy Retro CRT `FEA TV`** at the top center, **League Fixtures** (`CompetitionSiteFixturesTile_4x6`, synced live with the League Table competition selector!) on bottom-left, **League Table** on bottom-right, and the full **Right Column** intact.",
+            "**22 Official Club TV Channel Corner Logos:** Automatically displays the authentic official TV channel logo at the top-left of `FEA TV` when managing any of the 22 clubs (*FB TV, GS TV, BJK TV, BS TV, Real Madrid TV, Barça TV, MUTV, LFCTV GO, Chelsea TV, Arsenal TV, Juventus TV, Milan TV, Inter TV, BTV, Porto Canal, Sporting TV, Celtic TV, RangersTV, OLTV, FC Bayern.tv live, Al Ahly TV, Zamalek TV*) and stays completely clean for all other clubs.",
+            "**Live Match-Venue Real Stadium Backgrounds + Automatic Configurator:** Displays the real stadium photo of wherever each match is played directly inside `FEA TV` on both Portal and Calendar screens. Added **FEA TV Stadium Backgrounds** to Companion **Extras** (`sortitoutsi-backgrounds-megapack` & Stadium-ID pack support) with a bundled pure-ID FM27 club-to-stadium mapping table (47,781 clubs) that automatically configures `graphics/Stadium/config.xml` with 1-click Undo and zero file renaming.",
+            "**Calendar → Fixtures Left/Right Swap & Compact Square `FEA TV`:** Swapped the Calendar Fixtures layout across Large, Standard, and Small breakpoints (Selected Match + Compact Square 4:3 Retro CRT `FEA TV` on the **left**, Fixtures list on the **right**), showing the live match-venue stadium and official club TV channel bug for whichever fixture is selected.",
+            "**Multi-Bundle Schema-3 Rust Delta Patcher:** Upgraded `hollyman-core` to patch all 3 vanilla FM27 UI bundles atomically (`gameworld`, `tileslayouts`, `global`) with SHA-256 backups and 1-click restore on Windows & macOS — zero BepInEx and zero SI copyright assets redistributed."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.4",
       "date": "2026-12-14",
-      "body": "- Fixed Pre-Match Team Sheet (white paper card) starter & substitute rows showing dark navy bars over dark player text.\n- Fixed Companion theme switching overwriting the Main Menu FEA SKIN emblem and cyclic Tactics pitch switcher styles (pitch.uss)."
+      "sections": [
+        {
+          "title": "Hotfixes",
+          "items": [
+            "**Pre-Match Team Sheet Contrast Fix (`styles/hm-club-calendar.uss`):** Restored vanilla transparent `--data-tables-background` and explicitly protected `.me-team-sheet-body-licensed` starter & substitute list rows so the white-paper Match Team Sheet renders crisp black-on-white player names with zero dark navy bars.",
+            "**Companion Theme-Switch Preservation (`hollyman-core`):** Fixed `swap_intro_panel_bg` so switching club themes never overwrites the Main Menu `FEA SKIN` emblem (`#intro-panel #MarketingBanner`), and prevented variant switches from overwriting the live cyclic Tactics pitch switcher rules (`pitch.uss`)."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.3",
       "date": "2026-12-14",
-      "body": "- 6 Leagues & 47 theme variants (42 club stadium themes + 2 Signature + 3 Special) with crisp league & club crests.\n- Cyclic in-game Tactics pitch switcher (FM Default + 5 original seamless grass turfs) synced across both pitches.\n- Left-side 7D | 30D | Next Fixture instant Quick Advance bar built purely with native FM27 bindings (zero BepInEx).\n- Dynamic theme-colored FEA SKIN branding on FM27 Main Menu and Companion Home screen."
+      "sections": [
+        {
+          "title": "Major Clean-Room Additions (Zero BepInEx, Windows & macOS)",
+          "items": [
+            "**6 Leagues & 47 Theme Variants (42 Clubs + 2 Signature + 3 Special):** Reorganized Club themes into **Leagues** (*Bundesliga, Premier League, Serie A, La Liga, Süper Lig, Brasileirão Série A*) with 42 custom stadium wallpapers, club-tailored palettes, and crisp league & club crests across the Companion app.",
+            "**In-Game Cyclic Tactics Pitch Switcher (`FM → 1/5 → 2/5 → 3/5 → 4/5 → 5/5`):** Built purely with native FM27 `BindableSwitchElement` + `SIStyleSetter` and 5 original seamless procedural grass textures (`tactics-pitch-1..5.png`). Switch pitch styles live on the Tactics screen (synced across both pitches in Dual/Both view) and persist across the session without reloading the skin.",
+            "**Left-Side Instant Quick Advance Bar (`7D | 30D | Next Fixture`):** Built purely with native FM27 `BindingRemapper` (`human.GoOnHoliday`), `BindingSetter` hover pre-selection, `SIEnabled` (`holiday.CanConfirm`), and `GoOnHolidayEvent`. One-click 7-day, 30-day, or automatic Next Matchday advance directly from the secondary navigation bar — localized automatically into every FM27 language.",
+            "**Dynamic FEA SKIN Branding:** Theme-colored **FEA SKIN** emblem on the FM27 Main Menu and dynamically color-synced **FEA SKIN** signature on the Companion Home screen.",
+            "**Custom Dark Transition & Loading Experience:** Eliminated bright default FM27 magenta/pink flash when loading saves or returning to the Main Menu while preserving the animated spinning FM ball, and fixed player shirt number clipping (`...`) on the Tactics pitch.",
+            "**Clean-Room Rust Delta Engine & Zero Warnings:** Pure-Rust UnityFS v8 / SerializedFile v22 delta patcher (`hm-quick-advance.json`, 0 Sports Interactive assets redistributed) with automatic SHA-256 backup and 1-click restore on Windows & macOS; cleaned `fixture-art.uss` so FM27 decodes every stylesheet with zero USS errors."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.2",
       "date": "2026-12-13",
-      "body": "- Multi-resolution & DPI responsive USS engine (720p to 4K, 80%-160% zoom).\n- Responsive Companion layout and MIT License."
+      "sections": [
+        {
+          "title": "Multi-Resolution & License",
+          "items": [
+            "**FM27 Multi-Resolution & DPI Responsive Engine (`styles/hm-responsive.uss`):** Added clean-room Unity UI Toolkit responsive rules built exclusively against vanilla FM27 native breakpoints (`.low-res`, `.resolution-low`, `.resolution-high`, `.adaptive-scaling-settings-narrow`, `.compact`, `.scale-*`). Optimizes tile radii, padding, scrollbars, ellipsis overflow safety, tactics dual-pitch spacing, and `scale-and-crop` aspect ratio framing across 720p, 768p, 900p, 1080p, 16:10 MacBook Retina, 1440p, 21:9 Ultrawide, 4K, and 80%–160% UI zoom.",
+            "**Companion Responsive Layout:** Improved window responsiveness across all desktop sizes (`minWidth: 680`, `minHeight: 500`), adaptive 1–4 column Themes grid, wrap-safe TitleBar/Settings/Extras rows, and responsive Home hero scaling.",
+            "**MIT License:** Published standard MIT `LICENSE` at repository root with proper open-source attribution."
+          ]
+        }
+      ]
     },
     {
       "version": "2.0.0-alpha.1",
       "date": "2026-12-13",
-      "body": "- Complete clean-room Hollyman 2.0 Tactical Broadcast Slate foundation."
+      "sections": [
+        {
+          "title": "Clean-Room Rebuild",
+          "items": [
+            "**Complete Clean-Room Reset:** Permanently removed all legacy and external skin assets, lookup tables, binary patches, and stylesheets.",
+            "**100% Original Hollyman 2.0 \"Tactical Broadcast Slate\" Architecture:** Built a brand-new, clean-room modular USS system (`hm-surfaces.uss`, `hm-controls.uss`, `hm-screens.uss`, `pitch.uss`, `backdrop.uss`, `main-menu.uss`) authored exclusively against vanilla Football Manager 27 native tokens (`Unity 6000.3.18f1`).",
+            "**Phase 1 Clean-Room Foundation:** Original full-screen club wallpapers, 17 theme colour variants, 7 original procedural tactics grass surfaces (`tactics-pitch-1..7.png`), persistent Companion default pitch selector, clean 1–20 attribute & rating palette, and Windows & macOS parity with zero BepInEx."
+          ]
+        }
+      ]
     }
   ]
 }

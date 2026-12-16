@@ -9,7 +9,7 @@ Publishes a staged pure-skin Hollyman Skin release to https://github.com/Holyman
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('\A[0-9]+\.[0-9]+\.[0-9]+\z')]
+    [ValidatePattern('\A[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?\z')]
     [string]$Version,
 
     [string]$GameBuild = '27.2.0',

@@ -66,6 +66,9 @@ pub struct State {
     /// SHA-256 of the clean initscene bundle backed up before the boost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup_boost_backup: Option<String>,
+    /// Football Manager version the boost backup was taken from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup_boost_game_version: Option<String>,
     /// SHA-256 of the boosted initscene bundle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup_boost_patched_sha: Option<String>,
@@ -97,6 +100,7 @@ impl Default for State {
             skin_font: None,
             startup_boost_enabled: false,
             startup_boost_backup: None,
+            startup_boost_game_version: None,
             startup_boost_patched_sha: None,
         }
     }

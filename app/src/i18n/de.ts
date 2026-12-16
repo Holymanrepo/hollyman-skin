@@ -373,6 +373,12 @@ const de: Strings = {
     trophyFolder: "Pokalordner wählen",
   },
 
+  updatePrompt: {
+    title: (version: string) => `Auf ${version} aktualisieren?`,
+    intro: "Was ist neu:",
+    noNotes: "Für diese Version wurden keine Versionshinweise veröffentlicht.",
+    confirm: "Herunterladen und installieren",
+  },
   dialogs: {
     installed: {
       title: (version: string) => `Hollyman Skin ${version} ist installiert`,

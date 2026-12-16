@@ -362,6 +362,12 @@ const en = {
     trophyFolder: "Choose a trophy folder",
   },
 
+  updatePrompt: {
+    title: (version: string) => `Update to ${version}?`,
+    intro: "What's new:",
+    noNotes: "No release notes were provided for this version.",
+    confirm: "Download and install",
+  },
   dialogs: {
     installed: {
       title: (version: string) => `Hollyman Skin ${version} is installed`,

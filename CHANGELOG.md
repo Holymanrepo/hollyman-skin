@@ -4,7 +4,20 @@ All notable changes to **Hollyman Skin** are documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0-alpha.11] - 2026-12-16
+
+### Added
+- Font choice for Hollyman's own widgets: Barlow Condensed, Anton and Rajdhani (OFL) plus an automatic Fira Sans fallback for Greek/Cyrillic, with an Alphabet selector in Companion Settings.
+- Optional Faster Game Startup extra, with a SHA-256-named backup of the original bundle that is recorded before anything is patched.
+- Liga Portugal themes: FC Porto, SL Benfica, Sporting CP, SC Braga and Vitória SC, with crests matched from the local FM graphics logo pack.
+
+### Changed
+- Club Overview stadium and city cards follow the installed packs: the visibility stylesheet is reconciled whenever the Extras screen reports their state.
+- City packs only count real `hmcity` mappings, so a fallback-only config no longer claims to be ready.
+
 ### Fixed
+- Trophy cards: one consistent band-free name row with the championship pill centred above it, clamped year lists, and compact-grid runner-up years hidden.
+- Companion update prompt shows the release notes in the active language before downloading.
 - Tactics player cards: the 2D kit overlay was crowding the card and is now hidden (`hm-pitch-kit-2d`), keeping the face, role bar and shirt number.
 - Club Overview stadium backdrop: removed a 1-pixel dark seam inside `assets/hollyman-stadium-bg.png` that looked like a black line across the image when scaled.
 

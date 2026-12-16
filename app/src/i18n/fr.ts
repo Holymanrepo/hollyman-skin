@@ -372,6 +372,12 @@ const fr: Strings = {
     trophyFolder: "Choisissez un dossier de trophées",
   },
 
+  updatePrompt: {
+    title: (version: string) => `Mettre à jour vers ${version} ?`,
+    intro: "Nouveautés :",
+    noNotes: "Aucune note de version n'a été fournie pour cette version.",
+    confirm: "Télécharger et installer",
+  },
   dialogs: {
     installed: {
       title: (version: string) => `Hollyman Skin ${version} est installé`,

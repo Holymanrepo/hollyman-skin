@@ -307,11 +307,10 @@ export function App() {
     }
   };
 
-  const runAppUpdate = async () => {
-    if (!appUpdate) return;
+  const runAppUpdate = async (update: AppUpdate) => {
     begin("appUpdate");
     try {
-      await appUpdate.install((percent) =>
+      await update.install((percent) =>
         setTask((current) =>
           current
             ? {
@@ -319,7 +318,7 @@ export function App() {
                 progress: {
                   step: "downloading",
                   label: percent === 100 ? t.progress.restarting : t.progress.downloadingApp,
-                  detail: `${BRAND.appName} ${appUpdate.version}`,
+                  detail: `${BRAND.appName} ${update.version}`,
                   percent: percent ?? 0,
                   cancellable: false,
                 },
@@ -336,6 +335,32 @@ export function App() {
       });
       setTab("home");
     }
+  };
+
+  // Show the release notes in the active language before anything is downloaded.
+  const requestAppUpdate = () => {
+    if (!appUpdate) return;
+    const update = appUpdate;
+    setPrompt({
+      title: t.updatePrompt.title(update.version),
+      body: (
+        <>
+          <p>{t.updatePrompt.intro}</p>
+          {update.notes ? (
+            <p className="selectable whitespace-pre-line">{update.notes}</p>
+          ) : (
+            <p>{t.updatePrompt.noNotes}</p>
+          )}
+        </>
+      ),
+      confirm: {
+        label: t.updatePrompt.confirm,
+        run: () => {
+          setPrompt(null);
+          void runAppUpdate(update);
+        },
+      },
+    });
   };
 
   const askInstallAnyway = () => {
@@ -553,7 +578,7 @@ export function App() {
         onToggleMaximise={() => void api().then((client) => client.toggleMaximise())}
         onClose={() => void api().then((client) => client.close())}
         appUpdate={appUpdate?.version ?? null}
-        onAppUpdate={() => void runAppUpdate()}
+        onAppUpdate={requestAppUpdate}
       />
 
       <main className="relative flex min-h-0 flex-1 flex-col">
@@ -581,7 +606,7 @@ export function App() {
               }}
               onThemes={() => setTab("themes")}
               onChangelog={() => setTab("changelog")}
-              onAppUpdate={() => void runAppUpdate()}
+              onAppUpdate={requestAppUpdate}
               onRelaunchElevated={() => void api().then((client) => client.relaunchElevated())}
               onOpenLink={openLink}
               onVerify={askVerify}
@@ -629,7 +654,7 @@ export function App() {
             onVerify={askVerify}
             onUninstall={askUninstall}
             onCheckAppUpdate={() => void checkAppUpdate(true)}
-            onAppUpdate={() => void runAppUpdate()}
+            onAppUpdate={requestAppUpdate}
           />
         )}
 

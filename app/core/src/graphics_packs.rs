@@ -786,26 +786,33 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
         PackState::Missing
     };
 
-    // 4. Cities (requires `/kits/hmcity` so Club Overview 3D City Card shows real city photos!)
+    // 4. Cities (requires real `/kits/hmcity` records so Club Overview 3D City
+    //    Card shows real city photos!). Every configured pack also writes a
+    //    fallback record for every club, so counting all matches marked a pack
+    //    Ready (with a huge number) even when no real city photo was mapped.
     let city_dirs = discover_city_dirs(&graphics_dir, &configs);
     let mut city_ready_count = 0usize;
     let mut city_needs_setup = false;
     for dir in &city_dirs {
         let cfg = dir.join("config.xml");
         let hm_count = if cfg.is_file() {
-            count_config_matches(&cfg, &["/kits/hmcity"])
+            fs::read_to_string(&cfg).map(|text| count_real_hmcity(&text)).unwrap_or(0)
         } else {
             0
         };
         if hm_count > 0 {
             city_ready_count += hm_count;
         } else {
-            // Also check nested configs for hmcity
+            // Also check nested configs for real hmcity records
             let mut sub_cfgs = Vec::new();
             collect_configs(dir, 0, &mut sub_cfgs);
             let nested_hm: usize = sub_cfgs
                 .iter()
-                .map(|c| count_config_matches(c, &["/kits/hmcity"]))
+                .map(|c| {
+                    fs::read_to_string(c)
+                        .map(|text| count_real_hmcity(&text))
+                        .unwrap_or(0)
+                })
                 .sum();
             if nested_hm > 0 {
                 city_ready_count += nested_hm;
@@ -821,6 +828,19 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
     } else {
         PackState::Missing
     };
+
+    // The stylesheet that actually shows or hides the stadium and city cards
+    // must follow the packs we just found. It used to be written only while
+    // installing/configuring, so a "Pronto" pack could stay invisible after a
+    // skin reinstall. sync_skin_media_modes is a no-op when nothing changed.
+    let mut sync_state = State::load(&ctx.dirs);
+    stadiums::sync_skin_media_modes(
+        &crate::plan::skin_dir(&user_dir),
+        stad_state == PackState::Ready,
+        city_state == PackState::Ready,
+        &mut sync_state,
+    );
+    let _ = sync_state.save(&ctx.dirs);
 
     // 5. Trophies (delegates to trophies.rs)
     let trophy_status = trophies::status(ctx);
@@ -1048,7 +1068,11 @@ pub fn has_ready_city_pack(user_dir: &Path) -> bool {
     collect_configs(&graphics_dir, 0, &mut configs);
     for dir in discover_city_dirs(&graphics_dir, &configs) {
         let cfg = dir.join("config.xml");
-        if cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0 {
+        if cfg.is_file()
+            && fs::read_to_string(&cfg)
+                .map(|text| count_real_hmcity(&text) > 0)
+                .unwrap_or(false)
+        {
             return true;
         }
     }
@@ -1494,5 +1518,34 @@ mod tests {
         let city_xml = fs::read_to_string(gfx.join("cities").join("config.xml")).unwrap();
         assert!(city_xml.contains("graphics/pictures/team/1708/background"));
         assert!(city_xml.contains("graphics/pictures/team/1708/kits/hmcity"));
+    }
+
+    #[test]
+    fn a_city_config_with_only_fallback_records_is_not_ready() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let gfx = user_dir.join("graphics");
+        fs::create_dir_all(gfx.join("cities")).unwrap();
+        fs::write(gfx.join("cities").join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            gfx.join("cities").join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"hm-tv-fallback\" to=\"graphics/pictures/team/1708/kits/hmcity\"/></list></record>",
+        )
+        .unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        ctx.dirs.ensure().unwrap();
+        let mut st = State::load(&ctx.dirs);
+        st.user_dir = Some(user_dir);
+        st.save(&ctx.dirs).unwrap();
+
+        let ov = overview(&ctx);
+        let city = ov
+            .packs
+            .iter()
+            .find(|p| p.category == PackCategory::Cities)
+            .unwrap();
+        // Fallback records alone must not claim that real city photos are ready.
+        assert_ne!(city.state, PackState::Ready);
     }
 }

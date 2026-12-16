@@ -366,6 +366,12 @@ const es: Strings = {
     trophyFolder: "Elige una carpeta de trofeos",
   },
 
+  updatePrompt: {
+    title: (version: string) => `¿Actualizar a ${version}?`,
+    intro: "Novedades:",
+    noNotes: "Esta versión no incluye notas de la versión.",
+    confirm: "Descargar e instalar",
+  },
   dialogs: {
     installed: {
       title: (version: string) => `Hollyman Skin ${version} está instalado`,

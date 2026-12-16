@@ -364,6 +364,12 @@ const tr: Strings = {
     trophyFolder: "Bir kupa klasörü seçin",
   },
 
+  updatePrompt: {
+    title: (version: string) => `${version} sürümüne güncellensin mi?`,
+    intro: "Neler güncellendi:",
+    noNotes: "Bu sürüm için güncelleme notu yayınlanmadı.",
+    confirm: "İndir ve kur",
+  },
   dialogs: {
     installed: {
       title: (version: string) => `Hollyman Skin ${version} sürümü kuruldu`,

@@ -957,6 +957,11 @@ pub fn sync_skin_media_modes(
         "/* Managed automatically by Hollyman Skin Companion */\n.hm-fea-tv-stadium-wrap {{\n  display: {stad_display};\n}}\n\n.hm-club-city-photo-wrap {{\n  display: {city_display};\n}}\n"
     );
     let bytes = body.as_bytes();
+    // Rewriting an identical file on every status refresh is pointless; only
+    // write when the toggle really changes.
+    if fs::read(&path).ok().as_deref() == Some(bytes) {
+        return;
+    }
     if util::write_atomic(&path, bytes).is_ok() {
         crate::variants::update_recorded_hash(
             state,

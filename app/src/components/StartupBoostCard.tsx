@@ -9,6 +9,7 @@ export function StartupBoostCard() {
   const { t } = useI18n();
   const [status, setStatus] = useState<StartupBoostStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -23,8 +24,12 @@ export function StartupBoostCard() {
   const toggle = async () => {
     if (!status) return;
     setBusy(true);
+    setError(null);
     try {
       setStatus(await (await api()).setStartupBoost(!status.installed));
+    } catch (cause) {
+      // Surface the engine message instead of a silent no-op.
+      setError(String(cause));
     } finally {
       setBusy(false);
     }
@@ -44,6 +49,7 @@ export function StartupBoostCard() {
           </div>
           <p className="mt-1 text-text-soft">{t.extras.startupIntro}</p>
           {status.detail && <p className="mt-1 text-[12px] text-warning">{status.detail}</p>}
+          {error && <p className="mt-1 text-[12px] text-warning">{error}</p>}
         </div>
         <Button
           size="sm"

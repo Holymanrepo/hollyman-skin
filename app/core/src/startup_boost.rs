@@ -89,6 +89,46 @@ pub fn status(dirs: &AppDirs, state: &State, game: Option<&GameInstall>) -> Star
     }
 }
 
+/// Makes sure the clean bundle is backed up (named by its SHA-256) and that
+/// the recorded original matches the bundle on disk before anything is patched.
+///
+/// The backup file and its hash are written to `state.json` before the game
+/// bundle is touched, so a crash can never leave a patched bundle without a
+/// restorable original.
+fn ensure_original_backup(
+    dirs: &AppDirs,
+    state: &mut State,
+    platform: Platform,
+    current: &[u8],
+    current_sha: &str,
+    game_version: Option<&str>,
+) -> Result<()> {
+    if let Some(recorded) = state.startup_boost_backup.clone() {
+        let path = dirs.backup_file(platform, &recorded);
+        if path.is_file() {
+            if recorded != current_sha {
+                return Err(Error::other(format!(
+                    "The startup bundle on disk does not match the saved original (disk SHA-256 {current_sha}, saved original {recorded}{}). Nothing was changed. If the game was updated, verify the game files, then press Geri al and enable it again.",
+                    game_version
+                        .map(|v| format!(", game {v}"))
+                        .unwrap_or_default()
+                )));
+            }
+            if state.startup_boost_game_version.is_none() {
+                state.startup_boost_game_version = game_version.map(str::to_string);
+                state.save(dirs)?;
+            }
+            return Ok(());
+        }
+    }
+    let backup = dirs.backup_file(platform, current_sha);
+    util::write_atomic(&backup, current)?;
+    state.startup_boost_backup = Some(current_sha.to_string());
+    state.startup_boost_game_version = game_version.map(str::to_string);
+    state.save(dirs)?;
+    Ok(())
+}
+
 /// Applies the boost. The original bundle is copied into the app's backup
 /// folder first, so `restore` can put it back byte for byte.
 pub fn apply(
@@ -118,12 +158,15 @@ pub fn apply(
         ))
     })?;
 
-    // One-off backup of the clean bundle before the first change.
-    if state.startup_boost_backup.is_none() {
-        let backup = dirs.backup_file(platform, &current_sha);
-        util::write_atomic(&backup, &current)?;
-        state.startup_boost_backup = Some(current_sha);
-    }
+    // The original is on disk and recorded in state.json before the patch is written.
+    ensure_original_backup(
+        dirs,
+        state,
+        platform,
+        &current,
+        &current_sha,
+        game.version.as_deref(),
+    )?;
     util::write_atomic(&path, &patched)?;
     state.startup_boost_patched_sha = Some(util::sha256_bytes(&patched));
     state.startup_boost_enabled = true;
@@ -153,6 +196,12 @@ pub fn restore(
     }
     let original = fs::read(&backup)
         .map_err(|e| Error::other(format!("Could not read {}: {e}", backup.display())))?;
+    let original_sha = util::sha256_bytes(&original);
+    if original_sha != backup_sha {
+        return Err(Error::other(format!(
+            "The saved original startup bundle is damaged (file {original_sha}, recorded {backup_sha}), so nothing was changed. Use Steam / Xbox Verify Game Files instead."
+        )));
+    }
     util::write_atomic(&path, &original)?;
     state.startup_boost_enabled = false;
     state.startup_boost_patched_sha = None;
@@ -270,5 +319,62 @@ mod tests {
             fs::read(game.bundle_dir.join(BUNDLE)).unwrap(),
             b"not a unity bundle"
         );
+        // A refused patch never records a backup.
+        assert!(state.startup_boost_backup.is_none());
+    }
+
+    #[test]
+    fn a_changed_bundle_is_refused_and_the_saved_original_is_kept() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dirs = AppDirs::at(tmp.path().join("app"));
+        dirs.ensure().unwrap();
+        let mut state = State::default();
+        state.startup_boost_backup = Some("aaaa".into());
+        let backup = dirs.backup_file(Platform::Win, "aaaa");
+        fs::create_dir_all(backup.parent().unwrap()).unwrap();
+        fs::write(&backup, b"old original").unwrap();
+
+        let error =
+            ensure_original_backup(&dirs, &mut state, Platform::Win, b"new bundle", "bbbb", Some("27.2.1"))
+                .unwrap_err();
+        assert!(error.to_string().contains("does not match"));
+        assert_eq!(state.startup_boost_backup.as_deref(), Some("aaaa"));
+        assert!(!dirs.backup_file(Platform::Win, "bbbb").exists());
+    }
+
+    #[test]
+    fn a_missing_backup_is_recreated_with_the_game_version() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dirs = AppDirs::at(tmp.path().join("app"));
+        dirs.ensure().unwrap();
+        let mut state = State::default();
+        state.startup_boost_backup = Some("missing".into());
+
+        ensure_original_backup(&dirs, &mut state, Platform::Win, b"clean bundle", "cccc", Some("27.2.1"))
+            .unwrap();
+        assert_eq!(
+            fs::read(dirs.backup_file(Platform::Win, "cccc")).unwrap(),
+            b"clean bundle"
+        );
+        assert_eq!(state.startup_boost_backup.as_deref(), Some("cccc"));
+        assert_eq!(state.startup_boost_game_version.as_deref(), Some("27.2.1"));
+    }
+
+    #[test]
+    fn restore_refuses_a_damaged_backup() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dirs = AppDirs::at(tmp.path().join("app"));
+        dirs.ensure().unwrap();
+        let game = game_at(tmp.path());
+        fs::create_dir_all(&game.bundle_dir).unwrap();
+        fs::write(game.bundle_dir.join(BUNDLE), b"current bundle").unwrap();
+        let mut state = State::default();
+        state.startup_boost_backup = Some("expected".into());
+        let backup = dirs.backup_file(Platform::Win, "expected");
+        fs::create_dir_all(backup.parent().unwrap()).unwrap();
+        fs::write(&backup, b"damaged").unwrap();
+
+        assert!(restore(&dirs, &mut state, Platform::Win, &game).is_err());
+        assert_eq!(fs::read(game.bundle_dir.join(BUNDLE)).unwrap(), b"current bundle");
     }
 }

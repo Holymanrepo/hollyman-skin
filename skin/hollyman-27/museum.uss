@@ -142,20 +142,17 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  background-color: var(--hollyman-background-dark);
-  border-top-width: 1px;
-  border-top-color: var(--hollyman-glass-border);
-  border-bottom-width: 1px;
-  border-bottom-color: var(--hollyman-glass-border);
-  padding-top: 5px;
-  padding-bottom: 5px;
-  margin-top: 0;
-  /* Sits flush with #Comp below: one continuous dark band. */
-  margin-bottom: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-top-width: 0;
   border-bottom-width: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  margin-top: 0;
+  margin-bottom: 0;
   /* Same height whether or not the card has a championship pill, so the
      name and years below stay on one line across the whole gallery. */
-  min-height: 30px;
+  min-height: 24px;
+  flex-shrink: 0;
 }
 
 .hm-vitrine-card #SIVisible_Winners > #Row {
@@ -167,24 +164,30 @@
 
 .hm-vitrine-card #Label1 {
   width: auto;
-  min-width: 124px;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
+  align-self: center;
   background-color: var(--hollyman-background-dark);
   border-width: 1px;
   border-color: var(--hollyman-primary);
   border-radius: 4px;
-  padding-left: 14px;
-  padding-right: 14px;
-  padding-top: 3px;
-  padding-bottom: 3px;
-  min-height: 22px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  min-height: 20px;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .hm-vitrine-card #Cell1 {
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  align-self: center;
+  flex-grow: 1;
 }
 
 .hm-vitrine-card #TrophyIcon {
@@ -219,18 +222,17 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  padding-left: 14px;
-  padding-right: 14px;
+  padding-left: 12px;
+  padding-right: 12px;
   margin-top: 0;
   margin-bottom: 0;
-  min-height: 30px;
-  /* The badge shelf is hidden when a club has never won a competition; this
-     dark band keeps those cards looking like the others. Same colour as the
-     shelf above so both read as one block. */
-  background-color: var(--hollyman-background-dark);
+  min-height: 24px;
+  /* No band behind the name: the pill above and the name sit directly on the
+     card surface, like the right-hand trophy panel. */
+  background-color: rgba(0, 0, 0, 0);
   border-top-width: 0;
-  border-bottom-width: 1px;
-  border-bottom-color: var(--hollyman-glass-border);
+  border-bottom-width: 0;
+  flex-shrink: 0;
 }
 
 /* Hide redundant tiny inline badge in CompCell so each trophy appears ONCE */
@@ -243,7 +245,7 @@
 .hm-vitrine-card #Comp SIText,
 .hm-vitrine-card #Comp Label {
   color: var(--hollyman-secondary);
-  font-size: 15px;
+  font-size: 13px;
   -unity-font-style: bold;
   -unity-text-align: middle-center;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
@@ -271,7 +273,7 @@
 
 .hm-vitrine-card #StageName {
   font-size: 11px;
-  color: var(--hollyman-secondary);
+  color: var(--colours-alpha-light-75);
   -unity-text-align: middle-center;
 }
 
@@ -280,20 +282,21 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 12px;
+  padding-right: 12px;
   margin-top: 2px;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .hm-vitrine-card #WinnerYears {
-  color: var(--hollyman-secondary);
+  color: var(--colours-alpha-light-75);
   font-size: 9px;
   -unity-text-align: middle-center;
   white-space: normal;
   /* Long year lists stay inside the card instead of running over its edge. */
-  max-height: 24px;
+  max-height: 22px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -438,13 +441,13 @@
 }
 
 .hm-club-tab-lbl {
-  color: rgba(226, 232, 240, 0.72);
+  color: var(--colours-alpha-light-75);
   font-size: 13px;
   -unity-font-style: bold;
 }
 
 .hm-club-tab-btn:hover .hm-club-tab-lbl {
-  color: #ffffff;
+  color: var(--hollyman-primary);
 }
 
 .hm-club-tab-active .hm-club-tab-btn {
@@ -548,14 +551,14 @@
   padding-top: 4px;
   padding-bottom: 4px;
   margin-top: 0;
-  margin-bottom: 4px;
+  margin-bottom: 0;
   min-height: 24px;
 }
 
 .hm-museum-grid-club .hm-vitrine-card #Label1 {
-  min-width: 92px;
-  padding-left: 10px;
-  padding-right: 10px;
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
   padding-top: 2px;
   padding-bottom: 2px;
 }
@@ -568,10 +571,12 @@
 .hm-museum-grid-club .hm-vitrine-card #Comp {
   padding-left: 6px;
   padding-right: 6px;
-  margin-top: 2px;
-  margin-bottom: 2px;
-  min-height: 18px;
-  background-color: var(--hollyman-surface-dark);
+  margin-top: 0;
+  margin-bottom: 0;
+  min-height: 24px;
+  /* Same bandless look as the full Trophies page. */
+  background-color: rgba(0, 0, 0, 0);
+  border-bottom-width: 0;
 }
 
 .hm-museum-grid-club .hm-vitrine-card #Comp SIText,

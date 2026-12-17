@@ -60,6 +60,20 @@ pub enum PackState {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct PackSource {
+    pub path: PathBuf,
+    /// Club / trophy mappings, when known.
+    pub mappings: usize,
+    /// Image files in the folder, when known.
+    pub images: usize,
+    /// Files that no FM27 id could be read from.
+    pub unresolved: usize,
+    /// Short engine state such as `ready`, `superseded` or `needsSetup`.
+    pub state: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PackSummary {
     pub category: PackCategory,
     pub state: PackState,
@@ -67,6 +81,14 @@ pub struct PackSummary {
     pub item_count: usize,
     pub primary_path: Option<PathBuf>,
     pub download_url: &'static str,
+    /// Every folder that contributes to this category.
+    pub sources: Vec<PackSource>,
+    /// Folders whose records were superseded by the single owner.
+    pub conflicts: usize,
+    /// The central link folder, when it owns the picture slot.
+    pub central_owner: Option<PathBuf>,
+    /// Images whose name/config entry no FM27 id could be read from.
+    pub unresolved: usize,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -74,6 +96,7 @@ pub struct PackSummary {
 pub struct GraphicsOverview {
     pub graphics_dir: Option<PathBuf>,
     pub packs: Vec<PackSummary>,
+    pub layout: LayoutReport,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -145,7 +168,9 @@ fn count_config_matches(path: &Path, needles: &[&str]) -> usize {
     };
     let reader = BufReader::with_capacity(64 * 1024, file);
     let mut total = 0usize;
-    for line in reader.lines().map_while(|r| r.ok()) {
+    // Split on bytes and decode lossily: community configs are not always UTF-8.
+    for line in reader.split(b'\n').map_while(|r| r.ok()) {
+        let line = String::from_utf8_lossy(&line);
         if !line.contains("<record") {
             continue;
         }
@@ -243,6 +268,17 @@ fn is_face_folder_name(name: &str) -> bool {
 
 /// Discovers city photo pack directories under `<user_dir>/graphics` regardless of naming.
 fn discover_city_dirs(graphics_dir: &Path, configs: &[PathBuf]) -> Vec<PathBuf> {
+    discover_city_dirs_with(graphics_dir, configs, &[])
+}
+
+/// Same as [`discover_city_dirs`], plus city folders the user picked outside
+/// `graphics`. They are read in place through their `config.xml`; only their
+/// mapped photos are linked into `Hollyman City Links`.
+fn discover_city_dirs_with(
+    graphics_dir: &Path,
+    configs: &[PathBuf],
+    external_dirs: &[PathBuf],
+) -> Vec<PathBuf> {
     let mut found: Vec<PathBuf> = Vec::new();
     let mut push_unique = |p: PathBuf| {
         if !p.is_dir() {
@@ -309,6 +345,13 @@ fn discover_city_dirs(graphics_dir: &Path, configs: &[PathBuf]) -> Vec<PathBuf> 
             if dir_has_city_images(&p, 0) {
                 push_unique(p);
             }
+        }
+    }
+
+    // 4. City folders picked outside `graphics`: used in place, never copied.
+    for dir in external_dirs {
+        if dir.is_dir() {
+            push_unique(dir.clone());
         }
     }
 
@@ -400,9 +443,10 @@ fn enforce_single_city_owner(graphics_dir: &Path, owner: &Path) -> usize {
     }
     let mut configs = Vec::new();
     collect_configs(graphics_dir, 0, &mut configs);
+    let farm_cfg = graphics_dir.join(CITY_LINKS_DIR).join("config.xml");
     let mut cleaned = 0usize;
     for cfg in configs {
-        if cfg.starts_with(owner) {
+        if cfg.starts_with(owner) || cfg == farm_cfg {
             continue;
         }
         let Ok(text) = fs::read_to_string(&cfg) else {
@@ -503,9 +547,9 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
     let cfg_path = folder.join("config.xml");
     let bak_path = folder.join(CITY_CONFIG_BACKUP);
     let source_xml = if bak_path.is_file() {
-        fs::read_to_string(&bak_path).ok()
+        crate::stadiums::read_config_text(&bak_path)
     } else if cfg_path.is_file() {
-        let c = fs::read_to_string(&cfg_path).ok();
+        let c = crate::stadiums::read_config_text(&cfg_path);
         match c {
             Some(ref s) if !s.contains(CITY_MARKER) => c,
             _ => None,
@@ -530,7 +574,7 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
             }
             preserved.push((from.clone(), to.clone()));
             let norm = from.replace('\\', "/");
-            if let Some(actual_rel) = by_lower_rel.get(&norm.to_ascii_lowercase()) {
+            if let Some(actual_rel) = crate::stadiums::lookup_image(&by_lower_rel, &norm) {
                 if let Some(cid) = parse_club_id_from_target(&to) {
                     club_maps.entry(cid).or_insert_with(|| actual_rel.clone());
                 }
@@ -552,7 +596,7 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
             continue;
         };
         let prefix = rel_dir.to_string_lossy().replace('\\', "/");
-        if let Ok(xml) = fs::read_to_string(&ncfg) {
+        if let Some(xml) = crate::stadiums::read_config_text(&ncfg) {
             for (from, to) in parse_config_records(&xml) {
                 if to.to_ascii_lowercase().ends_with("/kits/hmcity") {
                     continue;
@@ -562,7 +606,7 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
                 } else {
                     format!("{prefix}/{}", from.replace('\\', "/"))
                 };
-                if let Some(actual_rel) = by_lower_rel.get(&joined.to_ascii_lowercase()) {
+                if let Some(actual_rel) = crate::stadiums::lookup_image(&by_lower_rel, &joined) {
                     if let Some(cid) = parse_club_id_from_target(&to) {
                         club_maps.entry(cid).or_insert_with(|| actual_rel.clone());
                     }
@@ -588,7 +632,11 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
             .or_else(|| stem.strip_prefix("rrc_"))
             .or_else(|| stem.strip_prefix("city_"))
             .unwrap_or(&stem);
-        if let Ok(cid) = num_str.parse::<u32>() {
+        if let Some(cid) = num_str
+            .parse::<u32>()
+            .ok()
+            .or_else(|| crate::stadiums::numeric_id(num_str))
+        {
             if stem.chars().all(|c| c.is_ascii_digit()) {
                 if let (Some(parent), Some(ext)) = (path.parent(), path.extension().and_then(|e| e.to_str())) {
                     let new_name = format!("hmcity_{cid}.{ext}");
@@ -687,19 +735,220 @@ fn setup_cities_folder(folder: &Path) -> Result<usize> {
 }
 
 /// Fast full overview of all 5 graphics pack categories in `<user_dir>/graphics`.
+/// One folder-layout check shown in the Extras support card.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LayoutIssue {
+    /// Stable id; the UI translates it.
+    pub id: String,
+    pub path: String,
+    pub ok: bool,
+    /// The app can repair this itself.
+    pub fixable: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LayoutReport {
+    pub graphics_dir: Option<PathBuf>,
+    pub issues: Vec<LayoutIssue>,
+}
+
+/// A folder extracted inside itself (`X\X`), the classic double-unzip layout.
+fn nested_folder(dir: &Path) -> Option<PathBuf> {
+    let name = dir.file_name()?;
+    let inner = dir.join(name);
+    inner.is_dir().then_some(inner)
+}
+
+fn layout_issues(graphics: &Path, bundle_dir: Option<&Path>, patched: &[(String, String)]) -> Vec<LayoutIssue> {
+    let mut issues: Vec<LayoutIssue> = Vec::new();
+    let mut add = |id: &str, path: PathBuf, ok: bool, fixable: bool| {
+        issues.push(LayoutIssue {
+            id: id.to_string(),
+            path: path.to_string_lossy().into_owned(),
+            ok,
+            fixable,
+        });
+    };
+    add("graphicsFolder", graphics.to_path_buf(), graphics.is_dir(), false);
+    if graphics.is_dir() {
+        let nested = graphics.join("graphics");
+        if nested.is_dir() {
+            // Too risky to merge automatically: other packs may live in it.
+            add("nestedGraphics", nested, false, false);
+        }
+    }
+    for (id, farm) in [
+        ("stadiumLinks", graphics.join(stadiums::LINKS_DIR)),
+        ("cityLinks", graphics.join(CITY_LINKS_DIR)),
+    ] {
+        if !farm.is_dir() {
+            continue;
+        }
+        let nested = nested_folder(&farm);
+        add(id, farm.clone(), nested.is_none(), nested.is_some());
+        let cfg = farm.join("config.xml");
+        let bytes = fs::read(&cfg).unwrap_or_default();
+        let readable = cfg.is_file()
+            && !bytes.starts_with(&[0xEF, 0xBB, 0xBF])
+            && String::from_utf8_lossy(&bytes).contains("<record");
+        add(&format!("{id}Config"), cfg, readable, !readable);
+    }
+    // Is the UI delta recorded in state.json actually the one in the game
+    // bundles? A skin reinstall or a game update can leave them apart, and then
+    // the stadium/city cards do not exist in game at all.
+    if let Some(bundle_dir) = bundle_dir {
+        for (name, sha) in patched {
+            let path = bundle_dir.join(name);
+            let ok = fs::read(&path)
+                .map(|bytes| crate::util::sha256_bytes(&bytes) == *sha)
+                .unwrap_or(false);
+            add("uiPatch", path, ok, !ok);
+        }
+    }
+    issues
+}
+
+/// Folder-layout report for the Extras support card.
+pub fn layout(ctx: &Context<'_>) -> LayoutReport {
+    let mut state = State::load(&ctx.dirs);
+    let (game, _, _) = crate::status::resolve_folders(ctx, &mut state);
+    let graphics = state.user_dir.clone().map(|u| u.join("graphics"));
+    let patched = patched_bundles(&state);
+    LayoutReport {
+        graphics_dir: graphics.clone(),
+        issues: graphics
+            .as_deref()
+            .map(|g| layout_issues(g, game.as_ref().map(|game| game.bundle_dir.as_path()), &patched))
+            .unwrap_or_default(),
+    }
+}
+
+/// Bundle name -> SHA-256 the app recorded when it applied the UI delta.
+fn patched_bundles(state: &State) -> Vec<(String, String)> {
+    let mut expected = Vec::new();
+    if let Some(sha) = &state.quick_advance_patched_sha {
+        expected.push((
+            "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle".to_string(),
+            sha.clone(),
+        ));
+    }
+    for (name, sha) in &state.extra_bundle_patched_shas {
+        expected.push((name.clone(), sha.clone()));
+    }
+    expected
+}
+
+/// Repairs what can be repaired safely (nested link folders, unreadable farm configs)
+/// and then refreshes both link farms. Nothing is deleted: a colliding file is kept.
+pub fn fix_layout(ctx: &Context<'_>) -> Result<LayoutReport> {
+    let mut state = State::load(&ctx.dirs);
+    let user_dir = crate::status::ensure_user_dir(ctx, &mut state).ok_or(Error::NoUserDir)?;
+    let graphics = user_dir.join("graphics");
+    for farm in [
+        graphics.join(stadiums::LINKS_DIR),
+        graphics.join(CITY_LINKS_DIR),
+    ] {
+        if let Some(inner) = nested_folder(&farm) {
+            if let Ok(entries) = fs::read_dir(&inner) {
+                for entry in entries.flatten() {
+                    let dst = farm.join(entry.file_name());
+                    if !dst.exists() && fs::rename(entry.path(), &dst).is_ok() {
+                        ctx.log(format!("Moved {} up one level", dst.display()));
+                    }
+                }
+            }
+            let _ = fs::remove_dir(&inner);
+        }
+    }
+    let _ = stadiums::refresh_stadium_links(ctx, &user_dir, &state.external_dirs(false));
+    let _ = refresh_city_links(&user_dir, &state.external_dirs(true));
+    Ok(layout(ctx))
+}
+
+/// Plain-text report for "copy diagnostics": paths, pack sources, conflicts and
+/// the usual remedies (disk full, reload the skin, nested folders).
+pub fn diagnostics_text(ctx: &Context<'_>) -> String {
+    let report = layout(ctx);
+    let overview = overview(ctx);
+    let mut out = String::new();
+    out.push_str(&format!(
+        "Hollyman Skin Companion {}\nplatform: {:?}\n",
+        ctx.app_version, ctx.platform
+    ));
+    match &report.graphics_dir {
+        Some(dir) => out.push_str(&format!("graphics: {}\n", dir.display())),
+        None => out.push_str("graphics: not found\n"),
+    }
+    for issue in &report.issues {
+        out.push_str(&format!(
+            "[{}] {}: {}\n",
+            if issue.ok { "ok" } else { "issue" },
+            issue.id,
+            issue.path
+        ));
+    }
+    for pack in &overview.packs {
+        out.push_str(&format!(
+            "\n{:?} {:?}: {} folder(s), {} item(s)\n",
+            pack.category, pack.state, pack.folder_count, pack.item_count
+        ));
+        if let Some(owner) = &pack.central_owner {
+            out.push_str(&format!("  central owner: {}\n", owner.display()));
+        }
+        if pack.conflicts > 0 {
+            out.push_str(&format!("  conflicts: {}\n", pack.conflicts));
+        }
+        if pack.unresolved > 0 {
+            out.push_str(&format!("  unresolved: {}\n", pack.unresolved));
+        }
+        for source in &pack.sources {
+            out.push_str(&format!(
+                "  - {} [{}] {} mapped, {} image(s), {} unresolved\n",
+                source.path.display(),
+                source.state,
+                source.mappings,
+                source.images,
+                source.unresolved
+            ));
+        }
+    }
+    out.push_str("\nTroubleshooting:\n");
+    out.push_str("- os error 112 / \"not enough space\": free space on the drive that holds the graphics folder, then run Auto-Scan again.\n");
+    out.push_str("- Photos missing in game: close FM, run Auto-Scan & Configure, then FM Preferences > Interface > reload the skin.\n");
+    out.push_str("- Several packs: only the owner supplies a slot; the others are listed as conflicts.\n");
+    out.push_str("- Nested folders: press Fix to move the inner folder's files up one level (nothing is deleted).\n");
+    out
+}
+
 pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
     let mut state = State::load(&ctx.dirs);
     let Some(user_dir) = crate::status::ensure_user_dir(ctx, &mut state) else {
         return GraphicsOverview {
             graphics_dir: None,
             packs: default_missing_packs(),
+            layout: LayoutReport {
+                graphics_dir: None,
+                issues: Vec::new(),
+            },
         };
     };
     let graphics_dir = user_dir.join("graphics");
+    let bundle_dir = state
+        .game_dir
+        .as_deref()
+        .map(|root| ctx.platform.bundle_dir(root))
+        .filter(|dir| dir.is_dir());
+    let patched = patched_bundles(&state);
     if !graphics_dir.is_dir() {
         return GraphicsOverview {
-            graphics_dir: Some(graphics_dir),
+            graphics_dir: Some(graphics_dir.clone()),
             packs: default_missing_packs(),
+            layout: LayoutReport {
+                graphics_dir: Some(graphics_dir.clone()),
+                issues: layout_issues(&graphics_dir, bundle_dir.as_deref(), &patched),
+            },
         };
     }
 
@@ -790,7 +1039,7 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
     //    Card shows real city photos!). Every configured pack also writes a
     //    fallback record for every club, so counting all matches marked a pack
     //    Ready (with a huge number) even when no real city photo was mapped.
-    let city_dirs = discover_city_dirs(&graphics_dir, &configs);
+    let city_dirs = discover_city_dirs_with(&graphics_dir, &configs, &state.external_dirs(true));
     let mut city_ready_count = 0usize;
     let mut city_needs_setup = false;
     for dir in &city_dirs {
@@ -821,7 +1070,9 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             }
         }
     }
-    let city_state = if city_ready_count > 0 && !city_needs_setup {
+    // A pack that no longer carries `hmcity` because the link farm owns the
+    // slot must not flip the whole category back to NeedsSetup.
+    let city_state = if city_ready_count > 0 {
         PackState::Ready
     } else if city_needs_setup {
         PackState::NeedsSetup
@@ -863,6 +1114,69 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
         PackState::Missing
     };
 
+    let external_stadium = state.external_dirs(false);
+    let stadium_details: Vec<PackSource> = stad_status
+        .folders
+        .iter()
+        .filter(|f| !matches!(f.state, stadiums::StadiumState::Missing | stadiums::StadiumState::Empty))
+        .map(|f| PackSource {
+            path: f.path.clone(),
+            mappings: f.mapped_clubs,
+            images: f.images,
+            unresolved: f.unmapped,
+            state: if external_stadium.iter().any(|dir| dir == &f.path) {
+                "external".to_string()
+            } else {
+                format!("{:?}", f.state).to_lowercase()
+            },
+        })
+        .collect();
+    let stadium_conflicts = stad_status
+        .folders
+        .iter()
+        .filter(|f| f.state == stadiums::StadiumState::Superseded)
+        .count();
+    let stadium_unresolved: usize = stad_status.folders.iter().map(|f| f.unmapped).sum();
+    let stadium_central = {
+        let farm = graphics_dir.join(stadiums::LINKS_DIR);
+        farm.join("config.xml").is_file().then_some(farm)
+    };
+
+    let external_city = state.external_dirs(true);
+    let city_details: Vec<PackSource> = city_dirs
+        .iter()
+        .map(|dir| {
+            let mut cfgs = Vec::new();
+            collect_configs(dir, 0, &mut cfgs);
+            let real: usize = cfgs
+                .iter()
+                .map(|c| {
+                    crate::stadiums::read_config_text(c)
+                        .map(|t| count_real_hmcity(&t))
+                        .unwrap_or(0)
+                })
+                .sum();
+            PackSource {
+                path: dir.clone(),
+                mappings: real,
+                images: 0,
+                unresolved: 0,
+                state: if external_city.iter().any(|ext| ext == dir) {
+                    "external".into()
+                } else if real > 0 {
+                    "ready".into()
+                } else {
+                    "needsSetup".into()
+                },
+            }
+        })
+        .collect();
+    let city_conflicts = city_details.iter().filter(|s| s.mappings == 0).count();
+    let city_central = {
+        let farm = graphics_dir.join(CITY_LINKS_DIR);
+        farm.join("config.xml").is_file().then_some(farm)
+    };
+
     let packs = vec![
         PackSummary {
             category: PackCategory::Faces,
@@ -877,6 +1191,19 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             item_count: face_count,
             primary_path: face_primary,
             download_url: FACES_PACK_URL,
+            sources: face_folders
+                .iter()
+                .map(|p| PackSource {
+                    path: p.clone(),
+                    mappings: 0,
+                    images: 0,
+                    unresolved: 0,
+                    state: String::new(),
+                })
+                .collect(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Kits,
@@ -889,6 +1216,19 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             item_count: kit_count,
             primary_path: kit_primary,
             download_url: KITS_PACK_URL,
+            sources: kit_folders
+                .iter()
+                .map(|p| PackSource {
+                    path: p.clone(),
+                    mappings: 0,
+                    images: 0,
+                    unresolved: 0,
+                    state: String::new(),
+                })
+                .collect(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Stadiums,
@@ -897,6 +1237,10 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             item_count: stad_total_mapped,
             primary_path: stad_status.folders.first().map(|f| f.path.clone()),
             download_url: STADIUMS_PACK_URL,
+            sources: stadium_details.clone(),
+            conflicts: stadium_conflicts,
+            central_owner: stadium_central.clone(),
+            unresolved: stadium_unresolved,
         },
         PackSummary {
             category: PackCategory::Cities,
@@ -905,6 +1249,10 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             item_count: city_ready_count,
             primary_path: city_dirs.first().cloned(),
             download_url: CITIES_PACK_URL,
+            sources: city_details.clone(),
+            conflicts: city_conflicts,
+            central_owner: city_central.clone(),
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Trophies,
@@ -913,12 +1261,30 @@ pub fn overview(ctx: &Context<'_>) -> GraphicsOverview {
             item_count: trophy_total,
             primary_path: trophy_status.folders.first().map(|f| f.path.clone()),
             download_url: TROPHIES_PACK_URL,
+            sources: trophy_status
+                .folders
+                .iter()
+                .map(|f| PackSource {
+                    path: f.path.clone(),
+                    mappings: f.trophies,
+                    images: 0,
+                    unresolved: 0,
+                    state: format!("{:?}", f.state).to_lowercase(),
+                })
+                .collect(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
     ];
 
     GraphicsOverview {
-        graphics_dir: Some(graphics_dir),
+        graphics_dir: Some(graphics_dir.clone()),
         packs,
+        layout: LayoutReport {
+            graphics_dir: Some(graphics_dir.clone()),
+            issues: layout_issues(&graphics_dir, bundle_dir.as_deref(), &patched),
+        },
     }
 }
 
@@ -931,6 +1297,10 @@ fn default_missing_packs() -> Vec<PackSummary> {
             item_count: 0,
             primary_path: None,
             download_url: FACES_PACK_URL,
+            sources: Vec::new(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Kits,
@@ -939,6 +1309,10 @@ fn default_missing_packs() -> Vec<PackSummary> {
             item_count: 0,
             primary_path: None,
             download_url: KITS_PACK_URL,
+            sources: Vec::new(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Stadiums,
@@ -947,6 +1321,10 @@ fn default_missing_packs() -> Vec<PackSummary> {
             item_count: 0,
             primary_path: None,
             download_url: STADIUMS_PACK_URL,
+            sources: Vec::new(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Cities,
@@ -955,6 +1333,10 @@ fn default_missing_packs() -> Vec<PackSummary> {
             item_count: 0,
             primary_path: None,
             download_url: CITIES_PACK_URL,
+            sources: Vec::new(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
         PackSummary {
             category: PackCategory::Trophies,
@@ -963,6 +1345,10 @@ fn default_missing_packs() -> Vec<PackSummary> {
             item_count: 0,
             primary_path: None,
             download_url: TROPHIES_PACK_URL,
+            sources: Vec::new(),
+            conflicts: 0,
+            central_owner: None,
+            unresolved: 0,
         },
     ]
 }
@@ -1059,6 +1445,142 @@ fn copy_dir_recursive(ctx: &Context<'_>, src: &Path, dst: &Path, copied: &mut us
 
 /// Returns true when at least one city pack folder under `<user_dir>/graphics`
 /// already has Hollyman Skin `/kits/hmcity` mappings configured.
+/// Central folder that owns the city photo slot.
+pub const CITY_LINKS_DIR: &str = "Hollyman City Links";
+const CITY_LINKS_MARKER: &str = "Written by Hollyman Skin Companion (City Links)";
+
+/// Read-only matching half of `setup_cities_folder`: club id -> city image.
+fn plan_city_folder(folder: &Path) -> BTreeMap<u32, PathBuf> {
+    let mut images = Vec::new();
+    collect_city_images(folder, folder, 0, &mut images);
+    let mut by_lower: HashMap<String, PathBuf> = HashMap::new();
+    for (rel, path) in &images {
+        by_lower
+            .entry(rel.to_ascii_lowercase())
+            .or_insert_with(|| path.clone());
+    }
+    let mut maps: BTreeMap<u32, PathBuf> = BTreeMap::new();
+    let mut cfgs = Vec::new();
+    collect_configs(folder, 0, &mut cfgs);
+    for cfg in cfgs {
+        let Some(parent) = cfg.parent() else {
+            continue;
+        };
+        let prefix = parent
+            .strip_prefix(folder)
+            .map(|r| r.to_string_lossy().replace('\\', "/"))
+            .unwrap_or_default();
+        let Some(xml) = crate::stadiums::read_config_text(&cfg) else {
+            continue;
+        };
+        for (from, to) in parse_config_records(&xml) {
+            let Some(cid) = parse_club_id_from_target(&to) else {
+                continue;
+            };
+            let joined = if prefix.is_empty() {
+                from.replace('\\', "/")
+            } else {
+                format!("{prefix}/{}", from.replace('\\', "/"))
+            };
+            if let Some(path) = crate::stadiums::lookup_key(&by_lower, &joined) {
+                maps.entry(cid).or_insert(path);
+            }
+        }
+    }
+    for (_, path) in &images {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        let num = stem
+            .strip_prefix("hmcity_")
+            .or_else(|| stem.strip_prefix("rrc_"))
+            .or_else(|| stem.strip_prefix("city_"))
+            .unwrap_or(&stem);
+        if let Some(cid) = num
+            .parse::<u32>()
+            .ok()
+            .or_else(|| crate::stadiums::numeric_id(num))
+        {
+            maps.entry(cid).or_insert_with(|| path.clone());
+        }
+    }
+    maps
+}
+
+/// Merges every detected city pack into one link farm and makes it the single
+/// owner of `kits/hmcity`.
+pub fn refresh_city_links(
+    user_dir: &Path,
+    external_dirs: &[PathBuf],
+) -> Result<crate::stadiums::LinkFarmReport> {
+    let graphics_dir = user_dir.join("graphics");
+    let mut configs = Vec::new();
+    collect_configs(&graphics_dir, 0, &mut configs);
+    let mut dirs = discover_city_dirs_with(&graphics_dir, &configs, external_dirs);
+    let farm = graphics_dir.join(CITY_LINKS_DIR);
+    let others: Vec<&PathBuf> = dirs.iter().filter(|dir| **dir != farm).collect();
+    // Single city pack inside graphics, nothing external: its own config.xml
+    // owns `kits/hmcity`; the central folder is paused.
+    if external_dirs.is_empty() && others.len() == 1 {
+        let dir = others[0];
+        if dir.starts_with(&graphics_dir) {
+            let mut cfgs = Vec::new();
+            collect_configs(dir, 0, &mut cfgs);
+            let real: usize = cfgs
+                .iter()
+                .map(|cfg| {
+                    crate::stadiums::read_config_text(cfg)
+                        .map(|text| count_real_hmcity(&text))
+                        .unwrap_or(0)
+                })
+                .sum();
+            if real > 0 {
+                crate::stadiums::retire_link_farm(&farm, CITY_LINKS_MARKER)?;
+                return Ok(crate::stadiums::LinkFarmReport {
+                    dir: farm,
+                    clubs: real,
+                    linked: 0,
+                    copied: 0,
+                    removed: 0,
+                    moved_aside: 0,
+                });
+            }
+        }
+    }
+    // The pack with the most photos wins a club shared by several packs.
+    dirs.sort_by_key(|dir| {
+        (
+            std::cmp::Reverse(count_images_recursive(dir, 0)),
+            dir.to_string_lossy().to_ascii_lowercase(),
+        )
+    });
+    let mut sources: BTreeMap<u32, PathBuf> = BTreeMap::new();
+    for dir in dirs {
+        if dir
+            .file_name()
+            .is_some_and(|n| n == CITY_LINKS_DIR)
+        {
+            continue;
+        }
+        for (club, path) in plan_city_folder(&dir) {
+            sources.entry(club).or_insert(path);
+        }
+    }
+    let report = crate::stadiums::write_link_farm(
+        user_dir,
+        CITY_LINKS_DIR,
+        "hmcity_",
+        CITY_LINKS_MARKER,
+        "graphics/pictures/team/{club}/kits/hmcity",
+        &sources,
+        Some(crate::stadiums::fallback_jpg_bytes()),
+    )?;
+    enforce_single_city_owner(&graphics_dir, &graphics_dir.join(CITY_LINKS_DIR));
+    Ok(report)
+}
+
 pub fn has_ready_city_pack(user_dir: &Path) -> bool {
     let graphics_dir = user_dir.join("graphics");
     if !graphics_dir.is_dir() {
@@ -1067,12 +1589,15 @@ pub fn has_ready_city_pack(user_dir: &Path) -> bool {
     let mut configs = Vec::new();
     collect_configs(&graphics_dir, 0, &mut configs);
     for dir in discover_city_dirs(&graphics_dir, &configs) {
-        let cfg = dir.join("config.xml");
-        if cfg.is_file()
-            && fs::read_to_string(&cfg)
+        // A pack's hmcity records may live in a nested config.xml; the root
+        // file alone made the city card look absent while Extras said Ready.
+        let mut cfgs = Vec::new();
+        collect_configs(&dir, 0, &mut cfgs);
+        if cfgs.iter().any(|cfg| {
+            crate::stadiums::read_config_text(cfg)
                 .map(|text| count_real_hmcity(&text) > 0)
                 .unwrap_or(false)
-        {
+        }) {
             return true;
         }
     }
@@ -1083,12 +1608,17 @@ pub fn has_ready_city_pack(user_dir: &Path) -> bool {
 /// `hmcity_<id>` configured automatically and `.hm-club-city-photo-wrap` toggled accurately.
 pub fn auto_configure_cities_and_sync(user_dir: &Path, skin_dir: &Path, state: &mut State) {
     let graphics_dir = user_dir.join("graphics");
+    let external_city = state.external_dirs(true);
     let mut any_city_ready = false;
     if graphics_dir.is_dir() {
         let mut configs = Vec::new();
         collect_configs(&graphics_dir, 0, &mut configs);
+        let city_dirs: Vec<PathBuf> = discover_city_dirs_with(&graphics_dir, &configs, &external_city)
+            .into_iter()
+            .filter(|dir| *dir != graphics_dir.join(CITY_LINKS_DIR))
+            .collect();
         // Only one city pack can own `kits/hmcity`; configure the biggest one.
-        if let Some(city_dir) = pick_city_owner(&discover_city_dirs(&graphics_dir, &configs)) {
+        if let Some(city_dir) = pick_city_owner(&city_dirs) {
             let cfg = city_dir.join("config.xml");
             let already = cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0;
             if already {
@@ -1099,11 +1629,17 @@ pub fn auto_configure_cities_and_sync(user_dir: &Path, skin_dir: &Path, state: &
             enforce_single_city_owner(&graphics_dir, &city_dir);
         }
     }
+    // One central folder owns `kits/hmcity`; it merges every pack and keeps a
+    // hard link (or copy) per club, so the choice does not depend on which
+    // folder FM happens to read last.
+    if let Ok(links) = refresh_city_links(user_dir, &external_city) {
+        any_city_ready = any_city_ready || links.clubs > 0;
+    }
     // Stadium readiness comes from the configured pack on disk. Deriving it
     // from the stylesheet we wrote ourselves made the toggle one-way: once the
     // file said `display: none` it could never turn back on, and both the
     // stadium backdrop and the city card stayed hidden.
-    let stad_enabled = stadiums::any_ready(user_dir);
+    let stad_enabled = stadiums::any_ready(user_dir, &state.external_dirs(false));
     stadiums::sync_skin_media_modes(skin_dir, stad_enabled, any_city_ready, state);
 }
 
@@ -1144,6 +1680,9 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
     }
     // A second pack mapping the same clubs is the classic "the photo does not
     // match the club": every pack writes the same picture slot.
+    if let Err(error) = stadiums::refresh_stadium_links(ctx, &user_dir, &state.external_dirs(false)) {
+        ctx.log(format!("Could not build the stadium link folder: {error}"));
+    }
     let cleaned = stadiums::enforce_single_owner(ctx, &user_dir);
     if cleaned > 0 {
         warnings.push(
@@ -1159,7 +1698,11 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
     collect_configs(&graphics_dir, 0, &mut configs);
     // Every configured city pack writes a record for every club, so only the
     // biggest one may own `kits/hmcity`.
-    if let Some(city_dir) = pick_city_owner(&discover_city_dirs(&graphics_dir, &configs)) {
+    let city_dirs: Vec<PathBuf> = discover_city_dirs_with(&graphics_dir, &configs, &state.external_dirs(true))
+        .into_iter()
+        .filter(|dir| *dir != graphics_dir.join(CITY_LINKS_DIR))
+        .collect();
+    if let Some(city_dir) = pick_city_owner(&city_dirs) {
         let cfg = city_dir.join("config.xml");
         let already_hmcity = cfg.is_file() && count_config_matches(&cfg, &["/kits/hmcity"]) > 0;
         if !already_hmcity {
@@ -1215,6 +1758,7 @@ pub fn auto_configure_all(ctx: &Context<'_>) -> Result<AutoSetupReport> {
     }
 
     // Keep FEA TV / Club Stadium & City modes in sync with installed packs
+    let _ = refresh_city_links(&user_dir, &state.external_dirs(true));
     let mut fresh_state = State::load(&ctx.dirs);
     let any_stad_ready = stadiums::status(ctx)
         .folders
@@ -1267,6 +1811,12 @@ pub fn setup_pack_folder(
         .ok()
         .zip(graphics_dir.canonicalize().ok())
         .is_some_and(|(s, g)| s.starts_with(&g));
+    // Stadium and city packs picked from another disk or folder are used in
+    // place. Copying them into `graphics` doubled every image on disk; their
+    // `config.xml` is now the source of truth and only the mapped photos are
+    // linked into the central folder.
+    let in_place = in_graphics
+        || matches!(category, PackCategory::Stadiums | PackCategory::Cities);
 
     if category == PackCategory::Trophies {
         let rep = if in_graphics {
@@ -1282,7 +1832,7 @@ pub fn setup_pack_folder(
         });
     }
 
-    let target = if in_graphics {
+    let target = if in_place {
         source_dir.to_path_buf()
     } else {
         let dest = match category {
@@ -1302,6 +1852,13 @@ pub fn setup_pack_folder(
     let count = match category {
         PackCategory::Stadiums => {
             let mapped = stadiums::setup(ctx, &target)?.mapped_clubs;
+            if !in_graphics {
+                state.remember_external_dir(false, &target);
+                let _ = state.save(&ctx.dirs);
+            }
+            if let Err(error) = stadiums::refresh_stadium_links(ctx, &user_dir, &state.external_dirs(false)) {
+                ctx.log(format!("Could not build the stadium link folder: {error}"));
+            }
             stadiums::enforce_single_owner(ctx, &user_dir);
             mapped
         }
@@ -1313,6 +1870,11 @@ pub fn setup_pack_folder(
                     target.display()
                 )));
             }
+            if !in_graphics {
+                state.remember_external_dir(true, &target);
+                let _ = state.save(&ctx.dirs);
+            }
+            let _ = refresh_city_links(&user_dir, &state.external_dirs(true));
             let mut st = State::load(&ctx.dirs);
             let any_stad = stadiums::status(ctx)
                 .folders
@@ -1418,6 +1980,9 @@ pub fn install_pack_zip(
             stadiums::setup(ctx, &dest)?;
             // If another stadium pack was already configured, the new one
             // would fight it for the same club photos.
+            if let Err(error) = stadiums::refresh_stadium_links(ctx, &user_dir, &state.external_dirs(false)) {
+                ctx.log(format!("Could not build the stadium link folder: {error}"));
+            }
             stadiums::enforce_single_owner(ctx, &user_dir);
         }
         PackCategory::Cities => {
@@ -1428,6 +1993,7 @@ pub fn install_pack_zip(
                     dest.display()
                 )));
             }
+            let _ = refresh_city_links(&user_dir, &state.external_dirs(true));
             let mut st = State::load(&ctx.dirs);
             let any_stad = stadiums::status(ctx)
                 .folders
@@ -1514,10 +2080,12 @@ mod tests {
         assert_eq!(rep.overview.packs[0].state, PackState::Ready);
         assert_eq!(rep.overview.packs[2].state, PackState::Ready);
         assert_eq!(rep.overview.packs[3].state, PackState::Ready);
-        // Original city config.xml preserved alongside hmcity!
+        // One city pack: its own config.xml keeps the original records and now
+        // owns the hmcity slot; no central link folder is created.
         let city_xml = fs::read_to_string(gfx.join("cities").join("config.xml")).unwrap();
         assert!(city_xml.contains("graphics/pictures/team/1708/background"));
         assert!(city_xml.contains("graphics/pictures/team/1708/kits/hmcity"));
+        assert!(!gfx.join(CITY_LINKS_DIR).exists());
     }
 
     #[test]
@@ -1547,5 +2115,140 @@ mod tests {
             .unwrap();
         // Fallback records alone must not claim that real city photos are ready.
         assert_ne!(city.state, PackState::Ready);
+    }
+
+    #[test]
+    fn city_config_records_with_extensions_are_matched() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("cities");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1708.jpg\" to=\"graphics/pictures/team/1708/background\"/></list></record>",
+        )
+        .unwrap();
+
+        let n = setup_cities_folder(&folder).unwrap();
+        assert!(n >= 1);
+        let xml = fs::read_to_string(folder.join("config.xml")).unwrap();
+        assert!(xml.contains("to=\"graphics/pictures/team/1708/kits/hmcity\""));
+    }
+
+    #[test]
+    fn nested_hmcity_records_make_a_city_pack_ready() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let sub = user_dir.join("graphics").join("cities").join("pack");
+        fs::create_dir_all(&sub).unwrap();
+        fs::write(
+            sub.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1708\" to=\"graphics/pictures/team/1708/kits/hmcity\"/></list></record>",
+        )
+        .unwrap();
+        assert!(has_ready_city_pack(&user_dir));
+    }
+
+    #[test]
+    fn the_city_link_farm_merges_packs() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let graphics = user_dir.join("graphics");
+        for (folder, club) in [("cities A", 1708u32), ("cities B", 1709u32)] {
+            let dir = graphics.join(folder);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(format!("{club}.jpg")), b"jpg").unwrap();
+            fs::write(
+                dir.join("config.xml"),
+                format!("<record><list id=\"maps\"><record from=\"{club}.jpg\" to=\"graphics/pictures/team/{club}/background\"/></list></record>"),
+            )
+            .unwrap();
+        }
+        let report = refresh_city_links(&user_dir, &[]).unwrap();
+        assert_eq!(report.clubs, 2);
+        let cfg = fs::read_to_string(graphics.join(CITY_LINKS_DIR).join("config.xml")).unwrap();
+        assert!(cfg.contains("graphics/pictures/team/1708/kits/hmcity"));
+        assert!(cfg.contains("graphics/pictures/team/1709/kits/hmcity"));
+        assert!(has_ready_city_pack(&user_dir));
+    }
+
+    #[test]
+    fn a_nested_link_folder_is_detected_and_repaired() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let farm = user_dir.join("graphics").join(stadiums::LINKS_DIR);
+        let nested = farm.join(stadiums::LINKS_DIR);
+        fs::create_dir_all(nested.join("team")).unwrap();
+        fs::write(nested.join("team").join("1.jpg"), b"jpg").unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        ctx.dirs.ensure().unwrap();
+        let mut st = State::load(&ctx.dirs);
+        st.user_dir = Some(user_dir.clone());
+        st.save(&ctx.dirs).unwrap();
+
+        let before = layout(&ctx);
+        let issue = before
+            .issues
+            .iter()
+            .find(|i| i.id == "stadiumLinks")
+            .unwrap();
+        assert!(!issue.ok && issue.fixable);
+
+        let after = fix_layout(&ctx).unwrap();
+        assert!(after
+            .issues
+            .iter()
+            .find(|i| i.id == "stadiumLinks")
+            .map(|i| i.ok)
+            .unwrap_or(true));
+        assert!(farm.join("team").join("1.jpg").is_file());
+    }
+
+    #[test]
+    fn an_external_city_pack_is_linked_in_place() {        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        fs::create_dir_all(user_dir.join("graphics")).unwrap();
+        let external = tmp.path().join("another disk").join("City Pics");
+        fs::create_dir_all(&external).unwrap();
+        fs::write(external.join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            external.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1708.jpg\" to=\"graphics/pictures/club/1708/background\"/></list></record>",
+        )
+        .unwrap();
+
+        let report = refresh_city_links(&user_dir, std::slice::from_ref(&external)).unwrap();
+        assert!(report.clubs >= 1);
+        assert!(external.join("1708.jpg").is_file());
+        assert!(!user_dir.join("graphics").join("cities").exists());
+        let farm_cfg =
+            fs::read_to_string(user_dir.join("graphics").join(CITY_LINKS_DIR).join("config.xml"))
+                .unwrap();
+        assert!(farm_cfg.contains("graphics/pictures/team/1708/kits/hmcity"));
+    }
+
+    #[test]
+    fn choosing_an_external_stadium_folder_configures_it_in_place() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        fs::create_dir_all(user_dir.join("graphics")).unwrap();
+        let external = tmp.path().join("another-drive").join("My Stadiums");
+        fs::create_dir_all(&external).unwrap();
+        fs::write(external.join("stadium_70023831.jpg"), b"jpg").unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        ctx.dirs.ensure().unwrap();
+        let mut st = State::load(&ctx.dirs);
+        st.user_dir = Some(user_dir.clone());
+        st.save(&ctx.dirs).unwrap();
+
+        let report = setup_pack_folder(&ctx, PackCategory::Stadiums, &external).unwrap();
+        assert_eq!(report.destination, external);
+        // The pack is configured where it is; nothing is copied into graphics.
+        assert!(external.join("config.xml").is_file());
+        assert!(!user_dir.join("graphics").join("Stadium").exists());
+        let st = State::load(&ctx.dirs);
+        assert!(st.external_dirs(false).iter().any(|path| path == &external));
     }
 }

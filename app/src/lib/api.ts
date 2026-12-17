@@ -9,6 +9,7 @@ import type {
   FolderKind,
   FontStatus,
   GraphicsOverview,
+  LayoutReport,
   InstallReport,
   PackCategory,
   PackInstallReport,
@@ -60,6 +61,9 @@ export interface Api {
   undoStadiums(path: string): Promise<StadiumUndoReport>;
   openStadiumFolder(path: string): Promise<void>;
   graphicsOverview(): Promise<GraphicsOverview>;
+  graphicsLayout(): Promise<LayoutReport>;
+  fixGraphicsLayout(): Promise<LayoutReport>;
+  graphicsDiagnostics(): Promise<string>;
   autoConfigureGraphics(): Promise<AutoSetupReport>;
   installGraphicsPack(category: PackCategory, source: string): Promise<PackInstallReport>;
   setupGraphicsFolder(category: PackCategory, source: string): Promise<PackInstallReport>;
@@ -151,6 +155,9 @@ async function tauriApi(): Promise<Api> {
     undoStadiums: (path) => invoke<StadiumUndoReport>("undo_stadiums", { path }),
     openStadiumFolder: (path) => invoke("open_stadium_folder", { path }),
     graphicsOverview: () => invoke<GraphicsOverview>("graphics_overview"),
+    graphicsLayout: () => invoke<LayoutReport>("graphics_layout"),
+    fixGraphicsLayout: () => invoke<LayoutReport>("fix_graphics_layout"),
+    graphicsDiagnostics: () => invoke<string>("graphics_diagnostics"),
     autoConfigureGraphics: () => invoke<AutoSetupReport>("auto_configure_graphics"),
     installGraphicsPack: (category, source) => invoke<PackInstallReport>("install_graphics_pack", { category, source }),
     setupGraphicsFolder: (category, source) => invoke<PackInstallReport>("setup_graphics_folder", { category, source }),

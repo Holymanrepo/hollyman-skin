@@ -251,6 +251,29 @@ def build_dyn_kit_image_args(
     return list(bytes([4]) + a1 + a2 + a3 + a4)
 
 
+def build_dyn_crest_image_args(binding_path: str, table_type: int = 3) -> list[int]:
+    """VisualArg stream for a club crest / database-table image:
+      1) BindingKeyVisualArg(0)
+      2) Enum FM.UI.DatabaseTableType (3 = club)
+      3) BindingPath(binding_path)
+    Byte layout taken from the vanilla AboutClubTile binding (same GUID)."""
+    def pack_arg(type_name: bytes, payload: bytes) -> bytes:
+        body = bytes([len(type_name)]) + type_name + payload
+        return struct.pack("<I", len(body)) + body
+
+    bp = binding_path.encode("ascii")
+    a1 = pack_arg(b"SI.Bindable.BindingKeyVisualArg", bytes([0]))
+    a2 = pack_arg(
+        b"SI.VisualScripting.EnumVisualArg`1[FM.UI.DatabaseTableType]",
+        struct.pack("<I", table_type),
+    )
+    a3 = pack_arg(
+        b"SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]",
+        bytes([1, len(bp)]) + bp,
+    )
+    return list(bytes([3]) + a1 + a2 + a3)
+
+
 def build_int_eq_style_args(binding_path: str, eq_val: int, true_class: str, false_class: str = "") -> list[int]:
     """
     Build VisualArg stream for BindIntComparisonToAOrBUssClass (GUID 140747f179a528b4b9e2447e9eb7122f):
@@ -1208,10 +1231,10 @@ def main() -> None:
         "m_kind": 2,
         "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
         "m_visualFunction": {
-            "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+            "m_target": {"m_guid": "fd76d979673356a4b899f1075077317f"},
             "m_inputs": {
                 "m_variable": {
-                    "m_argumentBytes": build_dyn_kit_image_args("hm_home.KitHome", 6, "hmstadium", False)
+                    "m_argumentBytes": build_dyn_crest_image_args("hm_home.UniqueId", 3)
                 }
             },
             "m_outputs": {"m_variable": {"m_argumentBytes": []}},
@@ -1970,10 +1993,12 @@ def main() -> None:
             "m_kind": 2,
             "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
             "m_visualFunction": {
-                "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+                # Club crest: the custom kit types (hmstadium/hmcity) are not
+                # resolved by FM and fell back to the home shirt.
+                "m_target": {"m_guid": "fd76d979673356a4b899f1075077317f"},
                 "m_inputs": {
                     "m_variable": {
-                        "m_argumentBytes": build_dyn_kit_image_args(kit_path, 6, kit_type, False)
+                        "m_argumentBytes": build_dyn_crest_image_args("team.UniqueId", 3)
                     }
                 },
                 "m_outputs": {"m_variable": {"m_argumentBytes": []}},
@@ -2975,10 +3000,10 @@ def main() -> None:
             "m_kind": 2,
             "m_direct": {"Path": {"m_path": ""}, "Nullable": 0},
             "m_visualFunction": {
-                "m_target": {"m_guid": "6579775e848422d42a8a5ab277ded932"},
+                "m_target": {"m_guid": "fd76d979673356a4b899f1075077317f"},
                 "m_inputs": {
                     "m_variable": {
-                        "m_argumentBytes": build_dyn_kit_image_args("hm_home.KitHome", 6, "hmstadium", False)
+                        "m_argumentBytes": build_dyn_crest_image_args("hm_home.UniqueId", 3)
                     }
                 },
                 "m_outputs": {"m_variable": {"m_argumentBytes": []}},
@@ -3062,9 +3087,11 @@ def main() -> None:
     g_objs[PID_CAL_CARD_MIN].save_typetree(g_trees[PID_CAL_CARD_MIN])
 
     # --- In-match position cell: a player face next to the shirt ---
-    # The cell exposes a `Player` element and a `Shirt` fitter. The face is a
-    # PersonPicture template cloned from another object of the same bundle, so
-    # every rid it references stays valid inside this file.
+    # The cell exposes a `Player` element and a `Shirt` fitter. The face is the
+    # PersonPicture TemplateAsset cloned from another object of the same bundle
+    # together with its FULL reference closure (m_Children, m_SerializedData,
+    # m_SlotUsages, m_AttributeOverrides, m_SerializedDataOverride and every
+    # other rid field), so no cloned record points into the donor document.
     def patch_match_face(tt: dict, donor: dict, id_base: int) -> None:
         refs = tt["references"]["RefIds"]
         by_rid = {r["rid"]: r for r in refs}
@@ -3079,14 +3106,29 @@ def main() -> None:
                 break
         assert player_el is not None, "Player element not found in the in-match cell"
 
-        donor_refs = donor["references"]["RefIds"]
-        # Diagnostic step: a plain VisualElement first, to tell whether any new
-        # child under `Player` is safe before bringing in a template.
-        ve_dt = next(
-            r for r in donor_refs if (r.get("type") or {}).get("class") == "VisualElement/UxmlSerializedData"
+        donor_by = {r["rid"]: r for r in donor["references"]["RefIds"]}
+
+        def donor_data_name(record) -> str | None:
+            sd = (record.get("data") or {}).get("m_SerializedData") or {}
+            return ((donor_by.get(sd.get("rid")) or {}).get("data") or {}).get("name")
+
+        # The donor's PersonIcon ComponentElement owns BOTH the runtime
+        # BindingRemapper component and the PersonPicture template. Cloning
+        # only the template left the picture without a `person` binding.
+        person_icon = next(
+            r
+            for r in donor_by.values()
+            if (r.get("type") or {}).get("class") == "VisualElementAsset"
+            and donor_data_name(r) == "PersonIcon"
+        )
+        template = next(
+            donor_by[c["rid"]]
+            for c in person_icon["data"]["m_Children"]
+            if (donor_by[c["rid"]].get("type") or {}).get("class") == "TemplateAsset"
+            and (donor_by[c["rid"]].get("data") or {}).get("m_TemplateAlias") == "PersonPicture"
         )
 
-        next_rid = max(r["rid"] for r in refs) + 20
+        next_rid = max(r["rid"] for r in refs) + 40
 
         def new_rid() -> int:
             nonlocal next_rid
@@ -3094,75 +3136,135 @@ def main() -> None:
             next_rid += 1
             return value
 
-        def rids_in(value) -> list[int]:
+        def closure_rids(value) -> list[int]:
+            """Every rid a record depends on except its back-pointer parent."""
             out: list[int] = []
             if isinstance(value, dict):
                 for key, item in value.items():
+                    if key == "m_Parent":
+                        continue
                     if key == "rid" and isinstance(item, int):
                         out.append(item)
                     else:
-                        out.extend(rids_in(item))
+                        out.extend(closure_rids(item))
             elif isinstance(value, list):
                 for item in value:
-                    out.extend(rids_in(item))
+                    out.extend(closure_rids(item))
             return out
 
-        donor_by = {r["rid"]: r for r in donor_refs}
-        roots = [ve_dt["rid"]]
         order: list[int] = []
         seen: set[int] = set()
-        stack = list(roots)
+        stack = [person_icon["rid"]]
         while stack:
             rid = stack.pop()
             if rid in seen or rid not in donor_by:
                 continue
             seen.add(rid)
             order.append(rid)
-            stack.extend(rids_in(donor_by[rid].get("data") or {}))
+            stack.extend(closure_rids(donor_by[rid].get("data") or {}))
 
         rid_map = {rid: new_rid() for rid in order}
+        root_rid = rid_map[person_icon["rid"]]
 
-        def rewrite(value):
+        def rewrite(value, is_root: bool):
             if isinstance(value, dict):
-                return {
-                    key: (
-                        rid_map[item]
-                        if key == "rid" and isinstance(item, int) and item in rid_map
-                        else rewrite(item)
-                    )
-                    for key, item in value.items()
-                }
+                out = {}
+                for key, item in value.items():
+                    if key == "rid" and isinstance(item, int):
+                        if item in rid_map:
+                            out[key] = rid_map[item]
+                        elif is_root:
+                            # The template's parent becomes the Player element.
+                            out[key] = player_el["rid"]
+                        else:
+                            out[key] = root_rid
+                    else:
+                        out[key] = rewrite(item, is_root)
+                return out
             if isinstance(value, list):
-                return [rewrite(item) for item in value]
+                return [rewrite(item, is_root) for item in value]
             return value
 
         cloned: list[dict] = []
         for rid in order:
             record = copy.deepcopy(donor_by[rid])
             record["rid"] = rid_map[rid]
-            record["data"] = rewrite(record.get("data") or {})
+            record["data"] = rewrite(record.get("data") or {}, is_root=(rid == person_icon["rid"]))
+            # m_RuleIndex points into THIS document's inline stylesheet. The
+            # donor's index would apply an unrelated rule here (wrong size or
+            # alignment), so the clone starts without an inline rule.
+            if "m_RuleIndex" in record["data"]:
+                record["data"]["m_RuleIndex"] = -1
             cloned.append(record)
         refs.extend(cloned)
 
-        new_dt_rid = rid_map[ve_dt["rid"]]
-        new_data = next(r for r in cloned if r["rid"] == new_dt_rid)
-        new_data["data"]["name"] = "hm-match-face"
-        new_data["data"]["name_UxmlAttributeFlags"] = 1
-        el_rid = new_rid()
-        refs.append(
-            make_ve_asset(
-                el_rid,
-                player_el["rid"],
-                id_base,
-                "UnityEngine.UIElements.VisualElement",
-                ["hm-match-face"],
-                new_dt_rid,
-                [],
-            )
-        )
-        player_el["data"]["m_Children"].append({"rid": el_rid})
+        # A TemplateContainer only resolves when the document declares the
+        # template as a using. The target document had none, so the cloned
+        # PersonPicture was never instantiated.
+        known_usings = {u.get("alias") for u in tt.get("m_Usings") or []}
+        for using in donor.get("m_Usings") or []:
+            if using.get("alias") not in known_usings:
+                tt.setdefault("m_Usings", []).append(copy.deepcopy(using))
+                known_usings.add(using.get("alias"))
 
-    # Paused: inserting the PersonPicture template froze the in-match UI twice.
+        root = next(r for r in cloned if r["rid"] == root_rid)
+        if "hm-match-face" not in root["data"]["m_Classes"]:
+            root["data"]["m_Classes"].append("hm-match-face")
+        root["data"]["m_Parent"] = {"rid": player_el["rid"]}
+
+        # Rename the cloned ComponentElement data so the skin can target it.
+        root_sd = (root["data"].get("m_SerializedData") or {}).get("rid")
+        if root_sd is not None:
+            for record in cloned:
+                if record["rid"] == root_sd:
+                    record["data"]["name"] = "hm-match-face"
+                    record["data"]["name_UxmlAttributeFlags"] = 1
+
+        # The donor hides parts of the template with `const.False` overrides.
+        # The face must be visible here, so the clone keeps the template's own
+        # defaults instead of the donor's visibility state.
+        tpl = next(r for r in cloned if r["rid"] == rid_map[template["rid"]])
+        if "hm-match-face" not in tpl["data"]["m_Classes"]:
+            tpl["data"]["m_Classes"].append("hm-match-face")
+        tpl["data"]["m_SerializedDataOverride"] = []
+        tpl["data"]["m_AttributeOverrides"] = []
+        tpl["data"]["m_SlotUsages"] = []
+        for record in cloned:
+            if (record.get("type") or {}).get("class") == "TemplateContainer/UxmlSerializedData":
+                record["data"]["name"] = "hm-match-face"
+                record["data"]["name_UxmlAttributeFlags"] = 1
+
+        # The cell's data context exposes `Position.matchplayer.person` (the
+        # Name text binds `Position.matchplayer.person.ShirtName`). The
+        # PersonPicture template asks for `person`, so the cloned remapper - a
+        # real BindingRemapper component, not only the UXML object - must
+        # translate that name. Without it the template has no portrait.
+        for record in cloned:
+            data = record.get("data") or {}
+            for mapping in data.get("Mappings") or []:
+                if mapping.get("from") == "person":
+                    mapping["to"]["m_path"] = "Position.matchplayer.person"
+            for prop in data.get("m_Properties") or []:
+                if prop.get("name") == "mappings" and str(prop.get("value", "")).startswith("person:"):
+                    prop["value"] = "person:Position.matchplayer.person:person"
+
+        # Document element ids must stay unique after the clone.
+        cloned_rids = set(rid_map.values())
+        existing_ids: set[int] = set()
+        for record in refs:
+            if record["rid"] in cloned_rids:
+                continue
+            for key, value in (record.get("data") or {}).items():
+                if key in ("m_Id", "uxmlAssetId", "m_ParentId") and isinstance(value, int):
+                    existing_ids.add(value)
+        for record in cloned:
+            for key, value in (record.get("data") or {}).items():
+                if key in ("m_Id", "uxmlAssetId", "m_ParentId") and isinstance(value, int):
+                    assert value not in existing_ids, f"cloned element id {value} collides in the in-match cell"
+
+        player_el["data"]["m_Children"].insert(0, {"rid": root_rid})
+
+    patch_match_face(g_trees[PID_MATCH_POS_FILLED], g_trees[PID_MATCH_FACE_DONOR], 710278000)
     g_objs[PID_MATCH_POS_FILLED].save_typetree(g_trees[PID_MATCH_POS_FILLED])
 
     patched_global_bytes = env_glob.file.save(packer="lz4")
@@ -3170,6 +3272,7 @@ def main() -> None:
     global_meta = [
         (PID_CAL_CARD_MAX, "CalendarFixtureCard_MaxRes"),
         (PID_CAL_CARD_MIN, "CalendarFixtureCard_MinRes"),
+        (PID_MATCH_POS_FILLED, "TacticsMatchPositionFilled"),
     ]
     global_patches = []
     for pid, expected_name in global_meta:

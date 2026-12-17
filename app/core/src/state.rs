@@ -72,6 +72,15 @@ pub struct State {
     /// SHA-256 of the boosted initscene bundle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup_boost_patched_sha: Option<String>,
+    /// Stadium pack folders the user picked outside `graphics`. They stay
+    /// where they are: only their mapped photos are linked into the central
+    /// link folder, so the same pack is never copied twice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_stadium_dirs: Vec<PathBuf>,
+    /// City pack folders the user picked outside `graphics`, handled like
+    /// `external_stadium_dirs`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_city_dirs: Vec<PathBuf>,
 }
 
 fn default_true() -> bool {
@@ -102,6 +111,8 @@ impl Default for State {
             startup_boost_backup: None,
             startup_boost_game_version: None,
             startup_boost_patched_sha: None,
+            external_stadium_dirs: Vec::new(),
+            external_city_dirs: Vec::new(),
         }
     }
 }
@@ -159,6 +170,35 @@ impl State {
 
     pub fn placed(&self, name: &str) -> Option<&PlacedBundle> {
         self.installed.as_ref()?.bundles.iter().find(|b| b.name == name)
+    }
+
+    /// External source folders for one graphics category (`city` selects the
+    /// city list). Folders that were moved or deleted are ignored, so a stale
+    /// path can never make discovery fail.
+    pub fn external_dirs(&self, city: bool) -> Vec<PathBuf> {
+        let list = if city {
+            &self.external_city_dirs
+        } else {
+            &self.external_stadium_dirs
+        };
+        list.iter().filter(|path| path.is_dir()).cloned().collect()
+    }
+
+    /// Remembers a folder picked outside `graphics`; duplicates (including
+    /// differently-cased spellings of the same path) are ignored.
+    pub fn remember_external_dir(&mut self, city: bool, dir: &Path) {
+        let list = if city {
+            &mut self.external_city_dirs
+        } else {
+            &mut self.external_stadium_dirs
+        };
+        let key = dir.to_string_lossy().to_ascii_lowercase();
+        if !list
+            .iter()
+            .any(|path| path.to_string_lossy().to_ascii_lowercase() == key)
+        {
+            list.push(dir.to_path_buf());
+        }
     }
 }
 

@@ -55,3 +55,54 @@
   -unity-font-style: bold;
   color: var(--hollyman-secondary);
 }
+
+/* ---------------------------------------------------------------------------
+   Match lineup player picture.
+   REA of the ASF skin: ASF does not inject a face at all. FM27's own
+   LineupTacticPosition already ships a PersonPicture whose BindingRemapper
+   maps `person -> player.Person` (and it declares the PersonPicture using).
+   ASF only gives that native element explicit absolute geometry in its inline
+   stylesheet: the photo is taken out of the flow, centred horizontally, and
+   sized independently of the details row. This mirrors that technique at the
+   size of Hollyman's lineup card. Scoped to the lineup layout; no FM class is
+   touched globally.
+   --------------------------------------------------------------------------- */
+.prematch-lineup-tactics-position-layout .team-lineup-sitv-item-player-picture {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 44px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 48px;
+  max-width: 44px;
+  max-height: 48px;
+  margin-left: -22px;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  padding: 0;
+  align-items: flex-start;
+  justify-content: center;
+  picking-mode: ignore;
+}
+
+/* The instantiated TemplateContainer chain must fill the sized picture slot,
+   otherwise the portrait inside is laid out at its unstyled (zero) size. */
+.prematch-lineup-tactics-position-layout .team-lineup-sitv-item-player-picture > *,
+.prematch-lineup-tactics-position-layout .team-lineup-sitv-item-player-picture > * > TemplateContainer {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The portrait SIImage is driven by the template's person-portrait binding
+   variables (person.UniqueId + newgen appearance). Give it the whole slot and
+   crop instead of letter-boxing. */
+.prematch-lineup-tactics-position-layout .team-lineup-sitv-item-player-picture #PersonImage {
+  width: 100%;
+  height: 100%;
+  -unity-background-scale-mode: scale-and-crop;
+  display: flex;
+}

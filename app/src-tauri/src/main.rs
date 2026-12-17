@@ -581,6 +581,33 @@ async fn graphics_overview() -> UiResult<GraphicsOverview> {
 }
 
 #[tauri::command]
+async fn graphics_layout() -> UiResult<hollyman_core::graphics_packs::LayoutReport> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(graphics_packs::layout(&ctx))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn fix_graphics_layout() -> UiResult<hollyman_core::graphics_packs::LayoutReport> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        graphics_packs::fix_layout(&ctx).map_err(Into::into)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn graphics_diagnostics() -> UiResult<String> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(graphics_packs::diagnostics_text(&ctx))
+    })
+    .await
+}
+
+#[tauri::command]
 async fn auto_configure_graphics(
     app: AppHandle,
     shared: tauri::State<'_, Arc<Shared>>,
@@ -924,6 +951,9 @@ fn main() {
             undo_stadiums,
             open_stadium_folder,
             graphics_overview,
+            graphics_layout,
+            fix_graphics_layout,
+            graphics_diagnostics,
             auto_configure_graphics,
             install_graphics_pack,
             setup_graphics_folder,

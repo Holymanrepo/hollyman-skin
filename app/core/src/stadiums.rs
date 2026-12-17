@@ -108,6 +108,9 @@ pub struct StadiumFolder {
     pub images: usize,
     /// Number of club -> stadium FEA TV mappings generated or ready.
     pub mapped_clubs: usize,
+    /// Images whose name/config entry no FM27 id could be read from.
+    #[serde(default)]
+    pub unmapped: usize,
     /// True when this app wrote/modified `config.xml` and can restore it.
     pub can_undo: bool,
     /// True for `graphics/Stadium`.
@@ -178,17 +181,38 @@ fn collect_images(root: &Path, dir: &Path, depth: usize, out: &mut Vec<(String, 
     }
 }
 
-/// Extract `(from, to)` pairs from an FM `config.xml` using lightweight attribute scanning.
+/// Reads a `config.xml` as text without failing on a UTF-8 BOM or on legacy
+/// (Windows-1252) bytes that some community packs still ship.
+pub(crate) fn read_config_text(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(&bytes);
+    Some(String::from_utf8_lossy(bytes).into_owned())
+}
+
+/// True when a `config.xml` contains `needle` (case-insensitive). Used to tell
+/// a live central link folder from one that was paused for a single pack.
+fn config_maps(cfg: &Path, needle: &str) -> bool {
+    read_config_text(cfg)
+        .map(|text| text.to_ascii_lowercase().contains(needle))
+        .unwrap_or(false)
+}
+
+/// Extract `(from, to)` pairs from an FM `config.xml`. Records are found as
+/// whole `<record ...>` tags, so attributes split over several lines still
+/// parse (the old line-by-line reader dropped those).
 fn parse_config_records(xml: &str) -> Vec<(String, String)> {
     let mut records = Vec::new();
-    for line in xml.lines() {
-        let trimmed = line.trim();
-        if !trimmed.contains("<record") || !trimmed.contains("from=") || !trimmed.contains("to=") {
-            continue;
-        }
-        if let (Some(from), Some(to)) = (extract_attr(trimmed, "from"), extract_attr(trimmed, "to")) {
+    let mut rest = xml;
+    while let Some(start) = rest.find("<record") {
+        let tag = &rest[start..];
+        let Some(end) = tag.find('>') else {
+            break;
+        };
+        let tag = &tag[..end];
+        if let (Some(from), Some(to)) = (extract_attr(tag, "from"), extract_attr(tag, "to")) {
             records.push((from, to));
         }
+        rest = &rest[start + end..];
     }
     records
 }
@@ -206,6 +230,52 @@ fn xml_escape(s: &str) -> String {
         .replace('"', "&quot;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+/// Resolves a `config.xml` `from=` path against the extensionless image map.
+/// FM configs usually keep the file extension (`1234.jpg`) while the map is
+/// keyed by the stem (`1234`), which silently dropped every such record.
+pub(crate) fn lookup_key<V: Clone>(map: &HashMap<String, V>, from: &str) -> Option<V> {
+    let normalized = from.replace('\\', "/").to_ascii_lowercase();
+    if let Some(hit) = map.get(&normalized) {
+        return Some(hit.clone());
+    }
+    let mut stem = Path::new(&normalized).to_path_buf();
+    stem.set_extension("");
+    map.get(&stem.to_string_lossy().replace('\\', "/")).cloned()
+}
+
+pub(crate) fn lookup_image(map: &HashMap<String, String>, from: &str) -> Option<String> {
+    lookup_key(map, from)
+}
+
+/// Longest run of ASCII digits in a stem, used when the filename is not just
+/// an id (`1234_1`, `stadium 1234 extra`, `1234-alt`). Returns `None` when the
+/// longest run is shorter than three digits, so `v2` or `1` never match.
+pub(crate) fn numeric_id(stem: &str) -> Option<u32> {
+    let mut best = "";
+    let mut current = 0usize;
+    let bytes = stem.as_bytes();
+    let mut start = 0usize;
+    while current <= bytes.len() {
+        if current < bytes.len() && bytes[current].is_ascii_digit() {
+            current += 1;
+            continue;
+        }
+        if current > start {
+            let run = &stem[start..current];
+            if run.len() > best.len() {
+                best = run;
+            }
+        }
+        current += 1;
+        start = current;
+    }
+    if best.len() >= 3 {
+        best.parse().ok()
+    } else {
+        None
+    }
 }
 
 /// Extract numeric ID from FM graphics target paths like
@@ -250,16 +320,18 @@ fn plan_folder(folder: &Path) -> PlanResult {
     // Build lookup of available relative stems (lowercased -> exact case)
     let mut by_lower_rel: HashMap<String, String> = HashMap::with_capacity(images.len());
     for (rel, _) in &images {
-        by_lower_rel.insert(rel.to_ascii_lowercase(), rel.clone());
+        // A stadium can ship the same stem as .png and .jpg; keep the first in
+        // sorted order so the generated config is deterministic.
+        by_lower_rel.entry(rel.to_ascii_lowercase()).or_insert_with(|| rel.clone());
     }
 
     // Read original config.xml (prefer backup if we previously wrote config.xml)
     let bak_path = folder.join(CONFIG_BACKUP);
     let cfg_path = folder.join(CONFIG);
     let source_xml = if bak_path.is_file() {
-        fs::read_to_string(&bak_path).ok()
+        read_config_text(&bak_path)
     } else if cfg_path.is_file() {
-        let content = fs::read_to_string(&cfg_path).ok();
+        let content = read_config_text(&cfg_path);
         match content {
             Some(c) if !c.contains(MARKER) => Some(c),
             _ => None,
@@ -270,6 +342,10 @@ fn plan_folder(folder: &Path) -> PlanResult {
 
     let mut club_maps: BTreeMap<u32, String> = BTreeMap::new();
     let mut preserved_records: Vec<(String, String)> = Vec::new();
+    // Images whose name/config entry was understood, even when another image
+    // already won their club. Without this, every duplicate photo for the same
+    // stadium looked like an unrecognised filename.
+    let mut recognized: std::collections::HashSet<String> = std::collections::HashSet::new();
 
     // 1. Parse original config.xml records (handles Sortitoutsi Backgrounds Megapack & custom configs!)
     if let Some(xml) = &source_xml {
@@ -280,7 +356,8 @@ fn plan_folder(folder: &Path) -> PlanResult {
                 continue;
             }
             preserved_records.push((from.clone(), to.clone()));
-            if let Some(actual_rel) = by_lower_rel.get(&norm_from.to_ascii_lowercase()) {
+            if let Some(actual_rel) = lookup_image(&by_lower_rel, &norm_from) {
+                recognized.insert(actual_rel.clone());
                 if let Some((kind, id)) = parse_target_id(&to) {
                     match kind {
                         "club" => {
@@ -333,13 +410,14 @@ fn plan_folder(folder: &Path) -> PlanResult {
     let mut nested_cfgs = Vec::new();
     collect_nested_configs(folder, folder, 1, &mut nested_cfgs);
     for (prefix, cfg_file) in nested_cfgs {
-        if let Ok(xml) = fs::read_to_string(&cfg_file) {
+        if let Some(xml) = read_config_text(&cfg_file) {
             for (from, to) in parse_config_records(&xml) {
                 if to.to_ascii_lowercase().ends_with("/kits/hmstadium") {
                     continue;
                 }
                 let joined = format!("{prefix}/{}", from.replace('\\', "/"));
-                if let Some(actual_rel) = by_lower_rel.get(&joined.to_ascii_lowercase()) {
+                if let Some(actual_rel) = lookup_image(&by_lower_rel, &joined) {
+                    recognized.insert(actual_rel.clone());
                     if let Some((kind, id)) = parse_target_id(&to) {
                         match kind {
                             "club" => {
@@ -391,23 +469,24 @@ fn plan_folder(folder: &Path) -> PlanResult {
             .and_then(|s| s.to_str())
             .unwrap_or_default()
             .to_ascii_lowercase();
+        let mut parsed = false;
         if let Some(sid_str) = stem.strip_prefix("stadium_") {
-            if let Ok(num_id) = sid_str.parse::<u32>() {
+            if let Some(num_id) = sid_str.parse::<u32>().ok().or_else(|| numeric_id(sid_str)) {
+                parsed = true;
                 if let Some(clubs) = db.stad_to_clubs.get(&num_id) {
                     for &c_uid in clubs {
                         club_maps.entry(c_uid).or_insert_with(|| rel.clone());
                     }
-                } else if db.all_clubs.binary_search(&num_id).is_ok() {
-                    // Packs are not consistent about the number after
-                    // `stadium_`: some ship the stadium id, some the id of the
-                    // club that plays there. Without this branch the second
-                    // kind was dropped without a word, which is how a
-                    // 4825-image pack ended up matching only 80 clubs.
+                } else {
+                    // New clubs (or ids missing from our table) still get a
+                    // record: an unknown team id is ignored by FM27, while
+                    // dropping the image made it look unmatchable forever.
                     club_maps.entry(num_id).or_insert_with(|| rel.clone());
                 }
             }
         } else if let Some(num_str) = stem.strip_prefix("hmstad_").filter(|s| !s.is_empty()) {
-            if let Ok(num_id) = num_str.parse::<u32>() {
+            if let Some(num_id) = num_str.parse::<u32>().ok().or_else(|| numeric_id(num_str)) {
+                parsed = true;
                 map_numeric_image(db, &mut club_maps, rel, num_id);
             }
         } else if let Ok(num_id) = stem.parse::<u32>() {
@@ -415,15 +494,22 @@ fn plan_folder(folder: &Path) -> PlanResult {
             // If parent path explicitly says "club" or "team", treat as Club UID;
             // otherwise if it exists as a stadium UID in FM27 DB, translate via stad_to_clubs,
             // else fall back to Club UID.
+            parsed = true;
             map_numeric_image(db, &mut club_maps, rel, num_id);
+        } else if let Some(num_id) = numeric_id(&stem) {
+            // `1234_1`, `stadium 1234 extra`, `1234-alt`: packs are not
+            // consistent with separators, so take the longest numeric run.
+            parsed = true;
+            map_numeric_image(db, &mut club_maps, rel, num_id);
+        }
+        if parsed {
+            recognized.insert(rel.clone());
         }
     }
 
-    // How many files on disk produced no club at all. Reported so a pack whose
-    // naming scheme we do not recognise shows up as a number instead of as a
-    // config.xml that quietly covers a fraction of the folder.
-    let used_rels: std::collections::HashSet<&String> = club_maps.values().collect();
-    let unmapped = images.len().saturating_sub(used_rels.len());
+    // How many files on disk could not be tied to any FM27 id. Duplicates that
+    // lost their club to another image are NOT counted: they were understood.
+    let unmapped = images.len().saturating_sub(recognized.len());
 
     PlanResult {
         images: images.len(),
@@ -445,6 +531,7 @@ pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
             state: StadiumState::Missing,
             images: 0,
             mapped_clubs: 0,
+            unmapped: 0,
             can_undo: false,
             is_default,
         };
@@ -453,14 +540,27 @@ pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
     let plan = plan_folder(folder);
     let cfg_path = folder.join(CONFIG);
     let bak_path = folder.join(CONFIG_BACKUP);
-    let cfg_text = fs::read_to_string(&cfg_path).unwrap_or_default();
+    let cfg_bytes = fs::read(&cfg_path).unwrap_or_default();
+    let cfg_has_bom = cfg_bytes.starts_with(&[0xEF, 0xBB, 0xBF]);
+    let cfg_text = String::from_utf8_lossy(
+        cfg_bytes
+            .strip_prefix(&[0xEF, 0xBB, 0xBF])
+            .unwrap_or(&cfg_bytes),
+    )
+    .into_owned();
     let has_hmstadium = cfg_text.contains("/kits/hmstadium");
     let has_marker = cfg_text.contains(MARKER);
     let can_undo = bak_path.is_file() || has_marker;
+    // FM's resource manager rejects a config it cannot parse and then every
+    // photo in the pack silently disappears. A UTF-8 BOM or a missing record
+    // root is the common form of that, so such a folder is re-configured
+    // instead of being reported Ready.
+    let cfg_unreadable =
+        has_hmstadium && (cfg_has_bom || !cfg_text.contains("<record"));
 
     let state = if plan.images == 0 || plan.club_maps.is_empty() {
         StadiumState::Empty
-    } else if has_hmstadium {
+    } else if has_hmstadium && !cfg_unreadable {
         // Count only the real mappings we wrote. The fallback records cover
         // every club in the database, so counting them too made the total
         // permanently larger than the plan and every folder looked Ready
@@ -502,6 +602,7 @@ pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
         state,
         images: plan.images,
         mapped_clubs: plan.club_maps.len(),
+        unmapped: plan.unmapped,
         can_undo,
         is_default,
     }
@@ -510,22 +611,383 @@ pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
 /// True when any discovered stadium pack folder under `<user_dir>/graphics` is
 /// configured and ready. Read from disk rather than from the stylesheet the
 /// app itself writes, so the toggle can always come back on.
-pub fn any_ready(user_dir: &Path) -> bool {
-    discover_candidate_dirs(user_dir)
+pub fn any_ready(user_dir: &Path, external_dirs: &[PathBuf]) -> bool {
+    discover_candidate_dirs_with(user_dir, external_dirs)
         .into_iter()
         .filter(|(cand, _)| cand.is_dir())
         .any(|(cand, is_default)| inspect(&cand, is_default).state == StadiumState::Ready)
 }
 
+/// True when a folder (or one of its first subfolders) has a `config.xml`
+/// that maps stadium backgrounds. Packs are named inconsistently, so content
+/// decides, not the folder name. Reads at most 4 MiB per config.
+fn folder_maps_stadiums(dir: &Path) -> bool {
+    fn has_mapping(cfg: &Path) -> bool {
+        let Ok(file) = fs::File::open(cfg) else {
+            return false;
+        };
+        let mut reader = std::io::Read::take(file, 4 * 1024 * 1024);
+        let mut buf = Vec::new();
+        if std::io::Read::read_to_end(&mut reader, &mut buf).is_err() {
+            return false;
+        }
+        let text = String::from_utf8_lossy(&buf).to_ascii_lowercase();
+        text.contains("pictures/stadium/") || text.contains("pictures\\stadium\\")
+    }
+    let mut stack = vec![(dir.to_path_buf(), 0usize)];
+    while let Some((d, depth)) = stack.pop() {
+        if has_mapping(&d.join(CONFIG)) {
+            return true;
+        }
+        if depth < 2 {
+            if let Ok(entries) = fs::read_dir(&d) {
+                for entry in entries.flatten() {
+                    if entry.file_type().map(|t| t.is_dir()).unwrap_or(false)
+                        && !entry.file_name().to_string_lossy().starts_with('.')
+                    {
+                        stack.push((entry.path(), depth + 1));
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Central folder that owns the club photo slot: images from every pack are
+/// hard-linked (or copied when linking is impossible) as `team/<club>.<ext>`
+/// and one config maps them to the game's picture slot.
+pub const LINKS_DIR: &str = "Hollyman Stadium Links";
+const LINKS_MANIFEST: &str = "links.tsv";
+const LINKS_MARKER: &str = "Written by Hollyman Skin Companion (Stadium Links)";
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkFarmReport {
+    pub dir: PathBuf,
+    pub clubs: usize,
+    pub linked: usize,
+    pub copied: usize,
+    pub removed: usize,
+    pub moved_aside: usize,
+}
+
+/// Writes or refreshes a central link farm.
+///
+/// `sources` maps club id -> image file. Each image becomes `team/<club>.<ext>`
+/// (hard link, or a copy when linking is not possible), and one `config.xml`
+/// maps it to `target` (`{club}` is replaced). A small manifest remembers which
+/// source each link came from, so changing packs replaces only what changed.
+/// Files no longer needed are removed when they are our own link; anything else
+/// is moved next to `graphics` instead of being deleted.
+pub(crate) fn write_link_farm(
+    user_dir: &Path,
+    dir_name: &str,
+    stem_prefix: &str,
+    marker: &str,
+    target: &str,
+    sources: &BTreeMap<u32, PathBuf>,
+    fallback: Option<&[u8]>,
+) -> Result<LinkFarmReport> {
+    let graphics = user_dir.join("graphics");
+    let farm = graphics.join(dir_name);
+    let team = farm.join("team");
+    fs::create_dir_all(&team).ctx(|| format!("Could not create {}", team.display()))?;
+    let aside = user_dir.join("Hollyman Links (moved aside)").join(dir_name);
+    let manifest_path = farm.join(LINKS_MANIFEST);
+
+    let mut previous: BTreeMap<u32, String> = BTreeMap::new();
+    if let Ok(text) = fs::read_to_string(&manifest_path) {
+        for line in text.lines() {
+            if let Some((id, path)) = line.split_once('\t') {
+                if let Ok(id) = id.parse::<u32>() {
+                    previous.insert(id, path.to_string());
+                }
+            }
+        }
+    }
+
+    // FM27 indexes graphics by filename stem, so `1870.jpg` in this folder
+    // clashes with `1870.jpg` in the city link folder and `1870.png` in a logo
+    // pack; the app's own pack setup renames bare ids to `hmstad_`/`hmcity_`
+    // for exactly this reason. Legacy unprefixed files are still recognised so
+    // they are replaced (or moved aside) instead of being left behind.
+    fn club_of(name: &str, stem_prefix: &str) -> Option<u32> {
+        let rest = name.strip_prefix(stem_prefix).unwrap_or(name);
+        let stem = rest.split('.').next()?;
+        if !stem.is_empty() && stem.chars().all(|c| c.is_ascii_digit()) {
+            stem.parse().ok()
+        } else {
+            None
+        }
+    }
+
+    // A link already holds the pixels. When its source pack was moved or
+    // deleted, adopt the link as its own source instead of moving the only
+    // copy aside (the photo keeps working).
+    let mut effective: BTreeMap<u32, PathBuf> = sources.clone();
+    if let Ok(entries) = fs::read_dir(&team) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            let Some(club) = club_of(&entry.file_name().to_string_lossy(), stem_prefix) else {
+                continue;
+            };
+            if !effective.contains_key(&club) && previous.contains_key(&club) {
+                effective.insert(club, path);
+            }
+        }
+    }
+
+    let mut wanted: BTreeMap<String, (u32, PathBuf)> = BTreeMap::new();
+    for (club, src) in &effective {
+        let ext = src
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase())
+            .filter(|e| !e.is_empty())
+            .unwrap_or_else(|| "jpg".into());
+        wanted.insert(format!("{stem_prefix}{club}.{ext}"), (*club, src.clone()));
+    }
+
+    let mut removed = 0usize;
+    let mut moved_aside = 0usize;
+    if let Ok(entries) = fs::read_dir(&team) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let keep = wanted.get(&name).is_some_and(|(club, src)| {
+                previous
+                    .get(club)
+                    .is_some_and(|p| *p == src.to_string_lossy())
+                    || src == &path
+            });
+            if keep {
+                continue;
+            }
+            let club = club_of(&name, stem_prefix);
+            match club {
+                // The club still has a real source: this file will be recreated.
+                Some(c) if effective.contains_key(&c) => {
+                    if fs::remove_file(&path).is_ok() {
+                        removed += 1;
+                    }
+                }
+                // Our old link whose source pack is gone: keep the only copy.
+                Some(c) if previous.contains_key(&c) => {
+                    let _ = fs::create_dir_all(&aside);
+                    if fs::rename(&path, aside.join(&name)).is_ok() {
+                        moved_aside += 1;
+                    }
+                }
+                // Anything else was not made by us; never touch it.
+                _ => {}
+            }
+        }
+    }
+
+    let mut linked = 0usize;
+    let mut copied = 0usize;
+    for (name, (_, src)) in &wanted {
+        let dst = team.join(name);
+        if dst.exists() {
+            continue;
+        }
+        if fs::hard_link(src, &dst).is_ok() {
+            linked += 1;
+        } else {
+            fs::copy(src, &dst).ctx(|| format!("Could not copy {} to {}", src.display(), dst.display()))?;
+            copied += 1;
+        }
+    }
+
+    if fallback.is_some() {
+        let _ = util::write_atomic(&farm.join(FALLBACK_FILE), fallback.unwrap_or_default());
+    }
+
+    let mut xml = String::new();
+    xml.push_str("<record>\n  <boolean id=\"preload\" value=\"false\"/>\n  <boolean id=\"amap\" value=\"false\"/>\n");
+    xml.push_str(&format!("  <!-- {marker} -->\n  <list id=\"maps\">\n"));
+    for (name, (club, _)) in &wanted {
+        let stem = name.rsplit_once('.').map(|(s, _)| s).unwrap_or(name);
+        xml.push_str(&format!(
+            "    <record from=\"team/{stem}\" to=\"{}\"/>\n",
+            target.replace("{club}", &club.to_string())
+        ));
+    }
+    if fallback.is_some() {
+        for club in all_club_uids() {
+            if !effective.contains_key(&club) {
+                xml.push_str(&format!(
+                    "    <record from=\"{FALLBACK_STEM}\" to=\"{}\"/>\n",
+                    target.replace("{club}", &club.to_string())
+                ));
+            }
+        }
+    }
+    xml.push_str("  </list>\n</record>\n");
+    let cfg_path = farm.join(CONFIG);
+    if fs::read_to_string(&cfg_path).ok().as_deref() != Some(xml.as_str()) {
+        util::write_atomic(&cfg_path, xml.as_bytes())?;
+    }
+
+    let manifest_text: String = effective
+        .iter()
+        .map(|(club, src)| format!("{club}\t{}\n", src.display()))
+        .collect();
+    if fs::read_to_string(&manifest_path).ok().as_deref() != Some(manifest_text.as_str()) {
+        util::write_atomic(&manifest_path, manifest_text.as_bytes())?;
+    }
+
+    Ok(LinkFarmReport {
+        dir: farm,
+        clubs: effective.len(),
+        linked,
+        copied,
+        removed,
+        moved_aside,
+    })
+}
+
+/// Empties a central link folder's `config.xml` (backed up once) so one real
+/// pack can own the picture slot without a second config mapping it. The
+/// `team/` files are kept: they are hard links, and a later multi-pack run
+/// adopts them as sources again instead of moving the only copy aside.
+pub(crate) fn retire_link_farm(farm: &Path, marker: &str) -> Result<()> {
+    let cfg = farm.join(CONFIG);
+    if !cfg.is_file() {
+        return Ok(());
+    }
+    let text = read_config_text(&cfg).unwrap_or_default();
+    if !text.to_ascii_lowercase().contains("/kits/hm") {
+        return Ok(());
+    }
+    let bak = farm.join(CONFIG_BACKUP);
+    if !bak.is_file() {
+        let _ = fs::copy(&cfg, &bak);
+    }
+    let xml = format!(
+        "<record>\n  <boolean id=\"preload\" value=\"false\"/>\n  <boolean id=\"amap\" value=\"false\"/>\n  <!-- {marker} -->\n  <list id=\"maps\">\n  </list>\n</record>\n"
+    );
+    util::write_atomic(&cfg, xml.as_bytes())
+}
+
+/// Rebuilds the stadium link farm from every detected pack, merging their
+/// coverage into one deterministic owner.
+///
+/// When exactly one pack lives inside `graphics` and no external folder was
+/// chosen, the central folder is paused and that pack's own `config.xml` owns
+/// the picture slot. This keeps the setup copy-free and avoids two configs
+/// mapping the same club. Several packs (or any external folder) still get the
+/// merged link folder, because only it can resolve their conflicts.
+pub fn refresh_stadium_links(
+    ctx: &Context<'_>,
+    user_dir: &Path,
+    external_dirs: &[PathBuf],
+) -> Result<LinkFarmReport> {
+    let farm = user_dir.join("graphics").join(LINKS_DIR);
+    let mut packs = collect_candidates(user_dir, external_dirs);
+    packs.retain(|(pack, _)| !overlaps(pack, &farm));
+
+    // Single pack, inside graphics, nothing external: use its own config.xml.
+    if external_dirs.is_empty() && packs.len() == 1 {
+        let (pack, info) = &packs[0];
+        if pack.starts_with(user_dir.join("graphics"))
+            && info.mapped_clubs > 0
+            && matches!(info.state, StadiumState::Ready | StadiumState::NeedsSetup)
+        {
+            let clubs = if info.state == StadiumState::NeedsSetup {
+                setup(ctx, pack)?.mapped_clubs
+            } else {
+                info.mapped_clubs
+            };
+            retire_link_farm(&farm, LINKS_MARKER)?;
+            ctx.log(format!(
+                "One stadium pack only: {} supplies club photos directly; the central link folder is paused",
+                pack.display()
+            ));
+            return Ok(LinkFarmReport {
+                dir: farm,
+                clubs,
+                linked: 0,
+                copied: 0,
+                removed: 0,
+                moved_aside: 0,
+            });
+        }
+    }
+
+    // Best pack first: a club shared by two packs always takes the better one.
+    packs.sort_by_key(|(pack, info)| {
+        (
+            info.mapped_clubs,
+            info.images,
+            u8::from(info.state == StadiumState::Ready),
+            u8::from(info.is_default),
+            pack.to_string_lossy().to_ascii_lowercase(),
+        )
+    });
+    let mut sources: BTreeMap<u32, PathBuf> = BTreeMap::new();
+    for (pack, _) in packs {
+        let mut images = Vec::new();
+        collect_images(&pack, &pack, 0, &mut images);
+        let by_path: HashMap<String, PathBuf> = images
+            .into_iter()
+            .map(|(rel, path)| (rel.to_ascii_lowercase(), path))
+            .collect();
+        for (club, rel) in plan_folder(&pack).club_maps {
+            if sources.contains_key(&club) {
+                continue;
+            }
+            if let Some(path) = by_path.get(&rel.to_ascii_lowercase()) {
+                sources.insert(club, path.clone());
+            }
+        }
+    }
+    let report = write_link_farm(
+        user_dir,
+        LINKS_DIR,
+        "hmstad_",
+        LINKS_MARKER,
+        "graphics/pictures/team/{club}/kits/hmstadium",
+        &sources,
+        Some(FALLBACK_STADIUM_JPG),
+    )?;
+    ctx.log(format!(
+        "Stadium links: {} club(s) from all packs, {} linked, {} copied, {} stale removed, {} moved aside",
+        report.clubs, report.linked, report.copied, report.removed, report.moved_aside
+    ));
+    Ok(report)
+}
+
 /// Collect candidate stadium pack folders inside `<user_dir>/graphics`.
+#[allow(dead_code)] // test helper; the app always passes external folders explicitly
 fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
+    discover_candidate_dirs_with(user_dir, &[])
+}
+
+/// Same as [`discover_candidate_dirs`], plus pack folders the user picked
+/// outside `graphics`. They stay in place and are read through their
+/// `config.xml`; only their mapped photos are linked into the central folder.
+fn discover_candidate_dirs_with(user_dir: &Path, external_dirs: &[PathBuf]) -> Vec<(PathBuf, bool)> {
     let default = default_dir(user_dir);
     let graphics = user_dir.join("graphics");
+    let farm = graphics.join(LINKS_DIR);
+    // A paused farm (its config no longer maps hmstadium) must not compete
+    // with the one real pack: its team/ files would still look like a huge
+    // pack and steal ownership back.
+    let farm_active = config_maps(&farm.join(CONFIG), "/kits/hmstadium");
     let mut out: Vec<(PathBuf, bool)> = Vec::new();
     if default.is_dir() {
         out.push((default, true));
     }
     for fixed in [
+        farm.clone(),
         graphics.join("stadiums"),
         graphics.join("backgrounds").join("stadiums"),
         graphics.join("backgrounds").join("clubs"),
@@ -534,6 +996,9 @@ fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
         graphics.join("pictures").join("backgrounds"),
     ] {
         if fixed.is_dir() {
+            if fixed == farm && !farm_active {
+                continue;
+            }
             out.push((fixed, false));
         }
     }
@@ -541,6 +1006,9 @@ fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
     if let Ok(entries) = fs::read_dir(&graphics) {
         for entry in entries.flatten() {
             if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                continue;
+            }
+            if entry.path() == farm && !farm_active {
                 continue;
             }
             let lower = entry.file_name().to_string_lossy().to_ascii_lowercase();
@@ -553,8 +1021,24 @@ fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
                 continue;
             }
             if lower.contains("stad") || lower.contains("stadyum") {
+                if !out.iter().any(|(p, _)| p == &entry.path()) {
+                    out.push((entry.path(), false));
+                }
+            } else if folder_maps_stadiums(&entry.path())
+                && !out.iter().any(|(p, _)| p == &entry.path())
+            {
+                // Named "Megapack", "Backgrounds 2026", ... but its config maps
+                // stadium pictures: still a stadium pack.
                 out.push((entry.path(), false));
             }
+        }
+    }
+    // Packs picked outside `graphics` are used in place. They are appended
+    // last so an in-graphics copy of the same pack keeps winning the owner
+    // vote; `collect_candidates` then drops the overlapping duplicate.
+    for dir in external_dirs {
+        if dir.is_dir() && !out.iter().any(|(p, _)| p == dir) {
+            out.push((dir.clone(), false));
         }
     }
     out
@@ -619,7 +1103,22 @@ fn pick_owner(candidates: &[(PathBuf, StadiumFolder)]) -> Option<usize> {
         .iter()
         .enumerate()
         .filter(|(_, (_, info))| !matches!(info.state, StadiumState::Empty | StadiumState::Missing))
-        .max_by_key(|(i, (_, info))| (rank(info), *i))
+        // The path breaks ties, so the owner does not flip with the order the
+        // file system happens to return folders in. The link farm wins a tie:
+        // it already holds the best image of every pack.
+        .max_by_key(|(i, (path, info))| {
+            let (mapped, images, ready, default) = rank(info);
+            let is_links = path.file_name().is_some_and(|n| n == LINKS_DIR);
+            (
+                mapped,
+                u8::from(is_links),
+                images,
+                ready,
+                default,
+                path.to_string_lossy().to_ascii_lowercase(),
+                *i,
+            )
+        })
         .map(|(i, _)| i)
 }
 
@@ -632,7 +1131,7 @@ fn pick_owner(candidates: &[(PathBuf, StadiumFolder)]) -> Option<usize> {
 /// picked whichever folder it read last, and the photo on screen belonged to a
 /// different club — reported as "the images do not match".
 pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) -> usize {
-    let candidates = collect_candidates(user_dir);
+    let candidates = collect_candidates(user_dir, &[]);
     let Some(owner_idx) = pick_owner(&candidates) else {
         return 0;
     };
@@ -649,10 +1148,11 @@ pub fn enforce_single_owner(ctx: &Context<'_>, user_dir: &Path) -> usize {
         return 0;
     }
     let mut cleaned_configs = 0usize;
+    let farm_cfg = user_dir.join("graphics").join(LINKS_DIR).join(CONFIG);
     let mut configs = Vec::new();
     collect_all_configs(&user_dir.join("graphics"), 0, &mut configs);
     for cfg in configs {
-        if overlaps(&cfg, &owner_cfg) {
+        if overlaps(&cfg, &owner_cfg) || overlaps(&cfg, &farm_cfg) {
             continue;
         }
         let Ok(text) = fs::read_to_string(&cfg) else {
@@ -707,10 +1207,10 @@ fn count_real_hmstadium(text: &str) -> usize {
 }
 
 /// Candidate stadium packs, overlapping paths merged, each inspected once.
-fn collect_candidates(user_dir: &Path) -> Vec<(PathBuf, StadiumFolder)> {
+fn collect_candidates(user_dir: &Path, external_dirs: &[PathBuf]) -> Vec<(PathBuf, StadiumFolder)> {
     let mut out: Vec<(PathBuf, StadiumFolder)> = Vec::new();
     let mut seen: Vec<PathBuf> = Vec::new();
-    for (cand, is_default) in discover_candidate_dirs(user_dir) {
+    for (cand, is_default) in discover_candidate_dirs_with(user_dir, external_dirs) {
         if !cand.is_dir() || seen.iter().any(|s| overlaps(s, &cand)) {
             continue;
         }
@@ -733,7 +1233,8 @@ pub fn status(ctx: &Context<'_>) -> StadiumStatus {
         };
     };
     let default = default_dir(&user_dir);
-    let mut candidates = collect_candidates(&user_dir);
+    let external = state.external_dirs(false);
+    let mut candidates = collect_candidates(&user_dir, &external);
 
     // Report every pack except the configured owner as superseded, so the hub
     // stops asking to set up packs that would only overwrite each other.
@@ -831,7 +1332,7 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
     let cfg_path = folder.join(CONFIG);
     let bak_path = folder.join(CONFIG_BACKUP);
     if cfg_path.is_file() && !bak_path.is_file() {
-        let existing = fs::read_to_string(&cfg_path).unwrap_or_default();
+        let existing = read_config_text(&cfg_path).unwrap_or_default();
         if !existing.contains(MARKER) {
             fs::copy(&cfg_path, &bak_path)
                 .ctx(|| format!("Could not back up {}", cfg_path.display()))?;
@@ -991,7 +1492,7 @@ pub fn auto_configure_and_sync_skin(
     // behaviour — made them all write `graphics/pictures/team/<id>/kits/hmstadium`
     // for the same clubs, and FM27 then showed the photo of whichever folder it
     // happened to read last, so the stadium belonged to the wrong club.
-    let candidates = collect_candidates(user_dir);
+    let candidates = collect_candidates(user_dir, &state.external_dirs(false));
     let mut any_ready = false;
     if let Some(owner_idx) = pick_owner(&candidates) {
         let (cand, info) = &candidates[owner_idx];
@@ -1005,6 +1506,9 @@ pub fn auto_configure_and_sync_skin(
         } else if info.state == StadiumState::Ready {
             any_ready = true;
         }
+    }
+    if let Err(error) = refresh_stadium_links(ctx, user_dir, &state.external_dirs(false)) {
+        ctx.log(format!("Could not build the stadium link folder: {error}"));
     }
     enforce_single_owner(ctx, user_dir);
     // The city flag must come from the folder this run was given, not from
@@ -1035,6 +1539,162 @@ mod tests {
     fn test_ctx(tmp: &Path) -> Context<'static> {
         static REPORTER: NullReporter = NullReporter;
         Context::new(AppDirs::at(tmp.join("app")), Platform::Win, "2.0.0", &REPORTER)
+    }
+
+    #[test]
+    fn numeric_id_takes_the_longest_digit_run() {
+        assert_eq!(numeric_id("1234_1"), Some(1234));
+        assert_eq!(numeric_id("stadium 12345 extra"), Some(12345));
+        assert_eq!(numeric_id("v2"), None);
+        assert_eq!(numeric_id("hmstad_1708"), Some(1708));
+    }
+
+    #[test]
+    fn config_records_with_file_extensions_match_images() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1708.jpg\" to=\"graphics/pictures/team/1708/background\"/></list></record>",
+        )
+        .unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(plan.club_maps.get(&1708).map(String::as_str), Some("1708"));
+    }
+
+    #[test]
+    fn suffixed_numeric_filenames_still_map() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("12345_1.jpg"), b"jpg").unwrap();
+        let plan = plan_folder(&folder);
+        assert!(plan.club_maps.values().any(|rel| rel == "12345_1"));
+    }
+
+    #[test]
+    fn unknown_stadium_ids_are_kept_as_club_records() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("stadium_999999999.jpg"), b"jpg").unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(
+            plan.club_maps.get(&999999999).map(String::as_str),
+            Some("stadium_999999999")
+        );
+    }
+
+    #[test]
+    fn duplicate_images_for_one_stadium_are_not_reported_unmapped() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("stadium_70023831.jpg"), b"jpg").unwrap();
+        fs::write(folder.join("stadium_70023831_alt.jpg"), b"jpg").unwrap();
+        fs::write(folder.join("team-photo.jpg"), b"jpg").unwrap();
+        let plan = plan_folder(&folder);
+        // Only the file without any id counts; the second stadium photo was
+        // understood even though the first one already covered its clubs.
+        assert_eq!(plan.unmapped, 1);
+        assert!(!plan.club_maps.is_empty());
+    }
+
+    #[test]
+    fn a_bom_config_is_not_reported_ready() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "\u{feff}<record><list id=\"maps\"><record from=\"1708\" to=\"graphics/pictures/team/1708/kits/hmstadium\"/></list></record>",
+        )
+        .unwrap();
+        assert_eq!(inspect(&folder, false).state, StadiumState::NeedsSetup);
+    }
+
+    #[test]
+    fn multiline_config_records_are_parsed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record>\n  <list id=\"maps\">\n    <record\n      from=\"1708.jpg\"\n      to=\"graphics/pictures/team/1708/background\"/>\n  </list>\n</record>\n",
+        )
+        .unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(plan.club_maps.get(&1708).map(String::as_str), Some("1708"));
+    }
+
+    #[test]
+    fn a_legacy_encoded_config_still_parses() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("1708.jpg"), b"jpg").unwrap();
+        let mut xml = b"<record><list id=\"maps\"><record from=\"1708\" to=\"graphics/pictures/team/1708/background\"/></list></record><!-- caf".to_vec();
+        xml.push(0xE9); // Windows-1252 "é", not valid UTF-8
+        xml.extend_from_slice(b" -->");
+        fs::write(folder.join("config.xml"), xml).unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(plan.club_maps.get(&1708).map(String::as_str), Some("1708"));
+    }
+
+    #[test]
+    fn a_pack_is_discovered_by_its_config_content() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let pack = user_dir.join("graphics").join("Megapack 2026");
+        fs::create_dir_all(&pack).unwrap();
+        fs::write(
+            pack.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"x\" to=\"graphics/pictures/stadium/70023831/background\"/></list></record>",
+        )
+        .unwrap();
+        let dirs = discover_candidate_dirs(&user_dir);
+        assert!(dirs.iter().any(|(path, _)| path == &pack));
+    }
+
+    #[test]
+    fn the_link_farm_merges_images_and_only_rewrites_changes() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let graphics = user_dir.join("graphics");
+        fs::create_dir_all(graphics.join("packA")).unwrap();
+        fs::create_dir_all(graphics.join("packB")).unwrap();
+        let a = graphics.join("packA").join("a.jpg");
+        let b = graphics.join("packB").join("b.png");
+        fs::write(&a, b"a").unwrap();
+        fs::write(&b, b"b").unwrap();
+
+        let mut sources = BTreeMap::new();
+        sources.insert(1708u32, a.clone());
+        sources.insert(1709u32, b.clone());
+        let target = "graphics/pictures/team/{club}/kits/hmstadium";
+        let first = write_link_farm(&user_dir, LINKS_DIR, "hmstad_", "test", target, &sources, None).unwrap();
+        assert_eq!(first.clubs, 2);
+        let cfg = fs::read_to_string(graphics.join(LINKS_DIR).join(CONFIG)).unwrap();
+        assert!(cfg.contains("graphics/pictures/team/1708/kits/hmstadium"));
+        assert!(cfg.contains("graphics/pictures/team/1709/kits/hmstadium"));
+        assert!(graphics.join(LINKS_DIR).join("team").join("hmstad_1708.jpg").is_file());
+
+        // Running again with the same sources changes nothing.
+        let second = write_link_farm(&user_dir, LINKS_DIR, "hmstad_", "test", target, &sources, None).unwrap();
+        assert_eq!((second.linked, second.copied, second.removed), (0, 0, 0));
+
+        // A vanished pack must not remove the photo: the existing link already
+        // holds the pixels and is adopted as its own source.
+        sources.remove(&1709);
+        let third = write_link_farm(&user_dir, LINKS_DIR, "hmstad_", "test", target, &sources, None).unwrap();
+        assert_eq!((third.removed, third.moved_aside), (0, 0));
+        assert_eq!(third.clubs, 2);
+        assert!(graphics.join(LINKS_DIR).join("team").join("hmstad_1709.png").is_file());
+        assert!(b.is_file(), "the original pack image must stay");
     }
 
     #[test]
@@ -1228,12 +1888,12 @@ mod tests {
     }
 
     #[test]
-    fn the_pack_covering_more_clubs_outranks_a_ready_tiny_one() {
-        let make = |state, images, mapped, is_default| StadiumFolder {
+    fn the_pack_covering_more_clubs_outranks_a_ready_tiny_one() {        let make = |state, images, mapped, is_default| StadiumFolder {
             path: PathBuf::from("C:/graphics/x"),
             state,
             images,
             mapped_clubs: mapped,
+            unmapped: 0,
             can_undo: false,
             is_default,
         };
@@ -1242,5 +1902,68 @@ mod tests {
         let tiny = make(StadiumState::Ready, 4, 4, false);
         let big = make(StadiumState::NeedsSetup, 7915, 11341, true);
         assert!(rank(&big) > rank(&tiny));
+    }
+
+    #[test]
+    fn an_external_stadium_pack_is_linked_without_copying_the_pack() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        fs::create_dir_all(user_dir.join("graphics")).unwrap();
+        // Deliberately on another folder tree, like a pack extracted to D:\.
+        let external = tmp.path().join("other-location").join("Stadium Pack");
+        fs::create_dir_all(&external).unwrap();
+        fs::write(external.join("stadium_70023831.jpg"), b"jpg").unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        let report =
+            refresh_stadium_links(&ctx, &user_dir, std::slice::from_ref(&external)).unwrap();
+        assert!(report.clubs >= 1);
+        // The chosen folder is used in place: no second copy of the pack.
+        assert!(external.join("stadium_70023831.jpg").is_file());
+        assert!(!user_dir.join("graphics").join("Stadium").exists());
+        let farm_cfg =
+            fs::read_to_string(user_dir.join("graphics").join(LINKS_DIR).join(CONFIG)).unwrap();
+        assert!(farm_cfg.contains("graphics/pictures/team/1871/kits/hmstadium"));
+    }
+
+    #[test]
+    fn a_config_path_with_backslashes_still_matches_the_image() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("sub").join("1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"sub\\1708.jpg\" to=\"graphics/pictures/team/1708/background\"/></list></record>",
+        )
+        .unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(plan.club_maps.get(&1708).map(String::as_str), Some("sub/1708"));
+    }
+
+    #[test]
+    fn one_pack_owns_the_slot_and_a_second_brings_the_link_folder_back() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let pack = user.join("graphics").join("Stadium");
+        fs::create_dir_all(&pack).unwrap();
+        fs::write(pack.join("stadium_70023831.jpg"), b"jpg").unwrap();
+
+        let ctx = test_ctx(tmp.path());
+        refresh_stadium_links(&ctx, &user, &[]).unwrap();
+        assert!(fs::read_to_string(pack.join(CONFIG))
+            .unwrap()
+            .contains("/kits/hmstadium"));
+        let farm_cfg = user.join("graphics").join(LINKS_DIR).join(CONFIG);
+        if farm_cfg.is_file() {
+            // Paused, not deleted: its team/ files stay for a later merge.
+            assert!(!fs::read_to_string(&farm_cfg).unwrap().contains("/kits/hmstadium"));
+        }
+
+        let other = user.join("graphics").join("Stadiums");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join("stadium_1188.jpg"), b"jpg").unwrap();
+        refresh_stadium_links(&ctx, &user, &[]).unwrap();
+        assert!(fs::read_to_string(&farm_cfg).unwrap().contains("/kits/hmstadium"));
     }
 }

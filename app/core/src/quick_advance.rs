@@ -888,7 +888,13 @@ mod tests {
                 bundles[2].bundle,
                 "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
             );
-            assert_eq!(bundles[2].patches.len(), 2);
+            // The global bundle carries the two calendar cards and, when the
+            // match-face experiment is enabled, the in-match position cell.
+            assert!(bundles[2].patches.len() >= 2);
+            assert!(bundles[2]
+                .patches
+                .iter()
+                .any(|p| p.asset_name == "CalendarFixtureCard_MaxRes"));
 
             let vanilla_dir = Path::new(r"D:\FM27 YEDEK\YEDEK KLASÖRÜ\StandaloneWindows64");
             for b in &bundles {

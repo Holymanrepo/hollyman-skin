@@ -401,20 +401,23 @@
   justify-content: center;
 }
 
-/* Player face in the in-match position cell, centred over the shirt. */
-.hm-match-face-remap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 32px;
-  height: 32px;
-  margin-left: -16px;
-  margin-top: -18px;
-  align-items: flex-end;
+/* Player face in the in-match position cell: a small portrait left of the name. */
+.hm-match-face {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 24px;
+  max-height: 24px;
+  flex-shrink: 0;
+  align-self: center;
   justify-content: center;
+  margin-right: 4px;
+  overflow: hidden;
+  display: flex;
 }
 
-.hm-match-face {
-  width: 32px;
-  height: 32px;
+.hm-match-face > * {
+  flex-grow: 1;
+  align-self: stretch;
 }

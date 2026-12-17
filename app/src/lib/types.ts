@@ -280,6 +280,14 @@ export interface StadiumUndoReport {
 export type PackCategory = "faces" | "kits" | "stadiums" | "cities" | "trophies";
 export type PackState = "missing" | "needsSetup" | "ready";
 
+export interface PackSource {
+  path: string;
+  mappings: number;
+  images: number;
+  unresolved: number;
+  state: string;
+}
+
 export interface PackSummary {
   category: PackCategory;
   state: PackState;
@@ -287,11 +295,33 @@ export interface PackSummary {
   itemCount: number;
   primaryPath: string | null;
   downloadUrl: string;
+  /** Every folder that contributes to this category. */
+  sources?: PackSource[];
+  /** Folders whose records were superseded by the single owner. */
+  conflicts?: number;
+  /** The central link folder, when it owns the picture slot. */
+  centralOwner?: string | null;
+  /** Images whose name/config entry no FM27 id could be read from. */
+  unresolved?: number;
+}
+
+export interface LayoutIssue {
+  id: string;
+  path: string;
+  ok: boolean;
+  fixable: boolean;
+}
+
+export interface LayoutReport {
+  graphicsDir: string | null;
+  issues: LayoutIssue[];
 }
 
 export interface GraphicsOverview {
   graphicsDir: string | null;
   packs: PackSummary[];
+  /** Folder-layout checks; older cached payloads may omit them. */
+  layout?: LayoutReport;
 }
 
 export interface AutoSetupReport {

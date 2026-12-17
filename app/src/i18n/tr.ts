@@ -12,6 +12,7 @@ const tr: Strings = {
     themes: "Temalar",
     changelog: "Değişiklikler",
     extras: "Ekstralar",
+    guide: "Rehber",
     settings: "Ayarlar",
     minimise: "Simge durumuna küçült",
     maximise: "Ekranı kapla",
@@ -283,6 +284,42 @@ const tr: Strings = {
     gfxHubIntro:
       "FM27 graphics klasörünüzdeki Yüz, 2D Forma, Stadyum, Şehir ve Kupa paketlerini otomatik tarar, her kulübe göre config.xml ayarlar ve eksik paketleri sortitoutsi.net üzerinden indirip ZIP olarak kurmanızı sağlar.",
     gfxHubAutoSetup: "Tümünü Otomatik Tara ve Ayarla",
+    gfxHubShowDetails: "Detayları göster",
+    gfxHubHideDetails: "Gizle",
+    gfxHubSources: (n: number) => `${n} kaynak klasör`,
+    gfxHubConflicts: (n: number) => `${n} çakışan paket`,
+    gfxHubUnresolved: (n: number) => `${n} çözülemeyen görsel`,
+    gfxHubCentralOwner: "Merkezî sahip",
+    gfxHubMappedItems: (n: number) => `${n} eşleşme`,
+    gfxHubMoreSources: (n: number) => `+${n} klasör daha - tam liste için Tanıyı kopyala`,
+    layoutTitle: "Klasör düzeni ve destek",
+    layoutIntro: "Grafik klasörlerinin nerede durduğunu denetler ve oyunda bir şey görünmediğinde tam tanı raporu kopyalar.",
+    layoutFix: "Düzeni düzelt",
+    copyFullDiagnostics: "Tam tanıyı kopyala",
+    helpTitle: "Sık karşılaşılan sorunlar",
+    helpDisk: "os error 112 / \"yer yok\": grafik klasörünün bulunduğu sürücüde yer açın, sonra yeniden Otomatik Tara.",
+    helpReload: "Oyunda fotoğraflar yok: FM'yi kapatın, Otomatik Tara ve Ayarla'yı çalıştırın, sonra FM Tercihler > Arayüz bölümünde skini yeniden yükleyin.",
+    helpConflicts: "Birden çok paket: yuvayı yalnız sahip sağlar; diğerleri detaylarda çakışma olarak listelenir.",
+    helpExternal:
+      "graphics dışından seçilen stadyum ve şehir klasörleri yerinde kullanılır: yolları config.xml belirler ve yalnızca eşleşen fotoğraflar merkezi klasöre bağlanır, böylece bir paket asla iki kez kopyalanmaz.",
+    gfxHubSourceStates: {
+      ready: "Hazır",
+      superseded: "Sahip tarafından devralındı",
+      needsSetup: "Kurulum gerekli",
+      missing: "Yok",
+      empty: "Boş",
+      external: "Harici klasör (yerinde kullanılır)",
+    },
+    layoutIssues: {
+      graphicsFolder: "Grafik klasörü bulundu",
+      nestedGraphics: "graphics içinde iç içe graphics klasörü var",
+      stadiumLinks: "Stadyum link klasörü düz",
+      cityLinks: "Şehir link klasörü düz",
+      stadiumLinksConfig: "Stadyum link config'i okunabilir",
+      cityLinksConfig: "Şehir link config'i okunabilir",
+    },
+    gfxHubCopyDiagnostics: "Tanıyı kopyala",
+    gfxHubDiagnosticsCopied: "Kopyalandı",
     gfxHubAutoDoneTitle: "Grafik taraması tamamlandı",
     gfxHubAutoDoneBody: (count: number) =>
       count > 0
@@ -297,6 +334,95 @@ const tr: Strings = {
       stadiums: "Stadyum Görselleri",
       cities: "Şehir Fotoğrafları",
       trophies: "Turnuva Kupaları",
+    },
+  },
+
+  guide: {
+    title: "Güncelleme ve Kullanım Kitapçığı",
+    intro: "docs/UPDATE-BOOKLET.md ile aynı kitapçık, uygulama içinde. README.md ve iki changelog ile senkron tutulur.",
+    version: "2.0.0-alpha.12",
+    updated: "18 Aralık 2026 tarihinde güncellendi",
+    sections: {
+      updates: {
+        title: "1. Yeni Güncellemeler",
+        items: [
+          {
+            title: "Her klasörden veya diskten stadyum ve şehir paketleri",
+            body: "graphics dışından seçilen klasör olduğu yerde kullanılır. Companion paketin config.xml'ini yapılandırır (orijinal config.xml.hollyman-backup olarak kalır) ve yalnızca eşleşen fotoğrafları merkezi klasöre bağlar; paket asla iki kez kopyalanmaz. Aynı sürücüde bunlar hard link'tir; başka sürücüde Windows hard link kuramaz ve yalnızca eşleşen fotoğraflar kopyalanır.",
+          },
+          {
+            title: "config.xml yolların kaynağıdır",
+            body: "graphics altındaki kök ve alt config'ler okunur. from= büyük/küçük harf, uzantılı/uzantısız ve \\ veya / farkı gözetmeden eşleşir. to= pictures/team|club|stadium/<id>/... biçimini anlar; megapaklar ve özel config'ler görsel adı değiştirilmeden FM27 kimliğiyle eşlenir.",
+          },
+          {
+            title: "Tek paket sade kalır",
+            body: "graphics içinde tek stadyum veya şehir paketi varsa ve dış klasör yoksa, paketin kendi config.xml'i sahip olur ve link klasörü oluşturulmaz. İkinci paket veya dış klasör eklenince birleşik link klasörü geri gelir.",
+          },
+          {
+            title: "Dosya adı çakışması yok",
+            body: "Link görselleri hmstad_<id> / hmcity_<id> adlarını kullanır; böylece birbirleriyle ve logo/yüz paketleriyle aynı kökü paylaşmazlar. FM27 grafikleri dosya köküne göre indeksler ve çakışanları düşürür; bu da kartın varsayılan formayı çizmesine yol açabiliyordu.",
+          },
+          {
+            title: "Kart görselleri",
+            body: "Kulüp Genel Bakış stadyum ve şehir kartları, FEA TV ve takvim/fikstür ekranı gerçek fotoğrafları gösterir. Fenerbahçe genel bakışında doğrulandı.",
+          },
+          {
+            title: "Yeni skin ve güncelleme bildirimleri",
+            body: "Yeni bir kulüp skini dilinizde bir kez bildirilir; yeni Companion sürümü ana ekranda kapatılabilir tek bir pop-up açar. Kapatınca aynı sürüm için tekrar açılmaz; sonraki sürüm yeniden bildirir.",
+          },
+          {
+            title: "Braga ve Vitória duvar kâğıtları geri alındı",
+            body: "Football Manager açılış ekranında yanıt vermeyi durdurduğu için iki kulüp duvar kâğıdı alpha.11'deki bilinen-iyi hâline döndürüldü. Companion bildirim ve güncelleme pop-up'ı değişmedi.",
+          },
+        ],
+      },
+      updating: {
+        title: "2. Daha Önce Yükleyenler Nasıl Güncellemeli?",
+        steps: [
+          "Oyununuzu kaydedin, FM27 ve Hollyman Skin Companion'ı kapatın.",
+          "2.0.0-alpha.12 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
+          "Yeni Companion'ı eskisinin üzerine kurun; geri dönmek isterseniz eski EXE'yi .bak olarak saklayın.",
+          "Companion'ı açın; skin uygulamadan eskiyse Kur (Install) düğmesine basın.",
+          "Extras → Auto-Scan & Configure All çalıştırın ve bitmesini bekleyin.",
+          "FM27'yi açın: Tercihler → Sıfırla → Önbelleği temizle.",
+          "Tercihler → Arayüz → Skini yeniden yükle (Ayrıntılı → Ses ve Görseller altında da var). Gerekirse FM'yi bir kez yeniden başlatın.",
+          "Kulüp Genel Bakış kartlarını, FEA TV'yi ve takvim/fikstür ekranını kontrol edin.",
+        ],
+        after: "Görseller göründükten sonra önbellek yeniden açılabilir. Yeni grafik ekledikçe önbellek temizleme ve yeniden yükleme adımlarını tekrarlayın.",
+      },
+      backups: {
+        title: "3. Yedekler ve Geri Alma",
+        items: [
+          {
+            title: "config.xml.hollyman-backup",
+            body: "Companion'ın değiştirdiği her config'in yanında durur ve orijinal metni taşır.",
+          },
+          {
+            title: "Hollyman Stadium Links / Hollyman City Links",
+            body: "config.xml, team/ linkleri, links.tsv (her fotoğrafın hangi paketten geldiği) ve hm-tv-fallback.jpg içeren merkezi klasörler.",
+          },
+          {
+            title: "Companion .bak dosyaları",
+            body: "%LOCALAPPDATA%\\Hollyman Skin Companion içindeki hollyman-companion.exe.bak-...",
+          },
+          {
+            title: "Oyun paketi yedekleri",
+            body: "backups\\<platform> altında, SHA-256 adıyla; state.json içinde kayıtlı.",
+          },
+        ],
+        steps: [
+          "FM27 ve Companion'ı kapatın.",
+          "Stadyum ve şehir paketlerinde config.xml.hollyman-backup dosyasını config.xml üzerine kopyalayın.",
+          "Link klasörünü yeniden sahip yapmak için kendi config.xml.hollyman-backup dosyasını geri yükleyin.",
+          "Dış klasörü bırakmak için state.json içinden externalStadiumDirs / externalCityDirs girdilerini silin.",
+          "İstediğiniz hollyman-companion.exe.bak-... dosyasını hollyman-companion.exe üzerine kopyalayın.",
+          "FM27'yi açın ve Önbelleği temizle → Skini yeniden yükle adımlarını tekrarlayın.",
+        ],
+      },
+    },
+    future: {
+      title: "Sonraki Sürümler İçin",
+      body: "Her sürüm bu üç bölümü 7 dilde, docs/UPDATE-BOOKLET.md, README.md ve iki changelog ile birlikte günceller. Bölüm sırası asla değişmez.",
     },
   },
 
@@ -369,6 +495,19 @@ const tr: Strings = {
     intro: "Neler güncellendi:",
     noNotes: "Bu sürüm için güncelleme notu yayınlanmadı.",
     confirm: "İndir ve kur",
+  },
+
+  /** Kalıcı duyuru standardı: yeni skinler bir kez, aktif dilde bildirilir. */
+  notifications: {
+    skinsTitle: "Yeni skinler eklendi",
+    skinsBody: (names: string) => `Yeni kulüp skinleri kullanıma hazır: ${names}.`,
+    skinsAction: "Temalara git",
+  },
+  updatePopup: {
+    title: (version: string) => `Hollyman Skin Companion ${version} hazır`,
+    body: "Yeni bir sürüm var. İndirme başlamadan önce sürüm notlarını okuyabilirsiniz.",
+    later: "Daha sonra",
+    updateNow: "Şimdi güncelle",
   },
   dialogs: {
     installed: {

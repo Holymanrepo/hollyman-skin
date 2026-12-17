@@ -4,6 +4,32 @@ All notable changes to **Hollyman Skin** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Stadium and city packs from any folder or drive.** Picking a folder outside `graphics` in Extras keeps the pack where it is instead of copying it into the FM user folder: Companion writes/updates that pack's `config.xml` (the original is kept as `config.xml.hollyman-backup`) and links only the matched photos into `Hollyman Stadium Links` / `Hollyman City Links`. On the same drive these are hard links, so no second copy of the images is stored; on another drive Windows cannot hard-link and only the matched photos are copied.
+- **`config.xml` is the source of truth for paths.** Both the root and nested `config.xml` files under `graphics` are read: `from=` matches case-insensitively, with or without a file extension, and with `\` or `/`; `to=` understands `pictures/team|club|stadium/<id>/...`. Packs installed under any folder name (Sortitoutsi megapacks, custom configs) therefore map by FM27 id without renaming images.
+
+### Notes
+- **How FM27 binds graphics:** FM27 resolves an image by the `to=` target written in `config.xml`. When several packs map the same target, the folder FM loads last wins, which is why Companion keeps a single owner (the central link folder) and lists the other packs as conflicts. External folders are only link sources; they never compete for the picture slot.
+- The stadium and city visibility stylesheet stays in sync with the installed packs, so the general views, FEA TV, the calendar FEA TV and the Club Overview stadium/city cards show or hide together.
+
+### Fixed
+- Choosing a stadium or city folder from another location no longer duplicates the whole pack inside `graphics`, and stale external paths are ignored instead of breaking discovery.
+- With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
+- Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
+
+## [2.0.0-alpha.12] - 2026-12-18
+
+### Added
+- **Permanent announcement standard.** Companion shows a one-time, language-aware toast when new club skins appear, and one dismissible Home popup per new app version. Dismissals are version-keyed, so they never loop while the next release still announces itself.
+
+### Fixed
+- **FM startup hang after the Braga wallpaper test.** The Braga/Vitória wallpaper and identity edits were reverted to the previously shipped alpha.11 state (SC Braga, Vitória SC) after `fm.exe` stopped responding on the opening screen (Windows Application Hang ID 1002, 18.12.2026 01:31:57). No USS error appears in `Player.log`; the Companion announcement and update-popup standard is unchanged.
+
+### Docs
+- Added `docs/UPDATE-BOOKLET.md`, the permanent update & usage booklet: what changed in 2.0.0-alpha.12, how existing users update (close FM27 and Companion, place the new files, Extras → Auto-Scan & Configure All, FM27 Preferences → Reset → Clear Cache, Interface → Reload Skin), and how the backups/rollback work. It is part of every release from now on and is kept in sync with `README.md`, this changelog and `app/CHANGELOG.md`.
+- The same booklet is inside the Companion as a **Guide** tab, translated into all 7 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `pt`); each language file carries the same sections so future releases update the doc and the 7 `guide` blocks together.
+- `docs/DESIGN-REFERENCE.md` records the permanent new-skin notification and Home update popup as rules 10.6–10.7, and the README theme counts now match the 7 leagues / 52 variants (Liga Portugal included).
+
 ## [2.0.0-alpha.11] - 2026-12-16
 
 ### Added

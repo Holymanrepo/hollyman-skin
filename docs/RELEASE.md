@@ -2,6 +2,13 @@
 
 This guide covers the exact steps to publish **Hollyman Skin** and trigger automatic **Windows + macOS Universal** builds on `https://github.com/Holymanrepo/hollyman-skin`.
 
+> **Permanent standard:** every version update must also follow the five steps in
+> [`AGENTS.md`](../AGENTS.md): verify (`cargo test -p hollyman-core` +
+> `npx tsc --noEmit`), package portable Windows + macOS artifacts, sync the 7
+> languages (`README`, `docs/UPDATE-BOOKLET.md`, `app/src/i18n/*.ts` guide
+> blocks), push and publish the GitHub Release, then report REA with full path,
+> size and SHA-256 for every changed file.
+
 ## 1. One-Time Key Setup (Before First Release)
 
 ### A. Tauri App Updater Keys (Minisign)

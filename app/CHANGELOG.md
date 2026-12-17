@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+### Companion
+- **Stadium and city packs from any folder or drive:** a folder picked outside `graphics` is used in place. Companion configures that pack's `config.xml` (original kept as `config.xml.hollyman-backup`) and links only the matched photos into the central `Hollyman Stadium Links` / `Hollyman City Links` folder, so the pack is never copied twice. Hard links are used on the same drive; Windows cannot hard-link across drives, so only the matched photos are copied there.
+- **`config.xml` decides the paths:** root and nested configs under `graphics` are read with case-insensitive `from=` matching (with or without extension, `\` or `/`) and `to=` targets such as `pictures/team|club|stadium/<id>/...`.
+- **FM27 binding note:** FM27 resolves each `to=` target and the folder it loads last wins when several packs map the same slot; Companion therefore keeps one owner and lists the others as conflicts. External folders are sources only and never compete for the slot.
+- **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
+- **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
+
+## [2.0.0-alpha.12] - 2026-12-18
+
+### Companion
+- **New-skin toast:** when the variant catalogue gains a club skin, Companion announces it once in the active UI language. The first run stores the current catalogue silently (`hollyman.announced.skins.v1`), so existing skins are never announced as new.
+- **Home update popup:** a new Companion version opens one clean, dismissible popup on Home. Dismissal is stored for that exact version (`hollyman.dismissed.update.v1`), so it cannot loop in this or a later run, while the next version announces itself again. Choosing update still opens the release-notes confirmation before anything downloads.
+- **Dialog and Home polish:** dialogs use a header/body/footer structure with a themed top accent, the Home status is a tone-coloured pill, and the version facts sit on a readable glass strip.
+- **Braga/Vitória wallpaper experiment reverted:** after FM27 stopped responding on the opening screen (Windows Application Hang), the two club wallpapers and identities returned to their alpha.11 state (SC Braga, Vitória SC). The announcement standard is unaffected.
+
+### Docs
+- **Update & Usage Booklet:** `docs/UPDATE-BOOKLET.md` is now permanent. For 2.0.0-alpha.12 it lists the announcement standard, the Braga/Vitória revert, the step-by-step update order for existing users, and the backup/rollback rules. Every future release updates its sections and keeps them in sync with `README.md` and both changelogs.
+- **Guide tab:** the same booklet is built into Companion in all 7 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `pt`), under **Guide** in the title bar. Each language file holds the identical `guide` structure, so a release updates the document and the 7 blocks together.
+
 ## [2.0.0-alpha.11] - 2026-12-16
 
 ### Companion & Skin Highlights

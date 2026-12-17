@@ -18,6 +18,7 @@ const en = {
     themes: "Themes",
     changelog: "Changelog",
     extras: "Extras",
+    guide: "Guide",
     settings: "Settings",
     minimise: "Minimise",
     maximise: "Maximise",
@@ -284,6 +285,42 @@ const en = {
     gfxHubIntro:
       "Automatically scans your FM27 graphics folder for Faces, 2D Kits, Stadiums, Cities and Trophies, configures config.xml per club, and lets you install missing packs from sortitoutsi.net.",
     gfxHubAutoSetup: "Auto-Scan & Configure All",
+    gfxHubShowDetails: "Show details",
+    gfxHubHideDetails: "Hide details",
+    gfxHubSources: (n: number) => `${n} source folder(s)`,
+    gfxHubConflicts: (n: number) => `${n} conflicting pack(s)`,
+    gfxHubUnresolved: (n: number) => `${n} unresolved image(s)`,
+    gfxHubCentralOwner: "Central owner",
+    gfxHubMappedItems: (n: number) => `${n} mapped`,
+    gfxHubMoreSources: (n: number) => `+${n} more folder(s) - use Copy diagnostics for the full list`,
+    layoutTitle: "Folder layout & support",
+    layoutIntro: "Checks where the graphics folders live and copies a full diagnostic report when something does not show up in game.",
+    layoutFix: "Fix layout",
+    copyFullDiagnostics: "Copy full diagnostics",
+    helpTitle: "Common problems",
+    helpDisk: "os error 112 / \"not enough space\": free space on the drive that holds the graphics folder, then run Auto-Scan again.",
+    helpReload: "Photos missing in game: close FM, run Auto-Scan & Configure, then in FM Preferences > Interface reload the skin.",
+    helpConflicts: "Several packs: only the owner supplies a slot; the others are listed as conflicts in the details.",
+    helpExternal:
+      "Stadium and city folders chosen outside graphics are used in place: config.xml decides the paths and only the matched photos are linked into the central folder, so a pack is never copied twice.",
+    gfxHubSourceStates: {
+      ready: "Ready",
+      superseded: "Superseded by owner",
+      needsSetup: "Needs setup",
+      missing: "Missing",
+      empty: "Empty",
+      external: "External folder (used in place)",
+    },
+    layoutIssues: {
+      graphicsFolder: "Graphics folder found",
+      nestedGraphics: "A graphics folder is nested inside graphics",
+      stadiumLinks: "Stadium link folder is flat",
+      cityLinks: "City link folder is flat",
+      stadiumLinksConfig: "Stadium link config is readable",
+      cityLinksConfig: "City link config is readable",
+    },
+    gfxHubCopyDiagnostics: "Copy diagnostics",
+    gfxHubDiagnosticsCopied: "Copied",
     gfxHubAutoDoneTitle: "Graphics scan complete",
     gfxHubAutoDoneBody: (count: number) =>
       count > 0
@@ -298,6 +335,95 @@ const en = {
       stadiums: "Stadium Backgrounds",
       cities: "City Pictures",
       trophies: "Competition Trophies",
+    },
+  },
+
+  guide: {
+    title: "Update & Usage Guide",
+    intro: "The same booklet as docs/UPDATE-BOOKLET.md, inside the app. It is kept in sync with README.md and both changelogs.",
+    version: "2.0.0-alpha.12",
+    updated: "Updated 18 December 2026",
+    sections: {
+      updates: {
+        title: "1. What's new",
+        items: [
+          {
+            title: "Stadium and city packs from any folder or drive",
+            body: "A folder picked outside graphics is used where it is. Companion configures its config.xml (the original stays as config.xml.hollyman-backup) and links only the matched photos into the central folder, so the pack is never copied twice. On the same drive these are hard links; on another drive Windows cannot hard-link and only the matched photos are copied.",
+          },
+          {
+            title: "config.xml is the source of truth",
+            body: "Root and nested configs under graphics are read. from= matches regardless of case, with or without a file extension, and with \\ or /. to= understands pictures/team|club|stadium/<id>/... so megapacks and custom configs map by FM27 id without renaming images.",
+          },
+          {
+            title: "One pack stays simple",
+            body: "With a single stadium or city pack inside graphics and no external folder, that pack's own config.xml owns the slot and no link folder is created. A second pack or an external folder brings the merged link folder back.",
+          },
+          {
+            title: "No more filename clashes",
+            body: "Link images are named hmstad_<id> / hmcity_<id>, so they no longer share a stem with each other or with logo and face packs. FM27 indexes graphics by stem and dropped the clashing ones, which could leave a card drawing the default kit.",
+          },
+          {
+            title: "Card images",
+            body: "The Club Overview stadium and city cards, FEA TV and the calendar/fixtures screen show the real photos. Verified on the Fenerbahçe overview.",
+          },
+          {
+            title: "New skin and update announcements",
+            body: "A new club skin is announced once in your language, and a new Companion version opens one dismissible popup on Home. Closing it never brings it back for the same version; the next release announces itself again.",
+          },
+          {
+            title: "Braga and Vitória wallpapers reverted",
+            body: "The two club wallpapers are back to their previously shipped alpha.11 versions after Football Manager stopped responding on the opening screen. The Companion announcement and update popup are unchanged.",
+          },
+        ],
+      },
+      updating: {
+        title: "2. Updating from an earlier version",
+        steps: [
+          "Save your game, then close FM27 and Hollyman Skin Companion.",
+          "Download the 2.0.0-alpha.12 Companion (setup or portable) and the current skin package.",
+          "Install the new Companion over the old one; keep the old EXE as a .bak if you want to go back.",
+          "Open Companion and click Install if the skin is older than the app.",
+          "Run Extras → Auto-Scan & Configure All and wait until it finishes.",
+          "Open FM27 and go to Preferences → Reset → Clear Cache.",
+          "Go to Preferences → Interface → Reload Skin (also under Detailed → Audio & Visuals). Restart FM once if needed.",
+          "Check the Club Overview cards, FEA TV and the calendar/fixtures screen.",
+        ],
+        after: "Caching can be turned back on once the graphics are visible. Repeat the cache and reload steps whenever you add new graphics.",
+      },
+      backups: {
+        title: "3. Backups & rollback",
+        items: [
+          {
+            title: "config.xml.hollyman-backup",
+            body: "Sits next to every config Companion changed and holds the original text.",
+          },
+          {
+            title: "Hollyman Stadium Links / Hollyman City Links",
+            body: "Central folders with config.xml, team/ links, links.tsv (which pack each photo came from) and hm-tv-fallback.jpg.",
+          },
+          {
+            title: "Companion .bak files",
+            body: "hollyman-companion.exe.bak-... in %LOCALAPPDATA%\\Hollyman Skin Companion.",
+          },
+          {
+            title: "Game bundle backups",
+            body: "In backups\\<platform>, named by SHA-256 and recorded in state.json.",
+          },
+        ],
+        steps: [
+          "Close FM27 and Companion.",
+          "Copy config.xml.hollyman-backup over config.xml in the stadium and city packs.",
+          "To make a link folder the owner again, restore its own config.xml.hollyman-backup.",
+          "To drop an external folder, remove externalStadiumDirs / externalCityDirs from state.json.",
+          "Copy the wanted hollyman-companion.exe.bak-... over hollyman-companion.exe.",
+          "Open FM27 and repeat Clear Cache → Reload Skin.",
+        ],
+      },
+    },
+    future: {
+      title: "For future releases",
+      body: "Every release updates these three sections in all 7 languages together with docs/UPDATE-BOOKLET.md, README.md and both changelogs. The section order never changes.",
     },
   },
 
@@ -367,6 +493,24 @@ const en = {
     intro: "What's new:",
     noNotes: "No release notes were provided for this version.",
     confirm: "Download and install",
+  },
+
+  /**
+   * Permanent announcement standard (every release):
+   * - New club skins are announced once, in the active UI language.
+   * - A new app version shows one dismissible popup on Home; dismissing it
+   *   silences that version only, so the next release can announce itself.
+   */
+  notifications: {
+    skinsTitle: "New skins added",
+    skinsBody: (names: string) => `New club skins are ready to use: ${names}.`,
+    skinsAction: "Open themes",
+  },
+  updatePopup: {
+    title: (version: string) => `Hollyman Skin Companion ${version} is ready`,
+    body: "A new version is available. You can read the release notes before anything is downloaded.",
+    later: "Later",
+    updateNow: "Update now",
   },
   dialogs: {
     installed: {

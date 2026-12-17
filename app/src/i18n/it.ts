@@ -9,6 +9,7 @@ const it: Strings = {
     themes: "Temi",
     changelog: "Modifiche",
     extras: "Extra",
+    guide: "Guida",
     settings: "Impostazioni",
     minimise: "Riduci a icona",
     maximise: "Ingrandisci",
@@ -279,6 +280,42 @@ const it: Strings = {
     gfxHubIntro:
       "Scansiona automaticamente la cartella graphics di FM27 per Volti, Divise 2D, Stadi, Città e Trofei, configura config.xml per club e consente di scaricare e installare i pacchetti mancanti da sortitoutsi.net.",
     gfxHubAutoSetup: "Scansiona e configura tutto",
+    gfxHubShowDetails: "Mostra dettagli",
+    gfxHubHideDetails: "Nascondi dettagli",
+    gfxHubSources: (n: number) => `${n} cartella/e di origine`,
+    gfxHubConflicts: (n: number) => `${n} pacchetto/i in conflitto`,
+    gfxHubUnresolved: (n: number) => `${n} immagine/i non risolta/e`,
+    gfxHubCentralOwner: "Proprietario centrale",
+    gfxHubMappedItems: (n: number) => `${n} associati`,
+    gfxHubMoreSources: (n: number) => `+${n} cartella/e - usa Copia diagnostica per l'elenco completo`,
+    layoutTitle: "Struttura cartelle e supporto",
+    layoutIntro: "Controlla dove sono le cartelle grafiche e copia un report diagnostico completo quando qualcosa non appare nel gioco.",
+    layoutFix: "Correggi struttura",
+    copyFullDiagnostics: "Copia diagnostica completa",
+    helpTitle: "Problemi comuni",
+    helpDisk: "os error 112 / \"spazio esaurito\": libera spazio sull'unità della cartella grafica e rilancia la scansione automatica.",
+    helpReload: "Foto mancanti nel gioco: chiudi FM, esegui Scansiona e configura, poi in FM Preferenze > Interfaccia ricarica lo skin.",
+    helpConflicts: "Più pacchetti: solo il proprietario fornisce uno slot; gli altri compaiono come conflitti nei dettagli.",
+    helpExternal:
+      "Le cartelle di stadi e città scelte fuori da graphics vengono usate sul posto: config.xml decide i percorsi e solo le foto abbinate vengono collegate alla cartella centrale, così un pacchetto non viene mai copiato due volte.",
+    gfxHubSourceStates: {
+      ready: "Pronto",
+      superseded: "Sostituito dal proprietario",
+      needsSetup: "Configurazione necessaria",
+      missing: "Assente",
+      empty: "Vuoto",
+      external: "Cartella esterna (usata sul posto)",
+    },
+    layoutIssues: {
+      graphicsFolder: "Cartella grafica trovata",
+      nestedGraphics: "Una cartella graphics è annidata dentro graphics",
+      stadiumLinks: "La cartella dei link stadi è piatta",
+      cityLinks: "La cartella dei link città è piatta",
+      stadiumLinksConfig: "Il config dei link stadi è leggibile",
+      cityLinksConfig: "Il config dei link città è leggibile",
+    },
+    gfxHubCopyDiagnostics: "Copia diagnostica",
+    gfxHubDiagnosticsCopied: "Copiato",
     gfxHubAutoDoneTitle: "Scansione completata",
     gfxHubAutoDoneBody: (count: number) =>
       count > 0
@@ -293,6 +330,95 @@ const it: Strings = {
       stadiums: "Stadi",
       cities: "Foto delle città",
       trophies: "Trofei competizioni",
+    },
+  },
+
+  guide: {
+    title: "Guida all'aggiornamento e all'uso",
+    intro: "Lo stesso opuscolo di docs/UPDATE-BOOKLET.md, dentro l'app. È tenuto sincronizzato con README.md e i due changelog.",
+    version: "2.0.0-alpha.12",
+    updated: "Aggiornato il 18 dicembre 2026",
+    sections: {
+      updates: {
+        title: "1. Novità",
+        items: [
+          {
+            title: "Pacchetti di stadi e città da qualsiasi cartella o disco",
+            body: "Una cartella scelta fuori da graphics viene usata dove si trova. Companion configura il suo config.xml (l'originale resta come config.xml.hollyman-backup) e collega solo le foto abbinate nella cartella centrale, così il pacchetto non viene mai copiato due volte. Sullo stesso disco sono hard link; su un altro disco Windows non può crearli e vengono copiate solo le foto abbinate.",
+          },
+          {
+            title: "config.xml è la fonte dei percorsi",
+            body: "Vengono letti i config nella radice e annidati sotto graphics. from= corrisponde senza distinzione tra maiuscole e minuscole, con o senza estensione e con \\ o /. to= comprende pictures/team|club|stadium/<id>/... ; megapack e config personalizzati vengono associati per id FM27 senza rinominare le immagini.",
+          },
+          {
+            title: "Un solo pacchetto resta semplice",
+            body: "Con un solo pacchetto di stadi o città dentro graphics e nessuna cartella esterna, il suo config.xml è il proprietario e non viene creata alcuna cartella di link. Un secondo pacchetto o una cartella esterna riportano la cartella di link unificata.",
+          },
+          {
+            title: "Niente più conflitti di nomi",
+            body: "Le immagini collegate si chiamano hmstad_<id> / hmcity_<id>: non condividono più la radice tra loro né con pacchetti di loghi o volti. FM27 indicizza la grafica per radice e scarta quelle in conflitto; una scheda poteva quindi disegnare la maglia predefinita.",
+          },
+          {
+            title: "Immagini delle schede",
+            body: "Le schede stadio e città della Panoramica club, FEA TV e la schermata calendario/partite mostrano le foto reali. Verificato nella panoramica del Fenerbahçe.",
+          },
+          {
+            title: "Avvisi di skin e aggiornamenti",
+            body: "Un nuovo skin di club viene annunciato una volta nella tua lingua, e una nuova versione di Companion apre un popup chiudibile in Home. Chiuderlo non lo riporta per la stessa versione; la versione successiva si annuncia di nuovo.",
+          },
+          {
+            title: "Sfondi Braga e Vitória ripristinati",
+            body: "I due sfondi dei club tornano alle versioni alpha.11 già pubblicate dopo che Football Manager ha smesso di rispondere nella schermata di avvio. L'avviso e il popup di aggiornamento di Companion restano invariati.",
+          },
+        ],
+      },
+      updating: {
+        title: "2. Come aggiornare un'installazione esistente",
+        steps: [
+          "Salva la partita, poi chiudi FM27 e Hollyman Skin Companion.",
+          "Scarica il Companion 2.0.0-alpha.12 (installer o portable) e il pacchetto skin attuale.",
+          "Installa il nuovo Companion sopra il vecchio; conserva il vecchio EXE come .bak se vuoi tornare indietro.",
+          "Apri Companion e premi Installa se lo skin è più vecchio dell'app.",
+          "Esegui Extras → Auto-Scan & Configure All e attendi la fine.",
+          "Apri FM27: Preferenze → Ripristina → Svuota cache.",
+          "Preferenze → Interfaccia → Ricarica skin (anche in Dettagliato → Audio e video). Riavvia FM una volta se serve.",
+          "Controlla le schede della Panoramica club, FEA TV e la schermata calendario/partite.",
+        ],
+        after: "Puoi riattivare la cache quando la grafica è visibile. Ripeti i passaggi di cache e ricarica ogni volta che aggiungi grafica.",
+      },
+      backups: {
+        title: "3. Backup e ripristino",
+        items: [
+          {
+            title: "config.xml.hollyman-backup",
+            body: "Si trova accanto a ogni config modificato da Companion e contiene il testo originale.",
+          },
+          {
+            title: "Hollyman Stadium Links / Hollyman City Links",
+            body: "Cartelle centrali con config.xml, link team/, links.tsv (da quale pacchetto viene ogni foto) e hm-tv-fallback.jpg.",
+          },
+          {
+            title: "File .bak di Companion",
+            body: "hollyman-companion.exe.bak-... in %LOCALAPPDATA%\\Hollyman Skin Companion.",
+          },
+          {
+            title: "Backup dei bundle di gioco",
+            body: "In backups\\<platform>, con nome SHA-256 e registrati in state.json.",
+          },
+        ],
+        steps: [
+          "Chiudi FM27 e Companion.",
+          "Copia config.xml.hollyman-backup su config.xml nei pacchetti di stadi e città.",
+          "Per rendere di nuovo proprietaria una cartella di link, ripristina il suo config.xml.hollyman-backup.",
+          "Per rimuovere una cartella esterna, elimina externalStadiumDirs / externalCityDirs da state.json.",
+          "Copia il hollyman-companion.exe.bak-... desiderato su hollyman-companion.exe.",
+          "Apri FM27 e ripeti Svuota cache → Ricarica skin.",
+        ],
+      },
+    },
+    future: {
+      title: "Per le versioni future",
+      body: "Ogni versione aggiorna queste tre sezioni in tutte le 7 lingue insieme a docs/UPDATE-BOOKLET.md, README.md e i due changelog. L'ordine delle sezioni non cambia mai.",
     },
   },
 
@@ -365,6 +491,19 @@ const it: Strings = {
     intro: "Novità:",
     noNotes: "Nessuna nota di rilascio per questa versione.",
     confirm: "Scarica e installa",
+  },
+
+  /** Standard di annuncio permanente: i nuovi skin sono segnalati una volta nella lingua attiva. */
+  notifications: {
+    skinsTitle: "Nuovi skin aggiunti",
+    skinsBody: (names: string) => `Nuovi skin dei club pronti all'uso: ${names}.`,
+    skinsAction: "Apri temi",
+  },
+  updatePopup: {
+    title: (version: string) => `Hollyman Skin Companion ${version} è disponibile`,
+    body: "È disponibile una nuova versione. Le note di rilascio si leggono prima di qualsiasi download.",
+    later: "Più tardi",
+    updateNow: "Aggiorna ora",
   },
   dialogs: {
     installed: {

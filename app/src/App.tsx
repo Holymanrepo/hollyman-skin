@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
+import { ToastStack, type ToastItem } from "./components/Toast";
 import { Button, Dialog, FileList } from "./components/ui";
 import { api, toEngineError, type Api } from "./lib/api";
+import { announceNewSkins, dismissedUpdateVersion, dismissUpdate } from "./lib/announcements";
 import { useI18n } from "./i18n";
 import { BRAND } from "./lib/brand";
 import type {
@@ -21,6 +23,7 @@ import type {
 import { Changelog } from "./screens/Changelog";
 import { Extras } from "./screens/Extras";
 import { FirstRun } from "./screens/FirstRun";
+import { Guide } from "./screens/Guide";
 import { Home } from "./screens/Home";
 import { Settings } from "./screens/Settings";
 import { Themes } from "./screens/Themes";
@@ -62,7 +65,20 @@ export function App() {
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
   const [togglingFixtureArt, setTogglingFixtureArt] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(() => dismissedUpdateVersion());
+  const toastId = useRef(0);
   const requests = useRef(0);
+
+  const pushToast = useCallback((toast: Omit<ToastItem, "id">) => {
+    const id = ++toastId.current;
+    // Keep the stack short: the newest three announcements at most.
+    setToasts((current) => [...current.slice(-2), { ...toast, id }]);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id));
+  }, []);
 
   const syncUiTheme = useCallback((variant: ThemeVariant | undefined) => {
     if (!variant) return;
@@ -126,10 +142,24 @@ export function App() {
       setVariants(data);
       const current = data.variants.find((v) => v.slug === data.active);
       syncUiTheme(current);
+
+      // Permanent announcement standard: each club skin is announced once,
+      // in the active interface language, on the first launch that has it.
+      const fresh = announceNewSkins(data.variants.map((variant) => variant.slug));
+      if (fresh.length > 0) {
+        const names = fresh
+          .map((slug) => data.variants.find((variant) => variant.slug === slug)?.name ?? slug)
+          .join(", ");
+        pushToast({
+          title: t.notifications.skinsTitle,
+          body: t.notifications.skinsBody(names),
+          action: { label: t.notifications.skinsAction, onClick: () => setTab("themes") },
+        });
+      }
     } catch {
       // Non-fatal
     }
-  }, [syncUiTheme]);
+  }, [syncUiTheme, pushToast, t]);
 
   // Load variants on launch & whenever user dir or Themes tab opens.
   const userDir = snapshot?.userDir;
@@ -362,6 +392,18 @@ export function App() {
       },
     });
   };
+
+  // Permanent update-popup standard: one clean popup per app version on Home.
+  // Dismissing it records that exact version, so it never loops in this or a
+  // later run, while the next release can announce itself again.
+  const dismissUpdatePopup = useCallback(() => {
+    if (!appUpdate) return;
+    dismissUpdate(appUpdate.version);
+    setDismissedUpdate(appUpdate.version);
+  }, [appUpdate]);
+
+  const updatePopupVisible =
+    tab === "home" && appUpdate !== null && appUpdate.version !== dismissedUpdate && task === null && prompt === null;
 
   const askInstallAnyway = () => {
     if (!snapshot) return;
@@ -626,6 +668,7 @@ export function App() {
           />
         )}
         {tab === "changelog" && <Changelog snapshot={snapshot} onOpenLink={openLink} />}
+        {tab === "guide" && <Guide />}
         {tab === "extras" && (
           <Extras
             snapshot={snapshot}
@@ -637,6 +680,17 @@ export function App() {
             onInstallGraphicsPack={(cat) => void chooseGraphicsPackZip(cat)}
             onChooseGraphicsFolder={(cat) => void chooseGraphicsFolder(cat)}
             onOpenGraphicsFolder={(path) => void openStadiumFolder(path)}
+            onFixGraphicsLayout={() =>
+              void (async () => {
+                try {
+                  await (await api()).fixGraphicsLayout();
+                  await refreshTrophies();
+                } catch {
+                  // The Extras hub reports its own errors.
+                }
+              })()
+            }
+            onCopyDiagnostics={async () => (await api()).graphicsDiagnostics()}
             onToggleFixtureArt={(enabled) => void toggleFixtureArt(enabled)}
             onOpenCompetitionsFolder={() => void openFolder("competitions")}
           />
@@ -691,6 +745,31 @@ export function App() {
           {prompt.body}
         </Dialog>
       )}
+
+      {updatePopupVisible && appUpdate && (
+        <Dialog
+          title={t.updatePopup.title(appUpdate.version)}
+          onClose={dismissUpdatePopup}
+          actions={
+            <>
+              <Button onClick={dismissUpdatePopup}>{t.updatePopup.later}</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  dismissUpdatePopup();
+                  requestAppUpdate();
+                }}
+              >
+                {t.updatePopup.updateNow}
+              </Button>
+            </>
+          }
+        >
+          <p>{t.updatePopup.body}</p>
+        </Dialog>
+      )}
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

@@ -2,9 +2,9 @@ import logo from "../assets/home/logo.png";
 import { useI18n } from "../i18n";
 import { BRAND } from "../lib/brand";
 
-export type Tab = "home" | "themes" | "extras" | "changelog" | "settings";
+export type Tab = "home" | "themes" | "extras" | "guide" | "changelog" | "settings";
 
-const tabs: Tab[] = ["home", "themes", "extras", "changelog", "settings"];
+const tabs: Tab[] = ["home", "themes", "extras", "guide", "changelog", "settings"];
 
 export function TitleBar({
   tab,
@@ -32,6 +32,7 @@ export function TitleBar({
   const { t } = useI18n();
   return (
     <header className="relative z-30 shrink-0 border-b border-line bg-bg-dark">
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
       <div data-tauri-drag-region className={`flex h-12 items-stretch ${mac ? "pl-[78px] sm:pl-[84px]" : "pl-3 sm:pl-4"}`}>
         <div data-tauri-drag-region className="flex shrink-0 items-center gap-2 pr-3 sm:gap-2.5 sm:pr-5">
           <img src={logo} alt="" width={24} height={24} className="pointer-events-none object-contain" draggable={false} />

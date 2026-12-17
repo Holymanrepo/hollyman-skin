@@ -168,11 +168,11 @@ function describe(snapshot: Snapshot, props: HomeProps, t: Strings, lang: string
   }
 }
 
-const toneClass: Record<View["tone"], string> = {
-  positive: "text-positive",
-  primary: "text-primary",
-  warning: "text-warning",
-  neutral: "text-text-soft",
+const tonePill: Record<View["tone"], string> = {
+  positive: "border-positive/40 bg-positive/10 text-positive",
+  primary: "border-primary/45 bg-primary/10 text-primary",
+  warning: "border-warning/45 bg-warning/10 text-warning",
+  neutral: "border-line-strong/60 bg-fill text-text-soft",
 };
 
 function StatusIcon({ tone }: { tone: View["tone"] }) {
@@ -248,7 +248,7 @@ export function Home(props: HomeProps) {
             </div>
           ) : (
             <div className="mt-3.5 [animation:rise_220ms_ease-out]" key={snapshot?.home}>
-              <p className={`flex items-center gap-2 text-[13px] font-semibold ${toneClass[view.tone]}`}>
+              <p className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] font-semibold tracking-wide ${tonePill[view.tone]}`}>
                 <span aria-hidden className="inline-flex shrink-0">
                   <StatusIcon tone={view.tone} />
                 </span>
@@ -375,7 +375,7 @@ export function Home(props: HomeProps) {
           </div>
 
           {snapshot && snapshot.home !== "needsFolders" && (
-            <dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px] sm:text-[13px] md:grid-cols-[auto_auto_auto_1fr] md:gap-x-8">
+            <dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-2.5 rounded-card border border-line bg-bg-dark/45 px-4 py-3 text-[12.5px] backdrop-blur-sm sm:text-[13px] md:grid-cols-[auto_auto_auto_1fr] md:gap-x-8">
               <Fact label={t.home.facts.installed} value={snapshot.installedVersion ?? t.common.none} />
               <Fact
                 label={t.home.facts.latest}

@@ -128,7 +128,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-bg-dark/80 p-6 [animation:fade_150ms_ease-out]"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-bg-dark/85 p-6 backdrop-blur-[2px] [animation:fade_150ms_ease-out]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -138,13 +138,16 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-full w-full max-w-[460px] flex-col rounded-card bg-surface-raised p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] [animation:rise_180ms_ease-out]"
+        className="relative flex max-h-full w-full max-w-[480px] flex-col overflow-hidden rounded-card border border-line-strong/40 bg-surface-raised shadow-[0_24px_60px_rgba(0,0,0,0.55)] [animation:rise_180ms_ease-out]"
       >
-        <h2 id={titleId} className="text-[19px] font-semibold leading-snug text-text">
-          {title}
-        </h2>
-        <div className="scroll-area mt-3 min-h-0 space-y-3 text-text-soft">{children}</div>
-        <div className="mt-6 flex justify-end gap-2">{actions}</div>
+        <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-primary/70" />
+        <header className="border-b border-line px-6 pb-4 pt-5">
+          <h2 id={titleId} className="text-[19px] font-semibold leading-snug text-text">
+            {title}
+          </h2>
+        </header>
+        <div className="scroll-area min-h-0 space-y-3 px-6 py-4 text-[13.5px] leading-relaxed text-text-soft">{children}</div>
+        <footer className="flex justify-end gap-2 border-t border-line px-6 py-4">{actions}</footer>
       </div>
     </div>
   );
@@ -156,12 +159,14 @@ export function Row({
   status,
   detail,
   value,
+  extra,
   actions,
 }: {
   title: string;
   status?: ReactNode;
   detail?: string;
   value?: string;
+  extra?: ReactNode;
   actions: ReactNode;
 }) {
   return (
@@ -177,6 +182,7 @@ export function Row({
             {value}
           </p>
         )}
+        {extra}
       </div>
       <div className="flex shrink-0 items-center gap-2">{actions}</div>
     </div>

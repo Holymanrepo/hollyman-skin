@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>47 club &amp; signature themes across 6 leagues, Retro CRT FEA TV with 22 official club TV logos &amp; live match-venue stadiums,<br>
+  <strong>52 club &amp; signature themes across 7 leagues, Retro CRT FEA TV with 22 official club TV logos &amp; live match-venue stadiums,<br>
   live cyclic tactics pitch switcher, and 1-click 7D / 30D / Next Match advance — built natively for FM27 with zero BepInEx.</strong>
 </p>
 
@@ -32,7 +32,7 @@
 
 ---
 
-**Hollyman Skin 2.0** is a 100% clean-room, modular skin and cross-platform desktop Companion app authored exclusively against vanilla **Football Manager 27** (`Unity 6000.3.18f1`). Pick from **47 full theme variants across 6 major leagues**, switch tactics grass surfaces live without reloading the skin, and advance 7 days, 30 days, or straight to your next matchday — all with **zero BepInEx**, **zero DLL injection**, automatic **SHA-256 backups**, and **1-click restore** on both Windows and macOS.
+**Hollyman Skin 2.0** is a 100% clean-room, modular skin and cross-platform desktop Companion app authored exclusively against vanilla **Football Manager 27** (`Unity 6000.3.18f1`). Pick from **52 full theme variants across 7 major leagues**, switch tactics grass surfaces live without reloading the skin, and advance 7 days, 30 days, or straight to your next matchday — all with **zero BepInEx**, **zero DLL injection**, automatic **SHA-256 backups**, and **1-click restore** on both Windows and macOS.
 
 ## Features
 
@@ -51,7 +51,7 @@
 
 ## Leagues & Themes
 
-**47 Complete Theme Variants (42 Clubs + 2 Signature + 3 Special).** Club themes are organized into **6 League Folders** with dark-mode league emblems, distortion-free club crests, custom stadium wallpapers, and tailored club color palettes.
+**52 Complete Theme Variants (47 Clubs + 2 Signature + 3 Special).** Club themes are organized into **7 League Folders** with dark-mode league emblems, distortion-free club crests, custom stadium wallpapers, and tailored club color palettes.
 
 <p align="center">
   <img src="docs/images/companion-leagues.png" alt="6 League Folders with League Logos and Club Crests" width="92%">
@@ -74,11 +74,12 @@
 | **Serie A (5)** | AC Milan, Inter Milan, AS Roma, SSC Napoli, Juventus |
 | **La Liga (5)** | Real Madrid, Atlético Madrid, Real Betis, Athletic Club, FC Barcelona |
 | **Brasileirão Série A (5)** | Flamengo, Cruzeiro, Corinthians, EC Bahia, Palmeiras |
+| **Liga Portugal (5)** | FC Porto, SL Benfica, Sporting CP, SC Braga, Vitória SC |
 | **Signature &amp; Special (5)** | Hollyman Crown Gold, Frankenstein — Fenerbahçe, GTA VI Vice Sunset, GTA VI Midnight Cyan, Pitch Emerald |
 
 **Multi-Resolution &amp; DPI Responsive Engine.** Engineered cleanly on vanilla FM27 breakpoints (`.low-res`, `.resolution-high`, `.compact`, `.scale-*`) for crisp readability from `720p` and `16:10` MacBook Retina up to `1440p`, `21:9` Ultrawide, `4K`, and `80%–160%` UI zoom — fixing Tactics shirt number clipping (`...`) and darkening harsh default magenta transition screens while keeping the animated spinning FM ball.
 
-**Extras &amp; 7 Languages.** Includes a 1-click **FEA TV Stadium Backgrounds** auto-configurator (`sortitoutsi-backgrounds-megapack` &amp; Stadium-ID packs, 47,781-club FM27 mapping table, zero file renaming, 1-click undo), a 1-click **Trophies Megapack** configurator, **25-competition fixture accents** with zero FM27 USS warnings, and full Companion UI translations in **Turkish, English, German, Spanish, French, Italian, and Portuguese**.
+**Extras &amp; 7 Languages.** Includes a 1-click **FEA TV Stadium Backgrounds** auto-configurator (`sortitoutsi-backgrounds-megapack` &amp; Stadium-ID packs, 47,781-club FM27 mapping table, zero file renaming, 1-click undo), a 1-click **Trophies Megapack** configurator, **25-competition fixture accents** with zero FM27 USS warnings, and full Companion UI translations in **Turkish, English, German, Spanish, French, Italian, and Portuguese**. Stadium and city packs can be picked from any folder or drive: their `config.xml` under `graphics` stays the source of truth and the chosen pack is used where it is, so it is never copied twice.
 
 ## Install
 
@@ -86,12 +87,14 @@ Close Football Manager 27 before installing so vanilla files can be backed up cl
 
 | Platform | Download | Launch |
 |---|---|---|
-| **Windows 10/11 (Installer)** | [Windows Setup EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.7_x64-setup.exe) | Run the installer, open **Hollyman Skin Companion**, and click **Install**. |
-| **Windows 10/11 (Portable)** | [Windows Portable EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman-Skin-Companion-2.0.0-alpha.7-portable.exe) | Double-click directly with no installation required, then click **Install**. |
-| **macOS 10.15+ (Universal)** | [macOS Universal DMG](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.7_universal.dmg) | Drag to Applications (Apple Silicon &amp; Intel). If macOS warns the app is unsigned, run `xattr -cr "/Applications/Hollyman Skin Companion.app"` in Terminal once. |
-| **Manual Skin Archive** | [Skin ZIP (`files-2.0.0-alpha.6`)](https://github.com/Holymanrepo/hollyman-skin/releases/tag/files-2.0.0-alpha.6) | Extract `hollyman-27/` into your FM27 `skins/` folder (`Documents/Sports Interactive/Football Manager 27/skins/` on Windows, `~/Library/Application Support/Sports Interactive/Football Manager 27/skins/` on macOS). |
+| **Windows 10/11 (Installer)** | [Windows Setup EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.12_x64-setup.exe) | Run the installer, open **Hollyman Skin Companion**, and click **Install**. |
+| **Windows 10/11 (Portable)** | [Windows Portable EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman-Skin-Companion-2.0.0-alpha.12-portable.exe) | Double-click directly with no installation required, then click **Install**. |
+| **macOS 10.15+ (Universal)** | [macOS Universal DMG](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.12_universal.dmg) | Drag to Applications (Apple Silicon &amp; Intel). If macOS warns the app is unsigned, run `xattr -cr "/Applications/Hollyman Skin Companion.app"` in Terminal once. |
+| **Manual Skin Archive** | [Skin ZIP (`files-2.0.0-alpha.12`)](https://github.com/Holymanrepo/hollyman-skin/releases/tag/files-2.0.0-alpha.12) | Extract `hollyman-27/` into your FM27 `skins/` folder (`Documents/Sports Interactive/Football Manager 27/skins/` on Windows, `~/Library/Application Support/Sports Interactive/Football Manager 27/skins/` on macOS). |
 
 After installing, open **Themes → Leagues** to pick your club or signature variant, then launch FM27 (or go to **Preferences → Reload Skin**).
+
+> **Updating from an older version?** The exact order (close FM27 and Companion, place the new files, run **Extras → Auto-Scan & Configure All**, then FM27 **Preferences → Reset → Clear Cache** and **Interface → Reload Skin**) is kept in **[docs/UPDATE-BOOKLET.md](docs/UPDATE-BOOKLET.md)**. It is refreshed with every release, together with this README and both changelogs, and the same booklet is built into Companion under **Guide** in all 7 languages.
 
 ## How it works
 

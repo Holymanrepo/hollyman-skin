@@ -82,7 +82,7 @@ export function Themes({ status, applying, onApply, onInstallSkin }: ThemesProps
     if (id !== "club") {
       setSelectedLeague(null);
     } else if (filter === "club") {
-      // Clicking "Leagues" again returns to the 6 league folders overview.
+      // Clicking "Leagues" again returns to the league folders overview.
       setSelectedLeague(null);
     }
   };

@@ -5,7 +5,7 @@ koruma kararlarının kalıcı kaydıdır. Yeni bir değişiklik yapmadan önce 
 kurallar okunmalı; bir kural değişecekse bu dosya da aynı commit içinde
 güncellenmelidir.
 
-Son güncelleme: 2026-12-16
+Son güncelleme: 2026-12-18
 
 ## 1. Tema ve Renk Değişkenleri
 
@@ -184,4 +184,19 @@ izolasyonu, font sistemi, açılış hızlandırma yaması/yedekleri ve
    izolasyonu ve `.hm-pitch-card-host` kapsamı korunur;
    `TacticsMatchPositionFilled` (`2040735658139592085`) maç yüzü şablon
    klonlamasına girilmez; ASF paketinden hiçbir varlık/font/bundle kopyalanmaz.
+6. **Yeni skin bildirimi kalıcıdır.** Yeni bir kulüp skini eklendiğinde
+   Companion, kullanıcının aktif arayüz dilinde (`en`, `tr`, `de`, `es`,
+   `fr`, `it`, `pt`) küçük bir bildirim gösterir. Görülen skinler slug
+   bazında saklanır (`localStorage` anahtarı
+   `hollyman.announced.skins.v1`); ilk çalıştırma tüm mevcut kataloğu sessizce
+   kaydeder, sonraki sürümler yalnızca yeni slug'ları bildirir. Sürüm
+   güncellemeleri bu kaydı silmez; bildirim bir kez gösterilir ve kapatılabilir.
+7. **Ana ekran güncelleme pop-up'ı kalıcıdır.** Yeni bir Companion sürümü
+   bulunduğunda ana ekranda kapatılabilir tek bir pop-up açılır. Kapatma
+   kararı tam sürüm numarasına bağlıdır (`localStorage` anahtarı
+   `hollyman.dismissed.update.v1`), böylece aynı sürüm için döngüye girmez;
+   bir sonraki sürüm yeniden gösterilir. Pop-up'tan güncelleme seçilirse
+   indirme yine 4. maddedeki sürüm notu onayından geçer. Bu iki davranış
+   (`app/src/lib/announcements.ts`, `app/src/components/Toast.tsx`) tüm
+   güncel ve gelecek sürümlerde korunur.
 

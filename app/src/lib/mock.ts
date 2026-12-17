@@ -5,6 +5,7 @@ import type {
   FixtureArtStatus,
   FontStatus,
   GraphicsOverview,
+  LayoutReport,
   HomeState,
   PackCategory,
   PackInstallReport,
@@ -1200,6 +1201,9 @@ export function mockApi(): Api {
         { category: "trophies", state: "ready", folderCount: 1, itemCount: 320, primaryPath: `${userDir}/graphics/Trophy`, downloadUrl: "https://sortitoutsi.net/graphics/style/32/trophies-megapack" },
       ],
     }),
+    graphicsLayout: async (): Promise<LayoutReport> => ({ graphicsDir: `${userDir}/graphics`, issues: [] }),
+    fixGraphicsLayout: async (): Promise<LayoutReport> => ({ graphicsDir: `${userDir}/graphics`, issues: [] }),
+    graphicsDiagnostics: async (): Promise<string> => "Hollyman Skin Companion (mock diagnostics)",
     autoConfigureGraphics: async (): Promise<AutoSetupReport> => ({
       configuredCategories: 1,
       stadiumsMapped: 11341,

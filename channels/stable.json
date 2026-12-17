@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.11",
-    "date": "2026-12-16",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.11",
-    "minApp": "2.0.0-alpha.10",
+    "version": "2.0.0-alpha.12",
+    "date": "2026-12-18",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.12",
+    "minApp": "2.0.0-alpha.12",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.11/hollyman-27-skin-2.0.0-alpha.11.zip",
-      "sha256": "e818dd1cb7d723f2f1a9a7368a67771cc21124e4536f2b034016e39449376be9",
-      "size": 47904646
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.12/hollyman-27-skin-2.0.0-alpha.12.zip",
+      "sha256": "4ac6a3bd885f4c291d3ad54ecb752d2d241a21e3e134e762ca319a4ee6d69fec",
+      "size": 47905373
     }
   },
   "platforms": {
@@ -28,6 +28,32 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.12",
+      "date": "2026-12-18",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**Permanent announcement standard.** Companion shows a one-time, language-aware toast when new club skins appear, and one dismissible Home popup per new app version. Dismissals are version-keyed, so they never loop while the next release still announces itself."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**FM startup hang after the Braga wallpaper test.** The Braga/Vitória wallpaper and identity edits were reverted to the previously shipped alpha.11 state (SC Braga, Vitória SC) after `fm.exe` stopped responding on the opening screen (Windows Application Hang ID 1002, 18.12.2026 01:31:57). No USS error appears in `Player.log`; the Companion announcement and update-popup standard is unchanged."
+          ]
+        },
+        {
+          "title": "Docs",
+          "items": [
+            "Added `docs/UPDATE-BOOKLET.md`, the permanent update & usage booklet: what changed in 2.0.0-alpha.12, how existing users update (close FM27 and Companion, place the new files, Extras → Auto-Scan & Configure All, FM27 Preferences → Reset → Clear Cache, Interface → Reload Skin), and how the backups/rollback work. It is part of every release from now on and is kept in sync with `README.md`, this changelog and `app/CHANGELOG.md`.",
+            "The same booklet is inside the Companion as a **Guide** tab, translated into all 7 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `pt`); each language file carries the same sections so future releases update the doc and the 7 `guide` blocks together.",
+            "`docs/DESIGN-REFERENCE.md` records the permanent new-skin notification and Home update popup as rules 10.6–10.7, and the README theme counts now match the 7 leagues / 52 variants (Liga Portugal included)."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.0.0-alpha.11",
       "date": "2026-12-16",

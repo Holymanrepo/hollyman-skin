@@ -405,12 +405,13 @@ pub fn install(
             Err(error) => ui_warnings.push(error.to_string()),
         }
     }
-    crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
-    crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
+    // Graphics are manual slots now: install never scans or links them.
     state.save(dirs)?;
     journal.committed = true;
     journal.save(dirs)?;
     journal.clean_up();
+    // Post-install housekeeping: old versions, archives and link folders.
+    let _ = crate::cleanup::cleanup_legacy_versions(ctx, &mut state);
     Journal::clear(dirs);
     cache.save(dirs);
 
@@ -680,10 +681,10 @@ pub fn install_local_skin(
             Err(error) => ui_warnings.push(error.to_string()),
         }
     }
-    crate::stadiums::auto_configure_and_sync_skin(ctx, user_dir, &skin_target, &mut state);
-    crate::graphics_packs::auto_configure_cities_and_sync(user_dir, &skin_target, &mut state);
+    // Graphics are manual slots now: install never scans or links them.
     state.save(dirs)?;
     ctx.log(format!("Installed bundled Hollyman Skin {version} into {}", skin_target.display()));
+    let _ = crate::cleanup::cleanup_legacy_versions(ctx, &mut state);
     ctx.progress(Step::Finishing, "", 100.0, false);
 
     Ok(InstallReport {

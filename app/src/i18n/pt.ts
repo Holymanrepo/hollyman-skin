@@ -220,6 +220,31 @@ const pt: Strings = {
 
   extras: {
     title: "Extras",
+    slotsTitle: "Slots de gráficos",
+    slotsIntro: "Escolhe cada pasta tu mesmo. Nada é analisado até escolheres.",
+    slots: {
+      stadiumBg: { title: "Fundos de estádio", body: "Foto exterior do estádio para a FEA TV e a visão geral do clube." },
+      stadiumIn: { title: "Interiores de estádio", body: "Foto interior do estádio, associada por clube e estádio." },
+      city: { title: "Imagens de cidade", body: "Foto da cidade do clube para o cartão de cidade." },
+      trophy: { title: "Troféus", body: "Pacote de troféus com imagens das competições." },
+    },
+    slotReady: "Pronto",
+    slotWarning: "Requer atenção",
+    slotEmpty: "Não selecionado",
+    slotNoPath: "Ainda não há pasta selecionada.",
+    slotMapped: (count: number) => `${n(count)} associados`,
+    slotUnresolved: (count: number) => `${n(count)} por resolver`,
+    slotConflicts: (count: number) => `pacotes em conflito: ${count}`,
+    slotChooseFolder: "Escolher pasta",
+    slotChooseConfig: "Escolher config.xml",
+    slotClear: "Remover",
+    slotFallbackWarning: "A saída dos links fica fora da pasta graphics do FM, por isso o FM27 não a pode carregar diretamente. Mantém o pacote dentro de graphics para as fotos no jogo.",
+    slotReloadHint: "Após uma alteração, no FM27: Limpar cache → Recarregar skin.",
+    cleanupTitle: "Restos de versões antigas",
+    cleanupIntro: "Remove cópias antigas do Companion, arquivos de links e pastas de links sem uso. Os teus pacotes gráficos e a versão atual ficam.",
+    cleanupButton: "Limpar restos antigos",
+    cleanupReport: (exe: number, archives: number, links: number, fields: number, entries: number, bytes: string, failed: number) =>
+      `Removidos ${exe} backup(s) do EXE, ${archives} arquivo(s) de links e ${links} pasta(s) de links; limpos ${fields} campo(s) de estado e ${entries} registo(s) de slot; ${bytes} libertados${failed ? `; ${failed} item(ns) falharam` : ""}.`,
     trophies: "Troféus",
     intro:
       "A Hollyman Skin mostra o troféu de cada competição quando você tem um pacote de troféus. Sem ele, mostra um troféu incluído na skin.",
@@ -338,7 +363,7 @@ const pt: Strings = {
   guide: {
     title: "Guia de atualização e uso",
     intro: "O mesmo livreto de docs/UPDATE-BOOKLET.md, dentro do app. É mantido em sincronia com README.md e os dois changelogs.",
-    version: "2.0.0-alpha.13",
+    version: "2.0.0-alpha.14",
     updated: "Atualizado em 18 de dezembro de 2026",
     sections: {
       updates: {
@@ -374,7 +399,11 @@ const pt: Strings = {
           },
           {
             title: "Canais de estádio e cidade compatíveis com ASF",
-            body: "Os configs de estádio que mapeiam continent/<clube> e os de cidade que mapeiam nation/<clube> passam agora para os canais hmstadium / hmcity da Hollyman. A vista alternativa de estádio (person/<clube>) també usa hmstadium, por isso os pacotes de caras nunca são tocados. Os registos originais são mantidos e copiados.",
+            body: "Os configs de estádio que mapeiam continent/<clube> e os de cidade que mapeiam nation/<clube> passam agora para os canais hmstadium / hmcity da Hollyman. A vista alternativa de estádio (person/<clube>) também usa hmstadium, por isso os pacotes de caras nunca são tocados. Os registos originais são mantidos e copiados.",
+          },
+          {
+            title: "Slots de gráficos manuais",
+            body: "Os cartões de estádio e cidade agora só aceitam um config.xml. Escolhe o config do teu pacote, verifica mapped / unresolved / pacotes em conflito e depois no FM27: Limpar cache e Recarregar skin. As cópias antigas do Companion, os arquivos de links e as pastas de links sem uso são limpos automaticamente, e a desinstalação pode restaurar os teus configs de gráficos.",
           },
         ],
       },
@@ -382,7 +411,7 @@ const pt: Strings = {
         title: "2. Como atualizar de uma versão anterior",
         steps: [
           "Grave o jogo e feche o FM27 e o Hollyman Skin Companion.",
-          "Descarregue o Companion 2.0.0-alpha.13 (instalador ou portátil) e o pacote de skin atual.",
+          "Descarregue o Companion 2.0.0-alpha.14 (instalador ou portátil) e o pacote de skin atual.",
           "Instale o novo Companion por cima do antigo; guarde o EXE antigo como .bak se quiser voltar.",
           "Abra o Companion e clique em Instalar se o skin for mais antigo que o app.",
           "Execute Extras → Auto-Scan & Configure All e aguarde o fim.",
@@ -554,6 +583,7 @@ const pt: Strings = {
       confirm: "Restaurar",
     },
     uninstall: {
+      restoreGraphics: "Restaurar também as definições de gráficos",
       title: "Desinstalar a Hollyman Skin?",
       body: "Os bundles originais são restaurados e os arquivos da skin que este aplicativo instalou são removidos. Seus jogos salvos e outras skins não são alterados.",
       switchFirst: "Se a Hollyman Skin estiver selecionada, volte antes para a skin padrão nas Preferências do jogo.",

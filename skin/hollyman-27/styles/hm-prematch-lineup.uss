@@ -1,0 +1,195 @@
+/* ============================================================================
+   Hollyman Skin - CLEAN-ROOM pre-match lineup (FM27 screen 120900)
+   ============================================================================
+   Behaviour-level reimplementation, not a copy of ASF FM27 code or assets.
+   No asf-* class name, UXML node, texture or font file is reused.
+
+   SCOPE EXCEPTION (documented): the shipped pre-match visual tree exposes no
+   .hm-* / #hm-* hook that USS can reach without patching a bundle. Every rule
+   below is therefore anchored on the FM screen root .prematch-lineup-default
+   plus one exact team-lineup-sitv-* descendant (both present in vanilla FM27).
+   No bare shared class is targeted on its own, and nothing outside this screen
+   is affected.
+
+   Typography: the thematic/primary family is set through the FM tokens only
+   (--typography-family-thematic / --typography-family-primary) with an OFL
+   font shipped by Hollyman Skin. -unity-font-definition is deliberately never
+   used: a direct override can hide text (same rule as DESIGN-REFERENCE §5).
+   ============================================================================ */
+
+.prematch-lineup-default {
+  --hm-prematch-accent: var(--hollyman-primary);
+  --hm-prematch-accent-soft: var(--hollyman-secondary);
+  --hm-prematch-surface: var(--hollyman-surface);
+  --hm-prematch-surface-raised: var(--hollyman-surface-raised);
+  --hm-prematch-line: var(--colours-alpha-light-12);
+  --hm-prematch-text: var(--colours-alpha-light-90);
+  --hm-prematch-text-soft: var(--colours-alpha-light-75);
+}
+
+/* ---- header strip -------------------------------------------------------- */
+
+.prematch-lineup-default .team-lineup-sitv-contents {
+  background-color: var(--hollyman-background);
+}
+
+.prematch-lineup-default .team-lineup-sitv-header {
+  padding: 4px 16px;
+  background-color: var(--hm-prematch-surface);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hm-prematch-line);
+}
+
+.prematch-lineup-default .team-lineup-sitv-header-text {
+  font-size: 20px;
+  -unity-font-style: bold;
+  letter-spacing: 3px;
+  color: var(--hm-prematch-text);
+}
+
+.prematch-lineup-default .team-lineup-sitv-header-subtext {
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--hm-prematch-accent);
+}
+
+/* ---- body and pitch ------------------------------------------------------ */
+
+.prematch-lineup-default .team-lineup-sitv-body {
+  background-color: var(--hollyman-background-dark);
+}
+
+.prematch-lineup-default .team-lineup-sitv-pitchplacement {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* ---- substitutes column -------------------------------------------------- */
+
+.prematch-lineup-default .team-lineup-sitv-subs-container {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  background-color: var(--hm-prematch-surface);
+  border-left-width: 1px;
+  border-left-color: var(--hm-prematch-line);
+}
+
+.prematch-lineup-default .team-lineup-sitv-subs-title {
+  font-size: 14px;
+  -unity-font-style: bold;
+  letter-spacing: 1px;
+  padding-bottom: 6px;
+  color: var(--hm-prematch-text-soft);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hm-prematch-line);
+}
+
+.prematch-lineup-default .team-lineup-sitv-subs-list {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+/* ---- manager block ------------------------------------------------------- */
+
+.prematch-lineup-default .team-lineup-sitv-manager-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.prematch-lineup-default .team-lineup-sitv-manager-text {
+  font-size: 26px;
+  -unity-font-style: bold;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  color: var(--hm-prematch-text);
+}
+
+/* ---- typography through the FM tokens only ------------------------------- */
+
+/* The game consumes these tokens in its own text rules; we never force a
+   font definition. Barlow Condensed Bold is OFL and ships in fonts/. */
+.prematch-lineup-default .sitext {
+  --typography-family-thematic: url("fonts/BarlowCondensed-Bold.ttf");
+}
+
+.prematch-lineup-default .team-lineup-sitv-header .sitext,
+.prematch-lineup-default .team-lineup-sitv-subs-title,
+.prematch-lineup-default .team-lineup-sitv-manager-text {
+  --typography-family-primary: url("fonts/BarlowCondensed-Bold.ttf");
+}
+
+/* ---- kit-colour fallbacks ------------------------------------------------ */
+
+/* The game binds team.KitForMatch colours at runtime. These are only the
+   fallbacks when no binding is present; they never replace the binding. */
+.prematch-lineup-default .fm-club-primary-color {
+  background-color: var(--hm-prematch-accent);
+}
+
+.prematch-lineup-default .fm-club-secondary-color {
+  color: var(--hm-prematch-accent-soft);
+}
+
+/* ---- responsive safety --------------------------------------------------- */
+
+.hm-low-res .prematch-lineup-default .team-lineup-sitv-subs-container,
+.hm-compact .prematch-lineup-default .team-lineup-sitv-subs-container {
+  width: 220px;
+  padding: 8px;
+}
+
+.hm-low-res .prematch-lineup-default .team-lineup-sitv-manager-text,
+.hm-compact .prematch-lineup-default .team-lineup-sitv-manager-text {
+  font-size: 20px;
+}
+
+/* ============================================================================
+   UEFA Europa League lineup (PreMatchLineup-UEFA_EuropaLeague)
+   ============================================================================
+   Same clean-room rules, anchored on the UEFA template's own card class.
+   team-lineup-uel-card exists only in that template, so this cannot leak into
+   other screens. No asf-* name is used. */
+
+.team-lineup-uel-card {
+  --hm-prematch-line: var(--colours-alpha-light-12);
+  --hm-prematch-text: var(--colours-alpha-light-90);
+
+  border-width: 1px;
+  border-color: var(--hm-prematch-line);
+  border-radius: 10px;
+}
+
+.team-lineup-uel-card .team-lineup-uel-fitter {
+  padding: 4px 8px;
+}
+
+.team-lineup-uel-card .team-lineup-uel-subs-list {
+  padding: 8px 10px;
+  row-gap: 2px;
+  border-left-width: 1px;
+  border-left-color: var(--hm-prematch-line);
+}
+
+.team-lineup-uel-card .team-lineup-uel-team-name,
+.team-lineup-uel-card .team-lineup-uefa-name {
+  font-size: 18px;
+  -unity-font-style: bold;
+  letter-spacing: 2px;
+  color: var(--hm-prematch-text);
+}
+
+.team-lineup-uel-card .heading-lg {
+  letter-spacing: 2px;
+  color: var(--hm-prematch-text);
+}
+
+/* Token-only typography for the UEFA broadcast labels. */
+.team-lineup-uel-card .uefa-europa-font {
+  --typography-family-thematic: url("fonts/BarlowCondensed-Bold.ttf");
+  --typography-family-primary: url("fonts/BarlowCondensed-Bold.ttf");
+}
+
+.team-lineup-uel-card .layout-divider-solid-vertical {
+  background-color: var(--hm-prematch-line);
+}

@@ -5,7 +5,9 @@ All notable changes to **Hollyman Skin** are documented in this file.
 ## [Unreleased]
 
 ### Added
-- **Stadium and city packs from any folder or drive.** Picking a folder outside `graphics` in Extras keeps the pack where it is instead of copying it into the FM user folder: Companion writes/updates that pack's `config.xml` (the original is kept as `config.xml.hollyman-backup`) and links only the matched photos into `Hollyman Stadium Links` / `Hollyman City Links`. On the same drive these are hard links, so no second copy of the images is stored; on another drive Windows cannot hard-link and only the matched photos are copied.
+- **Manual graphics slots (no automatic scanning).** Companion now exposes four independent slots - Stadium Backgrounds, Stadium Insides, City Pictures and Trophies - and scans nothing until the user picks a folder or `config.xml` for one of them. Faces and kits are no longer part of the Companion graphics flow. Selections inside `graphics/logos`, `faces`, `kits` or old `Hollyman * Links` folders are rejected, FM running blocks any write, and `mapped`, `unresolved` and `conflicting pack(s)` are reported before a card can look ready.
+- **External link roots.** Stadium and city output is staged under `%LocalAppData%\HollymanSkin\2.0.0-alpha.13\links\...` (with an isolated config copy in the skin's `_links` folder), never inside FM's `graphics` tree. Because FM27 only loads configs from its own graphics folder, these slots report `engineReadable: false` and a visible fallback warning instead of pretending to be Ready. Trophy selections stay engine-readable.
+- **Stadium and city packs from any folder or drive.** Picking a folder outside `graphics` keeps the pack where it is instead of copying it into the FM user folder: Companion writes/updates that pack's `config.xml` (the original is kept as `config.xml.hollyman-backup`) and links only the matched photos into `Hollyman Stadium Links` / `Hollyman City Links`. On the same drive these are hard links, so no second copy of the images is stored; on another drive Windows cannot hard-link and only the matched photos are copied.
 - **`config.xml` is the source of truth for paths.** Both the root and nested `config.xml` files under `graphics` are read: `from=` matches case-insensitively, with or without a file extension, and with `\` or `/`; `to=` understands `pictures/team|club|stadium/<id>/...`. Packs installed under any folder name (Sortitoutsi megapacks, custom configs) therefore map by FM27 id without renaming images.
 
 ### Notes
@@ -16,6 +18,16 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - Choosing a stadium or city folder from another location no longer duplicates the whole pack inside `graphics`, and stale external paths are ignored instead of breaking discovery.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
+
+## [2.0.0-alpha.14] - 2026-12-19
+
+### Added
+- **Config-only graphics slots.** Stadium Backgrounds, Stadium Insides and City Pictures now accept only a `config.xml`; the folder and ZIP pickers are gone from those cards. The trophy card keeps its own folder flow. The selected config's folder is the pack root, its original records are preserved and backed up, and the report shows mapped, unresolved, conflicting packs and the fallback warning.
+- **Legacy leftover cleanup.** `cleanup_legacy_versions` removes old Companion EXE backups (the newest one stays), old link archives, stale `Hollyman * Links` folders and legacy state fields. User packs, the active skin, the current bundles and their backups are never removed. It runs on launch, after an install and from the Extras button, and is idempotent.
+- **Graphics restore on uninstall.** Uninstall now offers "Also restore graphics settings" (on by default): Hollyman-written configs come back from their backups, recorded file renames are reverted, and an orphaned `hm-tv-fallback.jpg` is removed. A config the user edited afterwards is left alone.
+
+### Notes
+- External link roots under `%LocalAppData%\HollymanSkin\...` are outside FM's graphics tree; the UI reports `engineReadable: false` and a fallback warning instead of Ready.
 
 ## [2.0.0-alpha.13] - 2026-12-18
 

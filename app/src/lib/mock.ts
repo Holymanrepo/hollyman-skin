@@ -1,14 +1,12 @@
 import type { Api } from "./api";
 import { BRAND } from "./brand";
 import type {
-  AutoSetupReport,
+  CleanupReport,
   FixtureArtStatus,
   FontStatus,
-  GraphicsOverview,
-  LayoutReport,
+  GraphicsSlotKind,
+  GraphicsSlotStatus,
   HomeState,
-  PackCategory,
-  PackInstallReport,
   Progress,
   QuickAdvanceStatus,
   Snapshot,
@@ -948,6 +946,26 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function emptySlot(kind: GraphicsSlotKind): GraphicsSlotStatus {
+  return {
+    kind,
+    path: null,
+    packRoot: null,
+    configPath: null,
+    linkRoot: null,
+    skinFallbackRoot: null,
+    engineReadable: kind === "trophy",
+    fallback: kind !== "trophy",
+    images: 0,
+    mapped: 0,
+    unresolved: 0,
+    conflicting: 0,
+    state: "empty",
+    message: null,
+    warnings: [],
+  };
+}
+
 export function mockApi(): Api {
   const params = new URLSearchParams(window.location.search);
   let state: HomeState = (params.get("state") as HomeState) || "notInstalled";
@@ -1042,6 +1060,7 @@ export function mockApi(): Api {
   });
 
   let activePitch = "pitch-1";
+  let mockSlots: GraphicsSlotStatus[] = (["stadiumBg", "stadiumIn", "city", "trophy"] as GraphicsSlotKind[]).map(emptySlot);
 
   const makeVariants = (): VariantStatus => ({
     active: activeVariant,
@@ -1076,7 +1095,7 @@ export function mockApi(): Api {
     installBundled: runFakeInstall,
     cancel: async () => {},
     restoreBundles: async () => ({ restored: [], leftAlone: [], missingBackup: [], skinFilesRemoved: 0, skinLeftAlone: false }),
-    uninstall: async () => {
+    uninstall: async (_restoreGraphics: boolean) => {
       skinInstalled = false;
       state = "notInstalled";
       return { restored: [], leftAlone: [], missingBackup: [], skinFilesRemoved: 24, skinLeftAlone: false };
@@ -1191,38 +1210,57 @@ export function mockApi(): Api {
     setupStadiums: async (path) => ({ path, images: 7915, mappedClubs: 11341 }),
     undoStadiums: async (path) => ({ path, restoredBackup: true }),
     openStadiumFolder: async () => {},
-    graphicsOverview: async (): Promise<GraphicsOverview> => ({
-      graphicsDir: `${userDir}/graphics`,
-      packs: [
-        { category: "faces", state: "ready", folderCount: 2, itemCount: 380000, primaryPath: `${userDir}/graphics/faces`, downloadUrl: "https://sortitoutsi.net/graphics/style/1/cut-out-player-faces" },
-        { category: "kits", state: "ready", folderCount: 12, itemCount: 1450, primaryPath: `${userDir}/graphics/Kits`, downloadUrl: "https://sortitoutsi.net/graphics/style/2/ss-kits" },
-        { category: "stadiums", state: "ready", folderCount: 1, itemCount: 11341, primaryPath: `${userDir}/graphics/Stadium`, downloadUrl: "https://sortitoutsi.net/graphics/style/17/sortitoutsi-backgrounds-megapack" },
-        { category: "cities", state: "ready", folderCount: 1, itemCount: 2200, primaryPath: `${userDir}/graphics/City Pics`, downloadUrl: "https://sortitoutsi.net/content/44650/city-pictures-mega-pack" },
-        { category: "trophies", state: "ready", folderCount: 1, itemCount: 320, primaryPath: `${userDir}/graphics/Trophy`, downloadUrl: "https://sortitoutsi.net/graphics/style/32/trophies-megapack" },
-      ],
-    }),
-    graphicsLayout: async (): Promise<LayoutReport> => ({ graphicsDir: `${userDir}/graphics`, issues: [] }),
-    fixGraphicsLayout: async (): Promise<LayoutReport> => ({ graphicsDir: `${userDir}/graphics`, issues: [] }),
-    graphicsDiagnostics: async (): Promise<string> => "Hollyman Skin Companion (mock diagnostics)",
-    autoConfigureGraphics: async (): Promise<AutoSetupReport> => ({
-      configuredCategories: 1,
-      stadiumsMapped: 11341,
-      trophiesConfigured: 0,
-      facesConfigured: 0,
-      citiesConfigured: 0,
-      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
-    }),
-    installGraphicsPack: async (category: PackCategory): Promise<PackInstallReport> => ({
-      category,
-      destination: `${userDir}/graphics/${category}`,
-      filesInstalled: 120,
-      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
-    }),
-    setupGraphicsFolder: async (category: PackCategory): Promise<PackInstallReport> => ({
-      category,
-      destination: `${userDir}/graphics/${category}`,
-      filesInstalled: 120,
-      overview: { graphicsDir: `${userDir}/graphics`, packs: [] },
+    graphicsSlots: async () => mockSlots,
+    selectGraphicsSlot: async (kind, path) => {
+      const trophy = kind === "trophy";
+      mockSlots = mockSlots.map((slot) =>
+        slot.kind === kind
+          ? {
+              ...slot,
+              path,
+              images: 120,
+              mapped: 117,
+              unresolved: 3,
+              conflicting: 0,
+              engineReadable: trophy,
+              fallback: !trophy,
+              state: trophy ? "ready" : "warning",
+              linkRoot: trophy ? null : `${userDir}/../HollymanSkin/2.0.0-alpha.13/links/${kind === "city" ? "city" : "stadium"}`,
+              skinFallbackRoot: trophy ? null : `${userDir}/skins/hollyman-27/_links/${kind === "city" ? "city" : "stadium"}`,
+              message: trophy ? null : "Stored outside FM's graphics folder: FM27 cannot load external link roots.",
+            }
+          : slot,
+      );
+      return mockSlots;
+    },
+    clearGraphicsSlot: async (kind) => {
+      mockSlots = mockSlots.map((slot) => (slot.kind === kind ? emptySlot(kind) : slot));
+      return mockSlots;
+    },
+    selectGraphicsSlotConfig: async (kind, configPath) => {
+      const packRoot = configPath.replace(/[\\/][^\\/]*$/, "");
+      const next: GraphicsSlotStatus = {
+        ...emptySlot(kind),
+        path: packRoot,
+        packRoot,
+        configPath,
+        images: 120,
+        mapped: 117,
+        unresolved: 3,
+        state: kind === "trophy" ? "ready" : "warning",
+        message: kind === "trophy" ? null : "Stored outside FM's graphics folder: FM27 cannot load external link roots.",
+      };
+      mockSlots = mockSlots.map((slot) => (slot.kind === kind ? next : slot));
+      return next;
+    },
+    cleanupLegacyVersions: async (): Promise<CleanupReport> => ({
+      exeBackupsRemoved: 0,
+      linkArchivesRemoved: 0,
+      linkFarmsRemoved: 0,
+      legacyStateFieldsCleared: 0,
+      slotEntriesCleared: 0,
+      bytesFreed: 0,
+      failed: 0,
     }),
     openLink: async (url) => {
       window.open(url, "_blank", "noopener,noreferrer");

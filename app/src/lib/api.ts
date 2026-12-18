@@ -3,16 +3,14 @@
 
 import type {
   AppUpdate,
-  AutoSetupReport,
+  CleanupReport,
   EngineError,
   FixtureArtStatus,
   FolderKind,
   FontStatus,
-  GraphicsOverview,
-  LayoutReport,
+  GraphicsSlotKind,
+  GraphicsSlotStatus,
   InstallReport,
-  PackCategory,
-  PackInstallReport,
   Progress,
   QuickAdvanceStatus,
   RestoreReport,
@@ -35,7 +33,7 @@ export interface Api {
   installBundled(): Promise<InstallReport>;
   cancel(): Promise<void>;
   restoreBundles(): Promise<RestoreReport>;
-  uninstall(): Promise<RestoreReport>;
+  uninstall(restoreGraphics: boolean): Promise<RestoreReport>;
   setGameDir(path: string): Promise<void>;
   setUserDir(path: string): Promise<void>;
   listVariants(): Promise<VariantStatus>;
@@ -60,13 +58,11 @@ export interface Api {
   setupStadiums(path: string): Promise<StadiumReport>;
   undoStadiums(path: string): Promise<StadiumUndoReport>;
   openStadiumFolder(path: string): Promise<void>;
-  graphicsOverview(): Promise<GraphicsOverview>;
-  graphicsLayout(): Promise<LayoutReport>;
-  fixGraphicsLayout(): Promise<LayoutReport>;
-  graphicsDiagnostics(): Promise<string>;
-  autoConfigureGraphics(): Promise<AutoSetupReport>;
-  installGraphicsPack(category: PackCategory, source: string): Promise<PackInstallReport>;
-  setupGraphicsFolder(category: PackCategory, source: string): Promise<PackInstallReport>;
+  graphicsSlots(): Promise<GraphicsSlotStatus[]>;
+  selectGraphicsSlot(kind: GraphicsSlotKind, path: string): Promise<GraphicsSlotStatus[]>;
+  selectGraphicsSlotConfig(kind: GraphicsSlotKind, configPath: string): Promise<GraphicsSlotStatus>;
+  clearGraphicsSlot(kind: GraphicsSlotKind): Promise<GraphicsSlotStatus[]>;
+  cleanupLegacyVersions(): Promise<CleanupReport>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   verifyGameFiles(): Promise<void>;
@@ -112,7 +108,7 @@ async function tauriApi(): Promise<Api> {
     installBundled: () => invoke<InstallReport>("install_bundled"),
     cancel: () => invoke("cancel"),
     restoreBundles: () => invoke<RestoreReport>("restore_bundles"),
-    uninstall: () => invoke<RestoreReport>("uninstall"),
+    uninstall: (restoreGraphics) => invoke<RestoreReport>("uninstall", { restoreGraphics }),
     setGameDir: (path) => invoke("set_game_dir", { path }),
     setUserDir: (path) => invoke("set_user_dir", { path }),
     listVariants: () => invoke<VariantStatus>("list_variants"),
@@ -154,13 +150,12 @@ async function tauriApi(): Promise<Api> {
     setupStadiums: (path) => invoke<StadiumReport>("setup_stadiums", { path }),
     undoStadiums: (path) => invoke<StadiumUndoReport>("undo_stadiums", { path }),
     openStadiumFolder: (path) => invoke("open_stadium_folder", { path }),
-    graphicsOverview: () => invoke<GraphicsOverview>("graphics_overview"),
-    graphicsLayout: () => invoke<LayoutReport>("graphics_layout"),
-    fixGraphicsLayout: () => invoke<LayoutReport>("fix_graphics_layout"),
-    graphicsDiagnostics: () => invoke<string>("graphics_diagnostics"),
-    autoConfigureGraphics: () => invoke<AutoSetupReport>("auto_configure_graphics"),
-    installGraphicsPack: (category, source) => invoke<PackInstallReport>("install_graphics_pack", { category, source }),
-    setupGraphicsFolder: (category, source) => invoke<PackInstallReport>("setup_graphics_folder", { category, source }),
+    graphicsSlots: () => invoke<GraphicsSlotStatus[]>("graphics_slots"),
+    selectGraphicsSlot: (kind, path) => invoke<GraphicsSlotStatus[]>("select_graphics_slot", { kind, path }),
+    selectGraphicsSlotConfig: (kind, configPath) =>
+      invoke<GraphicsSlotStatus>("select_graphics_slot_config", { slot: kind, configPath }),
+    clearGraphicsSlot: (kind) => invoke<GraphicsSlotStatus[]>("clear_graphics_slot", { kind }),
+    cleanupLegacyVersions: () => invoke<CleanupReport>("cleanup_legacy_versions"),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

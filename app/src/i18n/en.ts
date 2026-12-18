@@ -225,6 +225,31 @@ const en = {
 
   extras: {
     title: "Extras",
+    slotsTitle: "Graphics slots",
+    slotsIntro: "Pick each folder yourself. Nothing is scanned until you choose one.",
+    slots: {
+      stadiumBg: { title: "Stadium Backgrounds", body: "Outside stadium photo used by FEA TV and the club overview." },
+      stadiumIn: { title: "Stadium Insides", body: "Interior stadium photo, mapped by club and stadium id." },
+      city: { title: "City Pictures", body: "Club city photo for the overview city card." },
+      trophy: { title: "Trophies", body: "Trophy pack with competition images." },
+    },
+    slotReady: "Ready",
+    slotWarning: "Needs attention",
+    slotEmpty: "Not selected",
+    slotNoPath: "No folder selected yet.",
+    slotMapped: (count: number) => `${n(count)} mapped`,
+    slotUnresolved: (count: number) => `${n(count)} unresolved`,
+    slotConflicts: (count: number) => `conflicting pack(s): ${count}`,
+    slotChooseFolder: "Choose folder",
+    slotChooseConfig: "Choose config.xml",
+    slotClear: "Clear",
+    slotFallbackWarning: "The link output is stored outside FM's graphics folder, so FM27 cannot load it directly. Keep the pack inside graphics for in-game photos.",
+    slotReloadHint: "After a change, use Clear Cache → Reload Skin in FM27.",
+    cleanupTitle: "Old version leftovers",
+    cleanupIntro: "Removes old Companion backups, link archives and stale link folders. Your graphics packs and the current version stay.",
+    cleanupButton: "Clean up old leftovers",
+    cleanupReport: (exe: number, archives: number, links: number, fields: number, entries: number, bytes: string, failed: number) =>
+      `Removed ${exe} EXE backup(s), ${archives} link archive(s) and ${links} link folder(s); cleared ${fields} state field(s) and ${entries} slot entr(ies); ${bytes} freed${failed ? `; ${failed} item(s) failed` : ""}.`,
     trophies: "Trophies",
     intro: "Hollyman Skin shows each competition's own trophy when you have a trophy pack. Without one, it shows a built-in trophy.",
     noUserDirTitle: "The user folder is not known yet",
@@ -341,7 +366,7 @@ const en = {
   guide: {
     title: "Update & Usage Guide",
     intro: "The same booklet as docs/UPDATE-BOOKLET.md, inside the app. It is kept in sync with README.md and both changelogs.",
-    version: "2.0.0-alpha.13",
+    version: "2.0.0-alpha.14",
     updated: "Updated 18 December 2026",
     sections: {
       updates: {
@@ -379,13 +404,17 @@ const en = {
             title: "ASF-compatible stadium and city channels",
             body: "Stadium configs that map continent/<club> and city configs that map nation/<club> are now translated into Hollyman's hmstadium / hmcity slots. The alternative stadium view (person/<club>) uses hmstadium too, so face packs are never touched. Original config records are kept and backed up.",
           },
+          {
+            title: "Manual graphics slots",
+            body: "Stadium and city cards now take only a config.xml. Pick your pack's config, check mapped / unresolved / conflicting packs, then use Clear Cache and Reload Skin in FM27. Old Companion backups, link archives and stale link folders are cleaned automatically, and uninstall can restore your graphics configs.",
+          },
         ],
       },
       updating: {
         title: "2. Updating from an earlier version",
         steps: [
           "Save your game, then close FM27 and Hollyman Skin Companion.",
-          "Download the 2.0.0-alpha.13 Companion (setup or portable) and the current skin package.",
+          "Download the 2.0.0-alpha.14 Companion (setup or portable) and the current skin package.",
           "Install the new Companion over the old one; keep the old EXE as a .bak if you want to go back.",
           "Open Companion and click Install if the skin is older than the app.",
           "Run Extras → Auto-Scan & Configure All and wait until it finishes.",
@@ -557,6 +586,7 @@ const en = {
       confirm: "Restore",
     },
     uninstall: {
+      restoreGraphics: "Also restore graphics settings",
       title: "Uninstall Hollyman Skin?",
       body: "The original bundles are restored and the skin files this app installed are removed. Your saves and other skins are not touched.",
       switchFirst: "Switch to the default skin in the game's Preferences first, if Hollyman Skin is selected.",

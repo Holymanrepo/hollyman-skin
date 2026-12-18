@@ -10,14 +10,12 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use hollyman_core::apply::{self, InstallOptions, InstallReport};
 use hollyman_core::fixture_art::{self, FixtureArtStatus};
-use hollyman_core::graphics_packs::{
-    self, AutoSetupReport, GraphicsOverview, PackCategory, PackInstallReport,
-};
 use hollyman_core::manifest::{self, Manifest};
 use hollyman_core::paths::AppDirs;
 use hollyman_core::quick_advance::{self, QuickAdvanceStatus};
 use hollyman_core::report::{Context, Progress, Reporter};
 use hollyman_core::restore::{self, RestoreReport};
+use hollyman_core::slots::{self, SlotKind, SlotStatus};
 use hollyman_core::stadiums::{self, StadiumFolder, StadiumReport, StadiumStatus, StadiumUndoReport};
 use hollyman_core::state::State;
 use hollyman_core::status::{self, ManifestSource, Snapshot};
@@ -282,15 +280,24 @@ fn cancel(shared: tauri::State<'_, Arc<Shared>>) {
 
 #[tauri::command]
 async fn restore_bundles(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) -> UiResult<RestoreReport> {
-    remove(app, shared.inner().clone(), false).await
+    remove(app, shared.inner().clone(), false, false).await
 }
 
 #[tauri::command]
-async fn uninstall(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) -> UiResult<RestoreReport> {
-    remove(app, shared.inner().clone(), true).await
+async fn uninstall(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    restore_graphics: bool,
+) -> UiResult<RestoreReport> {
+    remove(app, shared.inner().clone(), true, restore_graphics).await
 }
 
-async fn remove(app: AppHandle, shared: Arc<Shared>, everything: bool) -> UiResult<RestoreReport> {
+async fn remove(
+    app: AppHandle,
+    shared: Arc<Shared>,
+    everything: bool,
+    restore_graphics: bool,
+) -> UiResult<RestoreReport> {
     blocking(move || {
         let _busy = Busy::claim(&shared)?;
         let dirs = dirs()?;
@@ -303,6 +310,16 @@ async fn remove(app: AppHandle, shared: Arc<Shared>, everything: bool) -> UiResu
         let mut state = State::load(&dirs);
         let (game, _, _) = status::resolve_folders(&ctx, &mut state);
         let game = game.ok_or(Error::NoGame)?;
+        if everything && restore_graphics {
+            // Order: graphics configs first, then legacy leftovers, then bundles
+            // and skin files (the existing uninstall below).
+            if let Err(error) = hollyman_core::slots::restore_graphics_for_uninstall(&ctx, &mut state) {
+                ctx.log(format!("Graphics restore stopped: {error}"));
+            }
+            if let Err(error) = hollyman_core::cleanup::cleanup_legacy_versions(&ctx, &mut state) {
+                ctx.log(format!("Legacy cleanup stopped: {error}"));
+            }
+        }
         let result = if everything {
             restore::uninstall(&ctx, &game, state.user_dir.as_deref(), manifest.as_ref())
         } else {
@@ -581,100 +598,83 @@ fn open_stadium_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
         .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
 }
 
+fn parse_slot_kind(kind: &str) -> UiResult<SlotKind> {
+    match kind {
+        "stadiumBg" | "stadium_bg" => Ok(SlotKind::StadiumBg),
+        "stadiumIn" | "stadium_in" => Ok(SlotKind::StadiumIn),
+        "city" => Ok(SlotKind::City),
+        "trophy" => Ok(SlotKind::Trophy),
+        _ => Err(UiError::other("Unknown graphics slot.")),
+    }
+}
+
+/// Manual slot model: read-only status. Nothing is scanned on startup.
 #[tauri::command]
-async fn graphics_overview() -> UiResult<GraphicsOverview> {
+async fn graphics_slots() -> UiResult<Vec<SlotStatus>> {
     blocking(move || {
-        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-        Ok(graphics_packs::overview(&ctx))
+        let dirs = dirs()?;
+        let state = State::load(&dirs);
+        let user_dir = state.user_dir.clone().ok_or(Error::NoUserDir)?;
+        Ok(slots::slots_status(&user_dir, &state))
     })
     .await
 }
 
+/// Runs only when the user picked a folder or config.xml for one slot.
 #[tauri::command]
-async fn graphics_layout() -> UiResult<hollyman_core::graphics_packs::LayoutReport> {
-    blocking(move || {
-        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-        Ok(graphics_packs::layout(&ctx))
-    })
-    .await
-}
-
-#[tauri::command]
-async fn fix_graphics_layout() -> UiResult<hollyman_core::graphics_packs::LayoutReport> {
-    blocking(move || {
-        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-        graphics_packs::fix_layout(&ctx).map_err(Into::into)
-    })
-    .await
-}
-
-#[tauri::command]
-async fn graphics_diagnostics() -> UiResult<String> {
-    blocking(move || {
-        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
-        Ok(graphics_packs::diagnostics_text(&ctx))
-    })
-    .await
-}
-
-#[tauri::command]
-async fn auto_configure_graphics(
+async fn select_graphics_slot(
     app: AppHandle,
     shared: tauri::State<'_, Arc<Shared>>,
-) -> UiResult<AutoSetupReport> {
+    kind: String,
+    path: PathBuf,
+) -> UiResult<Vec<SlotStatus>> {
+    let kind = parse_slot_kind(&kind)?;
     trophy_task(app, shared.inner().clone(), "Graphics", move |ctx| {
-        graphics_packs::auto_configure_all(ctx)
-    })
-    .await
-}
-
-fn parse_pack_category(category: &str) -> UiResult<PackCategory> {
-    match category {
-        "faces" => Ok(PackCategory::Faces),
-        "kits" => Ok(PackCategory::Kits),
-        "stadiums" => Ok(PackCategory::Stadiums),
-        "cities" => Ok(PackCategory::Cities),
-        "trophies" => Ok(PackCategory::Trophies),
-        _ => Err(UiError::other("Unknown graphics pack category.")),
-    }
-}
-
-fn category_label(category: PackCategory) -> &'static str {
-    match category {
-        PackCategory::Faces => "Faces",
-        PackCategory::Kits => "Kits",
-        PackCategory::Stadiums => "Stadiums",
-        PackCategory::Cities => "Cities",
-        PackCategory::Trophies => "Trophies",
-    }
-}
-
-#[tauri::command]
-async fn install_graphics_pack(
-    app: AppHandle,
-    shared: tauri::State<'_, Arc<Shared>>,
-    category: String,
-    source: PathBuf,
-) -> UiResult<PackInstallReport> {
-    let cat = parse_pack_category(category.as_str())?;
-    let label = category_label(cat);
-    trophy_task(app, shared.inner().clone(), label, move |ctx| {
-        graphics_packs::install_pack_zip(ctx, cat, &source)
+        let mut state = State::load(&ctx.dirs);
+        slots::select(ctx, &mut state, kind, &path)
     })
     .await
 }
 
 #[tauri::command]
-async fn setup_graphics_folder(
+async fn clear_graphics_slot(
     app: AppHandle,
     shared: tauri::State<'_, Arc<Shared>>,
-    category: String,
-    source: PathBuf,
-) -> UiResult<PackInstallReport> {
-    let cat = parse_pack_category(category.as_str())?;
-    let label = category_label(cat);
-    trophy_task(app, shared.inner().clone(), label, move |ctx| {
-        graphics_packs::setup_pack_folder(ctx, cat, &source)
+    kind: String,
+) -> UiResult<Vec<SlotStatus>> {
+    let kind = parse_slot_kind(&kind)?;
+    trophy_task(app, shared.inner().clone(), "Graphics", move |ctx| {
+        let mut state = State::load(&ctx.dirs);
+        slots::clear(ctx, &mut state, kind)
+    })
+    .await
+}
+
+/// Stadium and city slots now accept only a config.xml (the trophy card keeps
+/// its own folder flow). Returns the refreshed status of the chosen slot.
+#[tauri::command]
+async fn select_graphics_slot_config(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    slot: String,
+    config_path: PathBuf,
+) -> UiResult<SlotStatus> {
+    let kind = parse_slot_kind(&slot)?;
+    trophy_task(app, shared.inner().clone(), "Graphics", move |ctx| {
+        let mut state = State::load(&ctx.dirs);
+        slots::select_config(ctx, &mut state, kind, &config_path)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn cleanup_legacy_versions(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+) -> UiResult<hollyman_core::cleanup::CleanupReport> {
+    trophy_task(app, shared.inner().clone(), "Cleanup", move |ctx| {
+        let mut state = State::load(&ctx.dirs);
+        hollyman_core::cleanup::cleanup_legacy_versions(ctx, &mut state)
     })
     .await
 }
@@ -960,13 +960,11 @@ fn main() {
             setup_stadiums,
             undo_stadiums,
             open_stadium_folder,
-            graphics_overview,
-            graphics_layout,
-            fix_graphics_layout,
-            graphics_diagnostics,
-            auto_configure_graphics,
-            install_graphics_pack,
-            setup_graphics_folder,
+            graphics_slots,
+            select_graphics_slot,
+            select_graphics_slot_config,
+            clear_graphics_slot,
+            cleanup_legacy_versions,
         ])
         .run(tauri::generate_context!())
         .expect("Hollyman Skin Companion could not start");

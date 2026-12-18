@@ -221,6 +221,31 @@ const tr: Strings = {
 
   extras: {
     title: "Ekstralar",
+    slotsTitle: "Grafik slotları",
+    slotsIntro: "Her klasörü kendin seç. Seçim yapmadan hiçbir tarama çalışmaz.",
+    slots: {
+      stadiumBg: { title: "Stadyum Arka Planları", body: "FEA TV ve kulüp genel bakışında kullanılan dış stadyum fotoğrafı." },
+      stadiumIn: { title: "Stadyum İç Görünümü", body: "İç stadyum fotoğrafı; kulüp ve stadyum kimliğiyle eşlenir." },
+      city: { title: "Şehir Görselleri", body: "Genel bakıştaki şehir kartı için kulüp şehir fotoğrafı." },
+      trophy: { title: "Kupalar", body: "Yarışma görselleri içeren kupa paketi." },
+    },
+    slotReady: "Hazır",
+    slotWarning: "Dikkat gerekiyor",
+    slotEmpty: "Seçilmedi",
+    slotNoPath: "Henüz klasör seçilmedi.",
+    slotMapped: (count: number) => `${n(count)} eşlendi`,
+    slotUnresolved: (count: number) => `${n(count)} çözülemedi`,
+    slotConflicts: (count: number) => `çakışan paket: ${count}`,
+    slotChooseFolder: "Klasör seç",
+    slotChooseConfig: "config.xml seç",
+    slotClear: "Kaldır",
+    slotFallbackWarning: "Link çıktısı FM'nin graphics klasörü dışında tutuluyor; FM27 bunu doğrudan okuyamaz. Oyun içi görseller için paketi graphics içinde tut.",
+    slotReloadHint: "Değişiklikten sonra FM27'de Clear Cache → Reload Skin kullan.",
+    cleanupTitle: "Eski sürüm kalıntıları",
+    cleanupIntro: "Eski Companion yedeklerini, link arşivlerini ve kullanılmayan link klasörlerini temizler. Grafik paketlerin ve mevcut sürüm korunur.",
+    cleanupButton: "Eski kalıntıları temizle",
+    cleanupReport: (exe: number, archives: number, links: number, fields: number, entries: number, bytes: string, failed: number) =>
+      `${exe} EXE yedeği, ${archives} link arşivi ve ${links} link klasörü kaldırıldı; ${fields} state alanı ve ${entries} slot kaydı temizlendi; ${bytes} boşaltıldı${failed ? `; ${failed} öğe başarısız` : ""}.`,
     trophies: "Kupalar",
     intro:
       "Bir kupa paketiniz varsa Hollyman Skin her turnuvanın kendi kupasını gösterir. Paket yoksa skinle gelen bir kupa gösterir.",
@@ -340,7 +365,7 @@ const tr: Strings = {
   guide: {
     title: "Güncelleme ve Kullanım Kitapçığı",
     intro: "docs/UPDATE-BOOKLET.md ile aynı kitapçık, uygulama içinde. README.md ve iki changelog ile senkron tutulur.",
-    version: "2.0.0-alpha.13",
+    version: "2.0.0-alpha.14",
     updated: "18 Aralık 2026 tarihinde güncellendi",
     sections: {
       updates: {
@@ -378,13 +403,17 @@ const tr: Strings = {
             title: "ASF uyumlu stadyum ve şehir kanalları",
             body: "continent/<kulüp> eşleyen stadyum ve nation/<kulüp> eşleyen şehir config'leri artık Hollyman'ın hmstadium / hmcity kanallarına çevrilir. Alternatif stadyum görünümü (person/<kulüp>) de hmstadium kullanır; yüz paketlerine dokunulmaz. Orijinal kayıtlar korunur ve yedeklenir.",
           },
+          {
+            title: "Manuel grafik slotları",
+            body: "Stadyum ve şehir kartları artık yalnızca config.xml kabul eder. Paketinizin config'ini seçin, eşlenen / çözülemeyen / çakışan paketleri kontrol edin, sonra FM27'de Önbelleği temizle ve Skini yeniden yükle yapın. Eski Companion yedekleri, link arşivleri ve kullanılmayan link klasörleri otomatik temizlenir; uninstall grafik config'lerinizi geri yükleyebilir.",
+          },
         ],
       },
       updating: {
         title: "2. Daha Önce Yükleyenler Nasıl Güncellemeli?",
         steps: [
           "Oyununuzu kaydedin, FM27 ve Hollyman Skin Companion'ı kapatın.",
-          "2.0.0-alpha.13 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
+          "2.0.0-alpha.14 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
           "Yeni Companion'ı eskisinin üzerine kurun; geri dönmek isterseniz eski EXE'yi .bak olarak saklayın.",
           "Companion'ı açın; skin uygulamadan eskiyse Kur (Install) düğmesine basın.",
           "Extras → Auto-Scan & Configure All çalıştırın ve bitmesini bekleyin.",
@@ -554,6 +583,7 @@ const tr: Strings = {
       confirm: "Geri yükle",
     },
     uninstall: {
+      restoreGraphics: "Grafik ayarlarını da geri yükle",
       title: "Hollyman Skin kaldırılsın mı?",
       body: "Özgün bundle dosyaları geri yüklenir ve bu uygulamanın kurduğu skin dosyaları kaldırılır. Kayıtlı oyunlarınıza ve diğer skinlerinize dokunulmaz.",
       switchFirst: "Hollyman Skin seçiliyse önce oyunun Tercihler bölümünden varsayılan skine geçin.",

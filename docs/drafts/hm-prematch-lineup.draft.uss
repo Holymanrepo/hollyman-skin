@@ -1,0 +1,233 @@
+/* ============================================================================
+   Hollyman Skin - CLEAN-ROOM DRAFT: pre-match lineup
+   ============================================================================
+   This is a behaviour-level reimplementation, not a copy of ASF FM27 code or
+   assets. No ASF class name, UXML node, texture or font file is reused.
+   Everything is scoped to .hm-prematch / #hm-prematch so the rest of FM27
+   and the existing .hm-* sheets stay untouched.
+
+   Observed behaviours reimplemented here:
+   - a full-height lineup screen with a header strip, a tactics stage and a
+     substitutes column;
+   - the strip/body/subs blocks grow with the window (the ASF templates pair
+     every block with SIAspectRatioFitter + flex-grow classes);
+   - text colours follow the club kit at runtime; these rules are the safe
+     fallbacks (no data binding is faked in USS);
+   - the squad number keeps the game's .fm-universe-64px class and changes only
+     --typography-family-thematic, never -unity-font-definition.
+
+   Fonts: only OFL fonts already shipped by Hollyman Skin are referenced.
+   ============================================================================ */
+
+.hm-prematch {
+  --hm-prematch-accent: var(--hollyman-primary);
+  --hm-prematch-accent-soft: var(--hollyman-secondary);
+  --hm-prematch-surface: var(--hollyman-surface);
+  --hm-prematch-surface-raised: var(--hollyman-surface-raised);
+  --hm-prematch-line: var(--colours-alpha-light-12);
+  --hm-prematch-text: var(--colours-alpha-light-90);
+  --hm-prematch-text-soft: var(--colours-alpha-light-75);
+
+  flex-grow: 1;
+  flex-direction: column;
+  background-color: var(--hollyman-background);
+  color: var(--hm-prematch-text);
+}
+
+/* ---- shared layout helpers ------------------------------------------------ */
+
+.hm-prematch .hm-prematch-fit {
+  flex-grow: 1;
+  align-self: stretch;
+}
+
+.hm-prematch .hm-prematch-fit-row {
+  flex-direction: row;
+  flex-grow: 1;
+}
+
+.hm-prematch .hm-prematch-stage {
+  flex-grow: 1;
+  position: relative;
+}
+
+.hm-prematch .hm-prematch-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- header strip -------------------------------------------------------- */
+
+.hm-prematch .hm-prematch-contents {
+  flex-grow: 1;
+  flex-direction: column;
+}
+
+.hm-prematch .hm-prematch-strip {
+  flex-direction: row;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 16px;
+  background-color: var(--hm-prematch-surface);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--hm-prematch-line);
+}
+
+.hm-prematch .hm-prematch-strip-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: var(--hm-prematch-surface-raised);
+}
+
+.hm-prematch .hm-prematch-strip-texts {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm-prematch .hm-prematch-strip-lineup,
+.hm-prematch .hm-prematch-strip-formation {
+  font-size: 20px;
+  -unity-font-style: bold;
+  letter-spacing: 4px;
+  white-space: nowrap;
+  color: var(--hm-prematch-text);
+}
+
+.hm-prematch .hm-prematch-strip-formation {
+  margin-left: 12px;
+  color: var(--hm-prematch-accent);
+}
+
+/* ---- body: tactics stage and substitutes ---------------------------------- */
+
+.hm-prematch .hm-prematch-body {
+  flex-grow: 1;
+  flex-direction: row;
+  background-color: var(--hollyman-background-dark);
+}
+
+.hm-prematch .hm-prematch-pitch {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.hm-prematch .hm-prematch-subs {
+  width: 280px;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 12px;
+  gap: 6px;
+  background-color: var(--hm-prematch-surface);
+  border-left-width: 1px;
+  border-left-color: var(--hm-prematch-line);
+}
+
+.hm-prematch .hm-prematch-subs-title {
+  font-size: 14px;
+  -unity-font-style: bold;
+  letter-spacing: 1px;
+  color: var(--hm-prematch-text-soft);
+}
+
+/* The substitutes list is a StreamedObjectList in the game tree; style only
+   its Hollyman wrapper, never the shared class. */
+.hm-prematch .hm-prematch-subs-list {
+  flex-grow: 1;
+  min-height: 0;
+}
+
+/* ---- squad number typography --------------------------------------------- */
+
+/* The game already puts .fm-universe-64px on the number. We only change the
+   thematic family through the token (the mechanism documented in
+   docs/DESIGN-REFERENCE.md section 5). A direct -unity-font-definition
+   override is deliberately not used: it can hide the number. */
+.hm-prematch .hm-prematch-number.fm-universe-64px,
+.hm-prematch #hm-prematch-number .sitext.fm-universe-64px {
+  --typography-family-thematic: url("fonts/BarlowCondensed-Bold.ttf");
+  font-size: 62px;
+  -unity-text-align: middle-center;
+  translate: 0 23px;
+}
+
+/* Shirt name above the number: game font by default, so Japanese/Korean
+   names keep their glyphs. */
+.hm-prematch .hm-prematch-shirt-name {
+  --typography-family-primary: url("fonts/FiraSans-Regular.ttf");
+  font-size: 18px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  white-space: nowrap;
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+}
+
+/* ---- kit colour fallbacks ------------------------------------------------ */
+
+/* The Companion binds team.KitForMatch.textbackgroundcolour / TextColour to
+   these elements at runtime. Without a binding the theme colours are used. */
+.hm-prematch .hm-kit-text-bg {
+  background-color: var(--hm-prematch-accent);
+}
+
+.hm-prematch .hm-kit-text-colour {
+  color: var(--hollyman-on-primary);
+}
+
+.hm-prematch .hm-kit-line {
+  background-color: var(--hm-prematch-accent-soft);
+}
+
+/* ---- manager row --------------------------------------------------------- */
+
+.hm-prematch .hm-prematch-manager-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.hm-prematch .hm-prematch-manager-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.hm-prematch .hm-prematch-manager-name,
+.hm-prematch .hm-prematch-manager-first,
+.hm-prematch .hm-prematch-manager-surname {
+  font-size: 26px;
+  -unity-font-style: bold;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  color: var(--hm-prematch-text);
+}
+
+.hm-prematch .hm-prematch-manager-first {
+  letter-spacing: 5px;
+}
+
+.hm-prematch .hm-prematch-manager-surname {
+  letter-spacing: 5px;
+  color: var(--hm-prematch-text);
+}
+
+/* ---- responsive safety --------------------------------------------------- */
+
+.hm-low-res .hm-prematch .hm-prematch-subs,
+.hm-prematch.hm-compact .hm-prematch-subs {
+  width: 220px;
+  padding: 8px;
+}
+
+.hm-prematch.hm-compact .hm-prematch-manager-name,
+.hm-prematch.hm-compact .hm-prematch-manager-first,
+.hm-prematch.hm-compact .hm-prematch-manager-surname {
+  font-size: 20px;
+}

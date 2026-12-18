@@ -5,6 +5,7 @@
 //! lives here so it can be tested against temporary folders.
 
 pub mod apply;
+pub mod cleanup;
 pub mod discover;
 pub mod error;
 pub mod fixture_art;
@@ -22,6 +23,7 @@ pub mod publish;
 pub mod quick_advance;
 pub mod report;
 pub mod restore;
+pub mod slots;
 pub mod stadiums;
 pub mod startup_boost;
 pub mod state;

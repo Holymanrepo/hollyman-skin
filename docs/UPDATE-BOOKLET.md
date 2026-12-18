@@ -13,7 +13,44 @@ Aynı üç bölüm `app/src/i18n/*.ts` içindeki `guide` bloklarında 7 dilde
 güncellenir. Bölüm başlıkları ve sırası değiştirilmez; eski sürüm bilgisi
 gerekiyorsa altta arşiv olarak tutulur.
 
-Son güncelleme: 2026-12-18 · Sürüm: **2.0.0-alpha.13**
+Son güncelleme: 2026-12-19 · Sürüm: **2.0.0-alpha.14**
+
+---
+
+## 2.0.0-alpha.14
+
+### 1. Yeni Güncellemeler
+
+**Grafik slotları tamamen manuel**
+- Stadyum arka planı, stadyum iç görünümü ve şehir için artık yalnızca **config.xml** seçilir; klasör ve ZIP seçimi kaldırıldı. Kupa kartı kendi klasör akışını korur.
+- Seçilen config'in klasörü taranır; orijinal `config.xml` ilk yazımda `config.xml.hollyman-backup` olarak saklanır ve mevcut yedek ezilmez. Yalnızca Hollyman kanal kayıtları eklenir/güncellenir.
+- Seçim `graphics/logos`, `faces`, `kits`, `players`, `portraits` veya eski `Hollyman * Links` altındaysa reddedilir. FM27 açıksa hiçbir dosya yazılmaz.
+- Kartta seçili config yolu, paket kökü, eşlenen/çözülemeyen görsel, `conflicting pack(s)` ve fallback uyarısı gösterilir.
+
+**Eski sürüm kalıntılarının temizliği**
+- En yeni Companion EXE yedeği hariç eski `.bak` dosyaları, eski link arşivleri ve `graphics` altındaki eski `Hollyman * Links` klasörleri temizlenir. Mevcut sürüm, kullanıcı grafik paketleri, aktif skin ve bundle yedekleri korunur.
+- Extras ekranındaki **Eski kalıntıları temizle** düğmesi son raporu gösterir; aynı temizlik uygulama açılışında ve kurulum sonunda da çalışır.
+
+**Uninstall'da grafik geri yükleme**
+- Uninstall onayında **Grafik ayarlarını da geri yükle** seçeneği varsayılan açıktır.
+- Hollyman'ın yazdığı config'ler yedeğinden geri gelir; kaydedilmiş dosya adı değişiklikleri geri alınır; başka bir config'in kullanmadığı `hm-tv-fallback.jpg` silinir. Kullanıcı sonradan config'i düzenlediyse dosyaya dokunulmaz.
+
+### 2. Daha Önce Yükleyenler Nasıl Güncellemeli?
+
+1. FM27 ve Companion'ı kapatın.
+2. 2.0.0-alpha.14 Companion (setup veya portable) ve güncel skin paketini indirin.
+3. Yeni Companion'ı eskisinin üzerine kurun; eski EXE `.bak` olarak saklanır.
+4. Companion'ı açın, skin eskiyse **Install** düğmesine basın.
+5. Extras → **Eski kalıntıları temizle**'ye bir kez basın.
+6. Her slot için **config.xml seç** ile paketinizin config'ini gösterin.
+7. FM27 → Tercihler → Sıfırla → **Önbelleği temizle** → Arayüz → **Skini yeniden yükle**.
+
+### 3. Yedekler ve Geri Alma
+
+- Companion EXE yedekleri: `%LOCALAPPDATA%\Hollyman Skin Companion\hollyman-companion.exe.bak-*` (en yeni yedek tutulur).
+- `config.xml.hollyman-backup`: Companion'ın değiştirdiği her config'in yanında orijinal metin.
+- Uninstall'dan önce grafikler geri yüklenir; `%LocalAppData%\HollymanSkin\<version>\links\<slot>\restored\` altında ek bir kopya tutulur.
+- Kısa geri alma: FM27 ve Companion'ı kapatın; `config.xml.hollyman-backup` dosyasını `config.xml` üzerine kopyalayın; eski `hollyman-companion.exe.bak-*` dosyasını geri alın; FM27'de Önbelleği temizle → Skini yeniden yükle yapın.
 
 ---
 

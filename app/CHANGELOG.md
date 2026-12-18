@@ -3,11 +3,21 @@
 ## [Unreleased]
 
 ### Companion
+- **Manual graphics slots:** Extras now shows four independent slots (Stadium Backgrounds, Stadium Insides, City Pictures, Trophies) instead of the five-category auto hub. Nothing is scanned on startup or during skin install; a slot runs only after the user picks a folder or `config.xml`. Faces and kits leave the Companion flow.
+- **Safety checks:** selections inside `graphics/logos`, `faces`, `kits` or old `Hollyman * Links` are rejected, a running FM27 blocks writes, and each slot reports mapped / unresolved / `conflicting pack(s)` before it can look ready.
+- **External link roots:** stadium and city output is staged under `%LocalAppData%\HollymanSkin\2.0.0-alpha.13\links\...` plus an isolated `_links` config copy in the skin, never inside `graphics`. FM27 cannot read external link roots, so those slots show `engineReadable: false` with a fallback warning instead of a silent Ready.
 - **Stadium and city packs from any folder or drive:** a folder picked outside `graphics` is used in place. Companion configures that pack's `config.xml` (original kept as `config.xml.hollyman-backup`) and links only the matched photos into the central `Hollyman Stadium Links` / `Hollyman City Links` folder, so the pack is never copied twice. Hard links are used on the same drive; Windows cannot hard-link across drives, so only the matched photos are copied there.
 - **`config.xml` decides the paths:** root and nested configs under `graphics` are read with case-insensitive `from=` matching (with or without extension, `\` or `/`) and `to=` targets such as `pictures/team|club|stadium/<id>/...`.
 - **FM27 binding note:** FM27 resolves each `to=` target and the folder it loads last wins when several packs map the same slot; Companion therefore keeps one owner and lists the others as conflicts. External folders are sources only and never compete for the slot.
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
+
+## [2.0.0-alpha.14] - 2026-12-19
+
+### Companion
+- **Config-only slots:** Stadium Backgrounds, Stadium Insides and City Pictures accept only a `config.xml` now; folder and ZIP selection is gone from those cards. The trophy card keeps its folder flow. The card shows the config path, pack root, mapped / unresolved / conflicting packs and the fallback warning.
+- **Legacy cleanup:** a new cleanup pass removes old EXE backups (newest kept), old link archives, stale `Hollyman * Links` folders and legacy state fields. It runs on launch, after an install and from the Extras button, and never touches user packs, the active skin or current bundle backups.
+- **Uninstall graphics restore:** the uninstall dialog has "Also restore graphics settings" (on by default). Configs are restored from their backups, recorded renames are reverted and an orphaned fallback file is removed; user-edited configs are left alone.
 
 ## [2.0.0-alpha.13] - 2026-12-18
 

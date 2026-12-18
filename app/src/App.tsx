@@ -3,17 +3,18 @@ import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
 import { ToastStack, type ToastItem } from "./components/Toast";
 import { Button, Dialog, FileList } from "./components/ui";
-import { api, toEngineError, type Api } from "./lib/api";
+import { api, toEngineError } from "./lib/api";
 import { announceNewSkins, dismissedUpdateVersion, dismissUpdate } from "./lib/announcements";
 import { useI18n } from "./i18n";
 import { BRAND } from "./lib/brand";
 import type {
   AppUpdate,
+  CleanupReport,
   EngineError,
   FixtureArtStatus,
   FolderKind,
-  GraphicsOverview,
-  PackCategory,
+  GraphicsSlotKind,
+  GraphicsSlotStatus,
   Progress,
   RestoreReport,
   Snapshot,
@@ -60,12 +61,14 @@ export function App() {
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
   const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
-  const [graphics, setGraphics] = useState<GraphicsOverview | null>(null);
+  const [slots, setSlots] = useState<GraphicsSlotStatus[] | null>(null);
   const [variants, setVariants] = useState<VariantStatus | null>(null);
   const [applyingVariant, setApplyingVariant] = useState<string | null>(null);
   const [fixtureArt, setFixtureArt] = useState<FixtureArtStatus | null>(null);
   const [togglingFixtureArt, setTogglingFixtureArt] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [cleanupReport, setCleanupReport] = useState<CleanupReport | null>(null);
+  const [restoreGraphicsOnUninstall, setRestoreGraphicsOnUninstall] = useState(true);
   const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(() => dismissedUpdateVersion());
   const toastId = useRef(0);
   const requests = useRef(0);
@@ -122,15 +125,15 @@ export function App() {
     }
   }, []);
 
-  const refreshTrophies = useCallback(async () => {
+  const refreshExtras = useCallback(async () => {
     try {
       const client = await api();
-      const [gfxData, fixtureData] = await Promise.all([
-        client.graphicsOverview(),
+      const [fixtureData, slotData] = await Promise.all([
         client.fixtureArtStatus(),
+        client.graphicsSlots(),
       ]);
-      setGraphics(gfxData);
       setFixtureArt(fixtureData);
+      setSlots(slotData);
     } catch {
       // Extras actions report their own errors.
     }
@@ -168,15 +171,26 @@ export function App() {
   }, [userDir, refreshVariants]);
 
   useEffect(() => {
-    if (tab === "extras") void refreshTrophies();
+    if (tab === "extras") void refreshExtras();
     if (tab === "themes") void refreshVariants();
-  }, [tab, userDir, refreshTrophies, refreshVariants]);
+  }, [tab, userDir, refreshExtras, refreshVariants]);
 
   // On launch: read the manifest and check for an app update. Neither installs anything.
   useEffect(() => {
     void refresh(true);
     void checkAppUpdate(false);
   }, [refresh, checkAppUpdate]);
+
+  // Legacy leftovers are cleaned once per launch; the report is shown in Extras.
+  useEffect(() => {
+    void (async () => {
+      try {
+        setCleanupReport(await (await api()).cleanupLegacyVersions());
+      } catch {
+        // Optional maintenance: never block the UI.
+      }
+    })();
+  }, []);
 
   // Engine progress and log lines feed the overlay. The title bar follows the window state.
   useEffect(() => {
@@ -327,7 +341,7 @@ export function App() {
     begin(kind);
     try {
       const client = await api();
-      const report = kind === "restore" ? await client.restoreBundles() : await client.uninstall();
+      const report = kind === "restore" ? await client.restoreBundles() : await client.uninstall(restoreGraphicsOnUninstall);
       await finish();
       setPrompt(describeRestore(report, kind === "uninstall"));
     } catch (failure) {
@@ -435,6 +449,14 @@ export function App() {
         <>
           <p>{d.uninstall.body}</p>
           <p>{d.uninstall.switchFirst}</p>
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-text">
+            <input
+              type="checkbox"
+              checked={restoreGraphicsOnUninstall}
+              onChange={(event) => setRestoreGraphicsOnUninstall(event.target.checked)}
+            />
+            {d.uninstall.restoreGraphics}
+          </label>
         </>
       ),
       confirm: { label: d.uninstall.confirm, danger: true, run: () => void runRemove("uninstall") },
@@ -509,92 +531,58 @@ export function App() {
     }
   };
 
-  /** Runs one graphics pack operation behind the progress overlay with its exact category title. */
-  const runGraphicsTask = async (title: string, work: (client: Api) => Promise<Prompt>) => {
-    begin("trophies", title);
+  /** Runs only after the user picked a folder or config.xml for one slot. */
+  const chooseSlotPath = async (kind: GraphicsSlotKind, mode: "folder" | "config") => {
+    const label = t.extras.slots[kind].title;
     try {
-      const done = await work(await api());
-      setTask(null);
-      await refreshTrophies();
-      setPrompt(done);
+      const client = await api();
+      const picked =
+        mode === "folder"
+          ? await client.pickFolder(label, snapshot?.userDir)
+          : await client.pickFile(label, ["xml"], snapshot?.userDir);
+      if (!picked) return;
+      begin("trophies", label);
+      try {
+        setSlots(await client.selectGraphicsSlot(kind, picked));
+      } finally {
+        setTask(null);
+      }
     } catch (failure) {
-      const engineError = toEngineError(failure);
       setTask(null);
-      await refreshTrophies();
+      const engineError = toEngineError(failure);
       if (engineError.code !== "cancelled") {
         setPrompt({
-          title,
+          title: mode === "folder" ? d.badFolder : d.badFile,
           body: <p className="selectable">{engine(engineError.message)}</p>,
         });
       }
     }
   };
 
-  const runAutoConfigureGraphics = () => {
-    void runGraphicsTask(t.extras.gfxHubAutoSetup, async (client) => {
-      const report = await client.autoConfigureGraphics();
-      setGraphics(report.overview);
-      return {
-        title: t.extras.gfxHubAutoDoneTitle,
-        body: (
-          <>
-            <p>{t.extras.gfxHubAutoDoneBody(report.configuredCategories)}</p>
-            {report.warnings?.map((warning) => (
-              <p key={warning} className="text-warning">
-                {warning}
-              </p>
-            ))}
-          </>
-        ),
-      };
-    });
-  };
-
-  const chooseGraphicsPackZip = async (category: PackCategory) => {
-    const label = t.extras.gfxHubCategories[category];
+  const clearSlot = async (kind: GraphicsSlotKind) => {
     try {
-      const picked = await (await api()).pickFile(label, ["zip"]);
-      if (!picked) return;
-      void runGraphicsTask(label, async (client) => {
-        const report = await client.installGraphicsPack(category, picked);
-        setGraphics(report.overview);
-        return {
-          title: `${label} — ${t.extras.gfxHubInstallDoneTitle}`,
-          body: (
-            <>
-              <FileList names={[report.destination]} />
-              <p>{t.extras.gfxHubInstallDoneBody(report.filesInstalled)}</p>
-            </>
-          ),
-        };
-      });
+      begin("trophies", t.extras.slots[kind].title);
+      try {
+        setSlots(await (await api()).clearGraphicsSlot(kind));
+      } finally {
+        setTask(null);
+      }
     } catch (failure) {
-      setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+      setTask(null);
+      const engineError = toEngineError(failure);
+      setPrompt({
+        title: t.extras.slots[kind].title,
+        body: <p className="selectable">{engine(engineError.message)}</p>,
+      });
     }
   };
 
-  const chooseGraphicsFolder = async (category: PackCategory) => {
-    const label = t.extras.gfxHubCategories[category];
+  const runCleanup = async () => {
+    begin("trophies", t.extras.cleanupTitle);
     try {
-      const client = await api();
-      const startAt = graphics?.graphicsDir ?? snapshot?.userDir;
-      const picked = await client.pickFolder(label, startAt);
-      if (!picked) return;
-      void runGraphicsTask(label, async (c) => {
-        const report = await c.setupGraphicsFolder(category, picked);
-        setGraphics(report.overview);
-        return {
-          title: `${label} — ${t.extras.gfxHubInstallDoneTitle}`,
-          body: (
-            <>
-              <FileList names={[report.destination]} />
-              <p>{t.extras.gfxHubInstallDoneBody(report.filesInstalled)}</p>
-            </>
-          ),
-        };
-      });
-    } catch (failure) {
-      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
+      setCleanupReport(await (await api()).cleanupLegacyVersions());
+    } finally {
+      setTask(null);
     }
   };
 
@@ -672,25 +660,16 @@ export function App() {
         {tab === "extras" && (
           <Extras
             snapshot={snapshot}
-            graphics={graphics}
+            slots={slots}
+            cleanupReport={cleanupReport}
             fixtureArt={fixtureArt}
             togglingFixtureArt={togglingFixtureArt}
             onOpenLink={openLink}
-            onAutoConfigureGraphics={runAutoConfigureGraphics}
-            onInstallGraphicsPack={(cat) => void chooseGraphicsPackZip(cat)}
-            onChooseGraphicsFolder={(cat) => void chooseGraphicsFolder(cat)}
-            onOpenGraphicsFolder={(path) => void openStadiumFolder(path)}
-            onFixGraphicsLayout={() =>
-              void (async () => {
-                try {
-                  await (await api()).fixGraphicsLayout();
-                  await refreshTrophies();
-                } catch {
-                  // The Extras hub reports its own errors.
-                }
-              })()
-            }
-            onCopyDiagnostics={async () => (await api()).graphicsDiagnostics()}
+            onChooseSlotFolder={(kind) => void chooseSlotPath(kind, "folder")}
+            onChooseSlotConfig={(kind) => void chooseSlotPath(kind, "config")}
+            onClearSlot={(kind) => void clearSlot(kind)}
+            onCleanup={() => void runCleanup()}
+            onOpenSlotFolder={(path) => void openStadiumFolder(path)}
             onToggleFixtureArt={(enabled) => void toggleFixtureArt(enabled)}
             onOpenCompetitionsFolder={() => void openFolder("competitions")}
           />

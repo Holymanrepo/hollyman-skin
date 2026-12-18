@@ -81,6 +81,10 @@ pub struct State {
     /// `external_stadium_dirs`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub external_city_dirs: Vec<PathBuf>,
+    /// Manual graphics slots: stadium background, stadium inside, city and
+    /// trophy. Empty until the user picks a folder in Companion.
+    #[serde(default)]
+    pub graphics_slots: crate::slots::GraphicsSlots,
 }
 
 fn default_true() -> bool {
@@ -113,6 +117,7 @@ impl Default for State {
             startup_boost_patched_sha: None,
             external_stadium_dirs: Vec::new(),
             external_city_dirs: Vec::new(),
+            graphics_slots: Default::default(),
         }
     }
 }

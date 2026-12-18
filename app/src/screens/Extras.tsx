@@ -1,63 +1,39 @@
-import { useState } from "react";
 import { StartupBoostCard } from "../components/StartupBoostCard";
-import { Badge, Button, Card, Notice, OpenButton, Row } from "../components/ui";
+import { Badge, Button, Card, Notice, OpenButton } from "../components/ui";
 import { useI18n } from "../i18n";
-import type {
-  FixtureArtStatus,
-  GraphicsOverview,
-  PackCategory,
-  PackState,
-  PackSummary,
-  Snapshot,
-} from "../lib/types";
+import { formatBytes } from "../lib/format";
+import type { CleanupReport, FixtureArtStatus, GraphicsSlotKind, GraphicsSlotStatus, Snapshot } from "../lib/types";
 
 interface ExtrasProps {
   snapshot: Snapshot | null;
-  graphics: GraphicsOverview | null;
+  slots: GraphicsSlotStatus[] | null;
+  cleanupReport: CleanupReport | null;
   fixtureArt: FixtureArtStatus | null;
   togglingFixtureArt: boolean;
   onOpenLink: (url: string) => void;
-  onAutoConfigureGraphics: () => void;
-  onInstallGraphicsPack: (category: PackCategory) => void;
-  onChooseGraphicsFolder: (category: PackCategory) => void;
-  onOpenGraphicsFolder: (path: string) => void;
-  onFixGraphicsLayout: () => void;
-  onCopyDiagnostics: () => Promise<string>;
+  onChooseSlotFolder: (kind: GraphicsSlotKind) => void;
+  onChooseSlotConfig: (kind: GraphicsSlotKind) => void;
+  onClearSlot: (kind: GraphicsSlotKind) => void;
+  onCleanup: () => void;
+  onOpenSlotFolder: (path: string) => void;
   onToggleFixtureArt: (enabled: boolean) => void;
   onOpenCompetitionsFolder: () => void;
 }
 
-/** Streamlined Extras screen: Unified 5-category Graphics Hub + 25-League Fixture Art. */
-export function Extras(props: ExtrasProps) {
-  const { t } = useI18n();
-  const { snapshot, graphics, fixtureArt } = props;
-  const noUserDir = !!snapshot && !snapshot.userDir;
-  const packs = graphics?.packs ?? [];
-  const competitions = fixtureArt?.competitions ?? [];
-  const [copiedPack, setCopiedPack] = useState<PackCategory | null>(null);
-  const [copiedAll, setCopiedAll] = useState(false);
-  const [openPack, setOpenPack] = useState<PackCategory | null>(null);
-  const MAX_SOURCES = 8;
-  const layoutIssues = graphics?.layout?.issues ?? [];
+const SLOT_ORDER: GraphicsSlotKind[] = ["stadiumBg", "stadiumIn", "city", "trophy"];
 
-  const copyDiagnostics = async (pack: PackSummary) => {
-    const sources = pack.sources ?? [];
-    const lines = [
-      t.extras.gfxHubCategories[pack.category],
-      `${t.extras.gfxHubSources(sources.length)} · ${t.extras.gfxHubConflicts(pack.conflicts ?? 0)} · ${t.extras.gfxHubUnresolved(pack.unresolved ?? 0)}`,
-      ...(pack.centralOwner ? [`${t.extras.gfxHubCentralOwner}: ${pack.centralOwner}`] : []),
-      ...sources.map(
-        (source) =>
-          `${source.path}\t${source.state}\tmappings=${source.mappings}\timages=${source.images}\tunresolved=${source.unresolved}`,
-      ),
-    ];
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      setCopiedPack(pack.category);
-    } catch {
-      // Clipboard can be unavailable; the lines stay selectable on screen.
-    }
-  };
+const STATE_CLASS: Record<GraphicsSlotStatus["state"], string> = {
+  empty: "bg-fill text-text-soft",
+  ready: "bg-positive/15 text-positive",
+  warning: "bg-warning/15 text-warning",
+};
+
+/** Manual graphics slots + fixture art + startup boost. Nothing is auto-scanned. */
+export function Extras(props: ExtrasProps) {
+  const { t, lang } = useI18n();
+  const { snapshot, slots, fixtureArt } = props;
+  const noUserDir = !!snapshot && !snapshot.userDir;
+  const competitions = fixtureArt?.competitions ?? [];
 
   return (
     <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
@@ -65,22 +41,9 @@ export function Extras(props: ExtrasProps) {
         <h1 className="title">{t.extras.title}</h1>
 
         <div className="mt-6 space-y-4">
-          {/* 1. Unified All-in-One Graphics Manager (Faces, Kits, Stadiums, Cities, Trophies) */}
           <Card>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <h2 className="card-title">{t.extras.gfxHubTitle}</h2>
-                <p className="mt-1 text-text-soft">{t.extras.gfxHubIntro}</p>
-              </div>
-              <Button
-                size="sm"
-                variant="primary"
-                disabled={noUserDir}
-                onClick={props.onAutoConfigureGraphics}
-              >
-                {t.extras.gfxHubAutoSetup}
-              </Button>
-            </div>
+            <h2 className="card-title">{t.extras.slotsTitle}</h2>
+            <p className="mt-1 text-text-soft">{t.extras.slotsIntro}</p>
 
             {noUserDir && (
               <Notice tone="warning" title={t.extras.noUserDirTitle} className="mt-4">
@@ -88,188 +51,102 @@ export function Extras(props: ExtrasProps) {
               </Notice>
             )}
 
-            {packs.length > 0 && (
-              <div className="mt-4 rounded-button bg-surface-raised p-4 [&>:first-child]:mt-0">
-                {packs.map((pack) => (
-                  <Row
-                    key={pack.category}
-                    title={t.extras.gfxHubCategories[pack.category]}
-                    status={
-                      <Badge dot className={STATUS_CLASS[pack.state]}>
-                        {t.extras.states[pack.state]}
-                      </Badge>
-                    }
-                    detail={
-                      pack.itemCount > 0
-                        ? t.extras.gfxHubItems(pack.itemCount, pack.folderCount)
-                        : undefined
-                    }
-                    value={pack.primaryPath ?? undefined}
-                    extra={
-                      <div className="mt-1 space-y-0.5">
-                        <p className="text-[11px] text-text-faint">
-                          {t.extras.gfxHubSources(pack.sources?.length ?? pack.folderCount)}
-                          {` · ${t.extras.gfxHubConflicts(pack.conflicts ?? 0)}`}
-                          {` · ${t.extras.gfxHubUnresolved(pack.unresolved ?? 0)}`}
-                        </p>
-                        {openPack === pack.category && (
-                          <>
-                            {pack.centralOwner && (
-                              <p
-                                className="truncate font-mono text-[11px] text-text-faint"
-                                title={pack.centralOwner}
-                              >
-                                {t.extras.gfxHubCentralOwner}: {pack.centralOwner}
-                              </p>
-                            )}
-                            {(pack.sources ?? []).slice(0, MAX_SOURCES).map((source) => (
-                              <p
-                                key={source.path}
-                                className="selectable truncate font-mono text-[11px] text-text-faint"
-                                title={source.path}
-                              >
-                                {source.path}
-                                {source.mappings > 0
-                                  ? ` · ${t.extras.gfxHubMappedItems(source.mappings)}`
-                                  : ""}
-                                {source.unresolved > 0
-                                  ? ` · ${t.extras.gfxHubUnresolved(source.unresolved)}`
-                                  : ""}
-                                {source.state ? ` · ${(t.extras.gfxHubSourceStates as Record<string, string>)[source.state] ?? source.state}` : ""}
-                              </p>
-                            ))}
-                            {(pack.sources?.length ?? 0) > MAX_SOURCES && (
-                              <p className="text-[11px] text-text-faint">
-                                {t.extras.gfxHubMoreSources((pack.sources?.length ?? 0) - MAX_SOURCES)}
-                              </p>
-                            )}
-                          </>
-                        )}
-                        <div className="flex flex-wrap gap-2 pt-0.5">
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              setOpenPack(openPack === pack.category ? null : pack.category)
-                            }
-                          >
-                            {openPack === pack.category
-                              ? t.extras.gfxHubHideDetails
-                              : t.extras.gfxHubShowDetails}
-                          </Button>
-                          <Button size="sm" onClick={() => void copyDiagnostics(pack)}>
-                            {copiedPack === pack.category
-                              ? t.extras.gfxHubDiagnosticsCopied
-                              : t.extras.gfxHubCopyDiagnostics}
-                          </Button>
+            <div className="mt-4 space-y-3">
+              {SLOT_ORDER.map((kind) => {
+                const slot = slots?.find((item) => item.kind === kind);
+                const copy = t.extras.slots[kind];
+                const state = slot?.state ?? "empty";
+                const stateLabel =
+                  state === "ready" ? t.extras.slotReady : state === "warning" ? t.extras.slotWarning : t.extras.slotEmpty;
+                return (
+                  <div key={kind} className="rounded-button border border-line bg-surface-raised p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[14px] font-semibold text-text">{copy.title}</h3>
+                          <Badge dot className={STATE_CLASS[state]}>
+                            {stateLabel}
+                          </Badge>
                         </div>
-                      </div>
-                    }
-                    actions={
-                      <>
-                        {pack.primaryPath && (
-                          <OpenButton
-                            label={t.extras.openFolder}
-                            onClick={() => props.onOpenGraphicsFolder(pack.primaryPath!)}
-                          />
+                        <p className="mt-1 text-[13px] text-text-soft">{copy.body}</p>
+                        <p className="selectable mt-1 truncate font-mono text-[11px] text-text-faint" title={slot?.path ?? undefined}>
+                          {slot?.path ?? t.extras.slotNoPath}
+                        </p>
+                        {slot?.configPath && (
+                          <p className="selectable mt-1 truncate font-mono text-[10px] text-text-faint" title={slot.configPath}>
+                            config: {slot.configPath}
+                          </p>
                         )}
-                        <Button size="sm" onClick={() => props.onOpenLink(pack.downloadUrl)}>
-                          {t.extras.getPack}
-                        </Button>
-                        <Button
-                          size="sm"
-                          disabled={noUserDir}
-                          onClick={() => props.onChooseGraphicsFolder(pack.category)}
-                        >
-                          {t.extras.useFolder}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant={pack.state === "ready" ? "secondary" : "primary"}
-                          disabled={noUserDir}
-                          onClick={() => props.onInstallGraphicsPack(pack.category)}
-                        >
-                          {t.extras.chooseZip}
-                        </Button>
-                      </>
-                    }
-                  />
-                ))}
-              </div>
-            )}
+                        <p className="mt-1 text-[11px] text-text-faint">
+                          {t.extras.slotMapped(slot?.mapped ?? 0)}
+                          {` · ${t.extras.slotUnresolved(slot?.unresolved ?? 0)}`}
+                          {` · ${t.extras.slotConflicts(slot?.conflicting ?? 0)}`}
+                        </p>
+                        {slot?.linkRoot && (
+                          <p className="selectable mt-1 truncate font-mono text-[10px] text-text-faint" title={slot.linkRoot}>
+                            {slot.linkRoot}
+                          </p>
+                        )}
+                        {slot?.fallback && (
+                          <Notice tone="warning" className="mt-2">
+                            {t.extras.slotFallbackWarning}
+                          </Notice>
+                        )}
+                        {slot?.message && !slot.fallback && (
+                          <p className="mt-1 text-[12px] text-warning">{slot.message}</p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {slot?.path && <OpenButton label={t.extras.openFolder} onClick={() => props.onOpenSlotFolder(slot.path!)} />}
+                        {kind === "trophy" ? (
+                          <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotFolder(kind)}>
+                            {t.extras.slotChooseFolder}
+                          </Button>
+                        ) : (
+                          <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotConfig(kind)}>
+                            {t.extras.slotChooseConfig}
+                          </Button>
+                        )}
+                        {slot?.path && (
+                          <Button size="sm" variant="danger" onClick={() => props.onClearSlot(kind)}>
+                            {t.extras.slotClear}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="mt-4 text-[12px] text-text-faint">{t.extras.slotReloadHint}</p>
           </Card>
 
-          {/* 1b. Folder layout + support / troubleshooting */}
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h2 className="card-title">{t.extras.layoutTitle}</h2>
-                <p className="mt-1 text-text-soft">{t.extras.layoutIntro}</p>
+                <h2 className="card-title">{t.extras.cleanupTitle}</h2>
+                <p className="mt-1 text-text-soft">{t.extras.cleanupIntro}</p>
               </div>
-              <div className="flex items-center gap-2">
-                {graphics?.graphicsDir && (
-                  <OpenButton
-                    label={t.extras.openFolder}
-                    onClick={() => props.onOpenGraphicsFolder(graphics.graphicsDir!)}
-                  />
+              <Button size="sm" disabled={noUserDir} onClick={props.onCleanup}>
+                {t.extras.cleanupButton}
+              </Button>
+            </div>
+            {props.cleanupReport && (
+              <p className="mt-3 rounded-button bg-surface-raised p-3 text-[12px] text-text-soft">
+                {t.extras.cleanupReport(
+                  props.cleanupReport.exeBackupsRemoved,
+                  props.cleanupReport.linkArchivesRemoved,
+                  props.cleanupReport.linkFarmsRemoved,
+                  props.cleanupReport.legacyStateFieldsCleared,
+                  props.cleanupReport.slotEntriesCleared,
+                  formatBytes(props.cleanupReport.bytesFreed, lang),
+                  props.cleanupReport.failed,
                 )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={noUserDir}
-                  onClick={props.onFixGraphicsLayout}
-                >
-                  {t.extras.layoutFix}
-                </Button>
-              </div>
-            </div>
-
-            {layoutIssues.map((issue) => (
-              <div key={issue.id} className="mt-2 flex flex-wrap items-center gap-2">
-                <span className={issue.ok ? "text-positive" : "text-warning"}>
-                  {issue.ok ? "\u2713" : "\u2715"}
-                </span>
-                <span className="text-[13px] font-medium text-text">
-                  {(t.extras.layoutIssues as Record<string, string>)[issue.id] ?? issue.id}
-                </span>
-                <span
-                  className="min-w-0 flex-1 truncate font-mono text-[11px] text-text-faint"
-                  title={issue.path}
-                >
-                  {issue.path}
-                </span>
-              </div>
-            ))}
-
-            <div className="mt-3 rounded-button bg-surface-raised p-3 text-[12px] text-text-soft">
-              <p className="font-medium text-text">{t.extras.helpTitle}</p>
-              <ul className="mt-1 list-disc space-y-1 pl-4">
-                <li>{t.extras.helpDisk}</li>
-                <li>{t.extras.helpReload}</li>
-                <li>{t.extras.helpConflicts}</li>
-                <li>{t.extras.helpExternal}</li>
-              </ul>
-            </div>
-
-            <Button
-              size="sm"
-              className="mt-3"
-              onClick={() =>
-                void (async () => {
-                  const text = await props.onCopyDiagnostics();
-                  try {
-                    await navigator.clipboard.writeText(text);
-                    setCopiedAll(true);
-                  } catch {
-                    // Clipboard can be unavailable; the report is also logged by the engine.
-                  }
-                })()
-              }
-            >
-              {copiedAll ? t.extras.gfxHubDiagnosticsCopied : t.extras.copyFullDiagnostics}
-            </Button>
+              </p>
+            )}
           </Card>
 
-          {/* 2. 25-League Fixture Art Card */}
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
@@ -315,16 +192,9 @@ export function Extras(props: ExtrasProps) {
             <p className="mt-3 text-[12px] text-text-faint">{t.fixtureArt.customHint}</p>
           </Card>
 
-          {/* 3. Optional Faster Game Startup extra */}
           <StartupBoostCard />
         </div>
       </div>
     </div>
   );
 }
-
-const STATUS_CLASS: Record<PackState, string> = {
-  ready: "bg-positive/15 text-positive",
-  needsSetup: "bg-warning/15 text-warning",
-  missing: "bg-fill text-text-soft",
-};

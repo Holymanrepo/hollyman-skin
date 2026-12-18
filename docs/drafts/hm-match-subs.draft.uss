@@ -1,0 +1,248 @@
+/* ============================================================================
+   Hollyman Skin - CLEAN-ROOM DRAFT: in-match bottom squad strip
+   ============================================================================
+   Status: DRAFT ONLY. This file is not added to skin.json and no .bundle file
+   is touched. It is inert until a Hollyman-owned wrapper (or UXML node) adds
+   the hm-* classes below.
+
+   Why the hm-* classes are required: the protected quick-advance delta
+   (dist\hm-quick-advance.before-match-face.json, 64B5B550...) already patches
+   ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle, where the
+   vanilla strip lives. Adding or renaming nodes there would collide with that
+   known-good delta, so this draft styles only Hollyman-owned classes.
+
+   Mapping to the vanilla strip (documentation only - never used as selectors):
+     TeamFormationSubsRow   -> .hm-match-subs-row
+     SubsBlockCell          -> .hm-match-subs-cell
+     sub-cell-player-row    -> .hm-match-subs-player
+     SIImage (portrait)     -> .hm-match-subs-face
+     condition element      -> .hm-match-subs-condition
+     rating element         -> .hm-match-subs-rating
+
+   Typography: only the OFL fonts shipped by Hollyman Skin, always through
+   --typography-family-thematic. -unity-font-definition is never used.
+   ============================================================================ */
+
+/* ---- root ---------------------------------------------------------------- */
+
+.hm-match-subs,
+#hm-match-subs {
+  --hm-subs-accent: var(--hollyman-primary);
+  --hm-subs-accent-soft: var(--hollyman-secondary);
+  --hm-subs-bg: var(--hollyman-background-dark);
+  --hm-subs-surface: var(--hollyman-surface);
+  --hm-subs-surface-raised: var(--hollyman-surface-raised);
+  --hm-subs-line: var(--colours-alpha-light-12);
+  --hm-subs-text: var(--colours-alpha-light-90);
+  --hm-subs-text-soft: var(--colours-alpha-light-75);
+  --hm-subs-positive: var(--hollyman-positive-foreground);
+  --hm-subs-warning: var(--hollyman-warning-foreground);
+  --hm-subs-negative: var(--hollyman-negative-foreground);
+
+  --typography-family-thematic: url("fonts/BarlowCondensed-Bold.ttf");
+
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 74px;
+  padding: 6px 10px;
+  gap: 4px;
+  overflow: hidden;
+  background-color: var(--hm-subs-bg);
+  border-top-width: 1px;
+  border-top-color: var(--hm-subs-line);
+}
+
+/* ---- row ---------------------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-row {
+  flex-direction: row;
+  align-items: stretch;
+  flex-grow: 1;
+  gap: 3px;
+  overflow: hidden;
+}
+
+/* ---- one player cell ---------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-cell {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 54px;
+  flex-shrink: 0;
+  padding: 3px 2px;
+  gap: 2px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-color: var(--hm-subs-line);
+  background-color: var(--hm-subs-surface);
+}
+
+.hm-match-subs .hm-match-subs-cell:hover {
+  background-color: var(--hm-subs-surface-raised);
+  border-color: var(--hm-subs-accent);
+}
+
+/* The selected / on-pitch player keeps a clear accent, not a full repaint. */
+.hm-match-subs .hm-match-subs-cell.hm-match-subs-cell-on {
+  border-color: var(--hm-subs-accent);
+  background-color: var(--hm-subs-surface-raised);
+}
+
+.hm-match-subs .hm-match-subs-cell.hm-match-subs-cell-selected {
+  border-color: var(--hm-subs-accent);
+  border-width: 2px;
+}
+
+/* ---- portrait ----------------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-face {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0);
+  -unity-background-scale-mode: scale-and-crop;
+}
+
+/* ---- number, name ------------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-number {
+  font-size: 17px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  color: var(--hm-subs-text);
+  letter-spacing: 0.5px;
+}
+
+.hm-match-subs .hm-match-subs-name {
+  font-size: 11px;
+  -unity-font-style: normal;
+  -unity-text-align: middle-center;
+  color: var(--hm-subs-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ---- condition / rating badges ------------------------------------------ */
+
+.hm-match-subs .hm-match-subs-badges {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.hm-match-subs .hm-match-subs-condition,
+.hm-match-subs .hm-match-subs-rating {
+  min-width: 22px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  color: var(--hm-subs-bg);
+  background-color: var(--hm-subs-positive);
+}
+
+/* Semantic variants the future wrapper can set from match data. */
+.hm-match-subs .hm-match-subs-condition.hm-condition-good {
+  background-color: var(--hm-subs-positive);
+}
+
+.hm-match-subs .hm-match-subs-condition.hm-condition-warn {
+  background-color: var(--hm-subs-warning);
+}
+
+.hm-match-subs .hm-match-subs-condition.hm-condition-bad {
+  background-color: var(--hm-subs-negative);
+}
+
+.hm-match-subs .hm-match-subs-rating {
+  background-color: var(--hm-subs-accent);
+  color: var(--hollyman-on-primary);
+}
+
+.hm-match-subs .hm-match-subs-rating.hm-rating-low {
+  background-color: var(--hm-subs-negative);
+}
+
+.hm-match-subs .hm-match-subs-rating.hm-rating-high {
+  background-color: var(--hm-subs-positive);
+}
+
+/* ---- position label ----------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-position {
+  font-size: 10px;
+  -unity-font-style: bold;
+  letter-spacing: 1px;
+  -unity-text-align: middle-center;
+  color: var(--hm-subs-accent-soft);
+}
+
+/* ---- bench header (Squad / Subs / Stoppages) ---------------------------- */
+
+.hm-match-subs .hm-match-subs-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 112px;
+  padding-right: 8px;
+  margin-right: 4px;
+  border-right-width: 1px;
+  border-right-color: var(--hm-subs-line);
+}
+
+.hm-match-subs .hm-match-subs-header .hm-match-subs-title {
+  font-size: 13px;
+  -unity-font-style: bold;
+  letter-spacing: 1px;
+  color: var(--hm-subs-text);
+}
+
+.hm-match-subs .hm-match-subs-header .hm-match-subs-meta {
+  font-size: 10px;
+  color: var(--hm-subs-text-soft);
+}
+
+/* ---- empty state -------------------------------------------------------- */
+
+.hm-match-subs .hm-match-subs-empty {
+  flex-grow: 1;
+  -unity-text-align: middle-center;
+  font-size: 12px;
+  color: var(--hm-subs-text-soft);
+}
+
+/* ---- responsive safety -------------------------------------------------- */
+
+.hm-low-res .hm-match-subs,
+.hm-match-subs.hm-compact {
+  min-height: 62px;
+  padding: 4px 6px;
+}
+
+.hm-low-res .hm-match-subs .hm-match-subs-cell,
+.hm-match-subs.hm-compact .hm-match-subs-cell {
+  min-width: 46px;
+  border-radius: 6px;
+}
+
+.hm-low-res .hm-match-subs .hm-match-subs-face,
+.hm-match-subs.hm-compact .hm-match-subs-face {
+  width: 28px;
+  height: 28px;
+}
+
+.hm-low-res .hm-match-subs .hm-match-subs-name,
+.hm-match-subs.hm-compact .hm-match-subs-name {
+  font-size: 10px;
+}
+
+/* Motion note: Unity USS has no @media queries. When this sheet is wired in,
+   keep transitions short (<= 150 ms) and respect the project's existing
+   reduced-motion handling in the Companion, not in USS. */

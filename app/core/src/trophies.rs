@@ -222,6 +222,15 @@ pub fn setup(ctx: &Context<'_>, path: &Path) -> Result<TrophyReport> {
 
 /// Puts a folder back as it was before `setup`: original image names and the
 /// original `config.xml`. Images themselves are never removed.
+/// `(trophies, unmatched)` for a folder, read-only.
+pub fn inspect_counts(path: &Path) -> (usize, usize) {
+    let scans = scan_tree(path);
+    (
+        scans.iter().map(DirScan::trophies).sum(),
+        scans.iter().map(|scan| scan.unmatched.len()).sum(),
+    )
+}
+
 pub fn undo(ctx: &Context<'_>, path: &Path) -> Result<TrophyUndoReport> {
     let report = undo_dir(ctx, path)?;
     let mut state = State::load(&ctx.dirs);

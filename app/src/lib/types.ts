@@ -181,6 +181,40 @@ export interface VariantStatus {
   variants: ThemeVariant[];
 }
 
+// Manual graphics slots (core/src/slots.rs)
+
+export type GraphicsSlotKind = "stadiumBg" | "stadiumIn" | "city" | "trophy";
+export type GraphicsSlotState = "empty" | "ready" | "warning";
+
+export interface GraphicsSlotStatus {
+  kind: GraphicsSlotKind;
+  path: string | null;
+  packRoot: string | null;
+  configPath: string | null;
+  linkRoot: string | null;
+  skinFallbackRoot: string | null;
+  /** False when the output sits outside FM's graphics tree. */
+  engineReadable: boolean;
+  fallback: boolean;
+  images: number;
+  mapped: number;
+  unresolved: number;
+  conflicting: number;
+  state: GraphicsSlotState;
+  message: string | null;
+  warnings: string[];
+}
+
+export interface CleanupReport {
+  exeBackupsRemoved: number;
+  linkArchivesRemoved: number;
+  linkFarmsRemoved: number;
+  legacyStateFieldsCleared: number;
+  slotEntriesCleared: number;
+  bytesFreed: number;
+  failed: number;
+}
+
 // 25-League Fixture Art (core/src/fixture_art.rs)
 
 export interface CompetitionArt {

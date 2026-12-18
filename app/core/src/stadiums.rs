@@ -77,6 +77,14 @@ pub(crate) fn all_club_uids() -> &'static [u32] {
     &stadium_db().all_clubs
 }
 
+/// The FM27 stadium id a club plays at, when the bundled table knows it.
+pub fn stadium_for_club(club: u32) -> Option<u32> {
+    stadium_db()
+        .stad_to_clubs
+        .iter()
+        .find_map(|(stad, clubs)| clubs.contains(&club).then_some(*stad))
+}
+
 pub(crate) fn fallback_jpg_bytes() -> &'static [u8] {
     FALLBACK_STADIUM_JPG
 }
@@ -200,7 +208,7 @@ fn config_maps(cfg: &Path, needle: &str) -> bool {
 /// Extract `(from, to)` pairs from an FM `config.xml`. Records are found as
 /// whole `<record ...>` tags, so attributes split over several lines still
 /// parse (the old line-by-line reader dropped those).
-fn parse_config_records(xml: &str) -> Vec<(String, String)> {
+pub(crate) fn parse_config_records(xml: &str) -> Vec<(String, String)> {
     let mut records = Vec::new();
     let mut rest = xml;
     while let Some(start) = rest.find("<record") {
@@ -225,7 +233,7 @@ fn extract_attr(s: &str, name: &str) -> Option<String> {
     Some(rest[..end].to_string())
 }
 
-fn xml_escape(s: &str) -> String {
+pub(crate) fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('"', "&quot;")
         .replace('<', "&lt;")
@@ -530,6 +538,19 @@ fn plan_folder(folder: &Path) -> PlanResult {
     }
 }
 
+/// Club id -> relative image stem for a stadium folder. Public summary of
+/// [`plan_folder`] for the manual slot model.
+pub fn mapped_images(folder: &Path) -> Vec<(u32, String)> {
+    plan_folder(folder).club_maps.into_iter().collect()
+}
+
+/// `(images, mapped clubs, unresolved images)` for a stadium folder, without
+/// writing anything.
+pub fn inspect_folder(folder: &Path) -> (usize, usize, usize) {
+    let plan = plan_folder(folder);
+    (plan.images, plan.club_maps.len(), plan.unmapped)
+}
+
 pub fn inspect(folder: &Path, is_default: bool) -> StadiumFolder {
     if !folder.is_dir() {
         return StadiumFolder {
@@ -658,6 +679,18 @@ fn folder_maps_stadiums(dir: &Path) -> bool {
         }
     }
     false
+}
+
+/// True when any config under `graphics` still maps the Hollyman stadium slot.
+/// Used by the manual slot model to keep the skin's photo wrappers visible.
+pub fn has_configured_stadium_pack(user_dir: &Path) -> bool {
+    let mut configs = Vec::new();
+    collect_all_configs(&user_dir.join("graphics"), 0, &mut configs);
+    configs.iter().any(|cfg| {
+        read_config_text(cfg)
+            .map(|text| text.to_ascii_lowercase().contains("/kits/hmstadium"))
+            .unwrap_or(false)
+    })
 }
 
 /// Central folder that owns the club photo slot: images from every pack are
@@ -1132,7 +1165,7 @@ fn overlaps(a: &Path, b: &Path) -> bool {
 }
 
 /// Every `config.xml` under a folder, at any depth.
-fn collect_all_configs(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+pub(crate) fn collect_all_configs(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     if depth > MAX_DEPTH {
         return;
     }

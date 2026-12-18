@@ -1529,6 +1529,55 @@ fn plan_city_folder(folder: &Path) -> BTreeMap<u32, PathBuf> {
     maps
 }
 
+/// Club id -> relative image stem for a city folder, using the same matching
+/// as [`plan_city_folder`] but keeping the `from=` string for config records.
+pub(crate) fn city_records(folder: &Path) -> Vec<(u32, String)> {
+    let mut images = Vec::new();
+    collect_city_images(folder, folder, 0, &mut images);
+    let mut by_lower: HashMap<String, String> = HashMap::new();
+    for (rel, _path) in &images {
+        by_lower.entry(rel.to_ascii_lowercase()).or_insert_with(|| rel.clone());
+    }
+    let mut out: Vec<(u32, String)> = Vec::new();
+    let mut cfgs = Vec::new();
+    collect_configs(folder, 0, &mut cfgs);
+    for cfg in cfgs {
+        let Some(parent) = cfg.parent() else {
+            continue;
+        };
+        let prefix = parent
+            .strip_prefix(folder)
+            .map(|r| r.to_string_lossy().replace('\\', "/"))
+            .unwrap_or_default();
+        let Some(xml) = crate::stadiums::read_config_text(&cfg) else {
+            continue;
+        };
+        for (from, to) in parse_config_records(&xml) {
+            let Some(cid) = parse_club_id_from_target(&to) else {
+                continue;
+            };
+            let joined = if prefix.is_empty() {
+                from.replace('\\', "/")
+            } else {
+                format!("{prefix}/{}", from.replace('\\', "/"))
+            };
+            if let Some(actual) = crate::stadiums::lookup_key(&by_lower, &joined) {
+                if !out.iter().any(|(id, rel)| *id == cid && rel == &actual) {
+                    out.push((cid, actual));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// `(images, mapped clubs)` for a city folder, without writing anything.
+pub fn inspect_city_folder(folder: &Path) -> (usize, usize) {
+    let mut images = Vec::new();
+    collect_city_images(folder, folder, 0, &mut images);
+    (images.len(), plan_city_folder(folder).len())
+}
+
 /// Merges every detected city pack into one link farm and makes it the single
 /// owner of `kits/hmcity`.
 pub fn refresh_city_links(

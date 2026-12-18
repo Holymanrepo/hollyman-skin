@@ -952,6 +952,7 @@ function emptySlot(kind: GraphicsSlotKind): GraphicsSlotStatus {
     path: null,
     packRoot: null,
     configPath: null,
+    recoveryConfigPath: null,
     linkRoot: null,
     skinFallbackRoot: null,
     engineReadable: kind === "trophy",
@@ -1249,6 +1250,14 @@ export function mockApi(): Api {
         unresolved: 3,
         state: kind === "trophy" ? "ready" : "warning",
         message: kind === "trophy" ? null : "Stored outside FM's graphics folder: FM27 cannot load external link roots.",
+      };
+      mockSlots = mockSlots.map((slot) => (slot.kind === kind ? next : slot));
+      return next;
+    },
+    selectGraphicsSlotRecovery: async (kind, configPath) => {
+      const next: GraphicsSlotStatus = {
+        ...(mockSlots.find((slot) => slot.kind === kind) ?? emptySlot(kind)),
+        recoveryConfigPath: configPath,
       };
       mockSlots = mockSlots.map((slot) => (slot.kind === kind ? next : slot));
       return next;

@@ -667,6 +667,22 @@ async fn select_graphics_slot_config(
     .await
 }
 
+/// Stores the optional original config used when no Hollyman backup exists.
+#[tauri::command]
+async fn select_graphics_slot_recovery(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    slot: String,
+    config_path: PathBuf,
+) -> UiResult<SlotStatus> {
+    let kind = parse_slot_kind(&slot)?;
+    trophy_task(app, shared.inner().clone(), "Graphics", move |ctx| {
+        let mut state = State::load(&ctx.dirs);
+        slots::set_recovery_config(ctx, &mut state, kind, &config_path)
+    })
+    .await
+}
+
 #[tauri::command]
 async fn cleanup_legacy_versions(
     app: AppHandle,
@@ -963,6 +979,7 @@ fn main() {
             graphics_slots,
             select_graphics_slot,
             select_graphics_slot_config,
+            select_graphics_slot_recovery,
             clear_graphics_slot,
             cleanup_legacy_versions,
         ])

@@ -191,6 +191,7 @@ export interface GraphicsSlotStatus {
   path: string | null;
   packRoot: string | null;
   configPath: string | null;
+  recoveryConfigPath: string | null;
   linkRoot: string | null;
   skinFallbackRoot: string | null;
   /** False when the output sits outside FM's graphics tree. */

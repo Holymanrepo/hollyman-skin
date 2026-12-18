@@ -559,6 +559,28 @@ export function App() {
     }
   };
 
+  const chooseRecoveryPath = async (kind: GraphicsSlotKind) => {
+    const label = t.extras.slots[kind].title;
+    try {
+      const client = await api();
+      const picked = await client.pickFile(label, ["xml"], snapshot?.userDir);
+      if (!picked) return;
+      begin("trophies", label);
+      try {
+        const updated = await client.selectGraphicsSlotRecovery(kind, picked);
+        setSlots((current) => (current ? current.map((slot) => (slot.kind === kind ? updated : slot)) : [updated]));
+      } finally {
+        setTask(null);
+      }
+    } catch (failure) {
+      setTask(null);
+      const engineError = toEngineError(failure);
+      if (engineError.code !== "cancelled") {
+        setPrompt({ title: d.badFile, body: <p className="selectable">{engine(engineError.message)}</p> });
+      }
+    }
+  };
+
   const clearSlot = async (kind: GraphicsSlotKind) => {
     try {
       begin("trophies", t.extras.slots[kind].title);
@@ -667,6 +689,7 @@ export function App() {
             onOpenLink={openLink}
             onChooseSlotFolder={(kind) => void chooseSlotPath(kind, "folder")}
             onChooseSlotConfig={(kind) => void chooseSlotPath(kind, "config")}
+            onChooseSlotRecovery={(kind) => void chooseRecoveryPath(kind)}
             onClearSlot={(kind) => void clearSlot(kind)}
             onCleanup={() => void runCleanup()}
             onOpenSlotFolder={(path) => void openStadiumFolder(path)}

@@ -238,6 +238,7 @@ const tr: Strings = {
     slotConflicts: (count: number) => `çakışan paket: ${count}`,
     slotChooseFolder: "Klasör seç",
     slotChooseConfig: "config.xml seç",
+    slotChooseRecovery: "Kurtarma config'i seç",
     slotClear: "Kaldır",
     slotFallbackWarning: "Link çıktısı FM'nin graphics klasörü dışında tutuluyor; FM27 bunu doğrudan okuyamaz. Oyun içi görseller için paketi graphics içinde tut.",
     slotReloadHint: "Değişiklikten sonra FM27'de Clear Cache → Reload Skin kullan.",

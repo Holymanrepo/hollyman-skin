@@ -246,6 +246,7 @@ const de: Strings = {
     slotConflicts: (count: number) => `konkurrierende Pakete: ${count}`,
     slotChooseFolder: "Ordner wählen",
     slotChooseConfig: "config.xml wählen",
+    slotChooseRecovery: "Wiederherstellungs-Config wählen",
     slotClear: "Entfernen",
     slotFallbackWarning: "Die Link-Ausgabe liegt außerhalb des graphics-Ordners von FM; FM27 kann sie nicht direkt laden. Für Fotos im Spiel das Paket in graphics behalten.",
     slotReloadHint: "Nach einer Änderung in FM27: Cache leeren → Skin neu laden.",

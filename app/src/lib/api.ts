@@ -61,6 +61,7 @@ export interface Api {
   graphicsSlots(): Promise<GraphicsSlotStatus[]>;
   selectGraphicsSlot(kind: GraphicsSlotKind, path: string): Promise<GraphicsSlotStatus[]>;
   selectGraphicsSlotConfig(kind: GraphicsSlotKind, configPath: string): Promise<GraphicsSlotStatus>;
+  selectGraphicsSlotRecovery(kind: GraphicsSlotKind, configPath: string): Promise<GraphicsSlotStatus>;
   clearGraphicsSlot(kind: GraphicsSlotKind): Promise<GraphicsSlotStatus[]>;
   cleanupLegacyVersions(): Promise<CleanupReport>;
   openLink(url: string): Promise<void>;
@@ -154,6 +155,8 @@ async function tauriApi(): Promise<Api> {
     selectGraphicsSlot: (kind, path) => invoke<GraphicsSlotStatus[]>("select_graphics_slot", { kind, path }),
     selectGraphicsSlotConfig: (kind, configPath) =>
       invoke<GraphicsSlotStatus>("select_graphics_slot_config", { slot: kind, configPath }),
+    selectGraphicsSlotRecovery: (kind, configPath) =>
+      invoke<GraphicsSlotStatus>("select_graphics_slot_recovery", { slot: kind, configPath }),
     clearGraphicsSlot: (kind) => invoke<GraphicsSlotStatus[]>("clear_graphics_slot", { kind }),
     cleanupLegacyVersions: () => invoke<CleanupReport>("cleanup_legacy_versions"),
     openLink: (url) => invoke("open_link", { url }),

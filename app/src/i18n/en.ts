@@ -242,6 +242,7 @@ const en = {
     slotConflicts: (count: number) => `conflicting pack(s): ${count}`,
     slotChooseFolder: "Choose folder",
     slotChooseConfig: "Choose config.xml",
+    slotChooseRecovery: "Choose recovery config",
     slotClear: "Clear",
     slotFallbackWarning: "The link output is stored outside FM's graphics folder, so FM27 cannot load it directly. Keep the pack inside graphics for in-game photos.",
     slotReloadHint: "After a change, use Clear Cache → Reload Skin in FM27.",

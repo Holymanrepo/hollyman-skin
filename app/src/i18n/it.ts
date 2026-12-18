@@ -235,6 +235,7 @@ const it: Strings = {
     slotConflicts: (count: number) => `pacchetti in conflitto: ${count}`,
     slotChooseFolder: "Scegli cartella",
     slotChooseConfig: "Scegli config.xml",
+    slotChooseRecovery: "Scegli config di recupero",
     slotClear: "Rimuovi",
     slotFallbackWarning: "L'output dei link è fuori dalla cartella graphics di FM, quindi FM27 non può caricarlo direttamente. Tieni il pacchetto dentro graphics per le foto in gioco.",
     slotReloadHint: "Dopo una modifica, in FM27: Svuota cache → Ricarica skin.",

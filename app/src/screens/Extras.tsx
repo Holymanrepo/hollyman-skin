@@ -13,6 +13,7 @@ interface ExtrasProps {
   onOpenLink: (url: string) => void;
   onChooseSlotFolder: (kind: GraphicsSlotKind) => void;
   onChooseSlotConfig: (kind: GraphicsSlotKind) => void;
+  onChooseSlotRecovery: (kind: GraphicsSlotKind) => void;
   onClearSlot: (kind: GraphicsSlotKind) => void;
   onCleanup: () => void;
   onOpenSlotFolder: (path: string) => void;
@@ -77,6 +78,11 @@ export function Extras(props: ExtrasProps) {
                             config: {slot.configPath}
                           </p>
                         )}
+                        {slot?.recoveryConfigPath && (
+                          <p className="selectable mt-1 truncate font-mono text-[10px] text-text-faint" title={slot.recoveryConfigPath}>
+                            recovery: {slot.recoveryConfigPath}
+                          </p>
+                        )}
                         <p className="mt-1 text-[11px] text-text-faint">
                           {t.extras.slotMapped(slot?.mapped ?? 0)}
                           {` · ${t.extras.slotUnresolved(slot?.unresolved ?? 0)}`}
@@ -103,9 +109,14 @@ export function Extras(props: ExtrasProps) {
                             {t.extras.slotChooseFolder}
                           </Button>
                         ) : (
-                          <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotConfig(kind)}>
-                            {t.extras.slotChooseConfig}
-                          </Button>
+                          <>
+                            <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotConfig(kind)}>
+                              {t.extras.slotChooseConfig}
+                            </Button>
+                            <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotRecovery(kind)}>
+                              {t.extras.slotChooseRecovery}
+                            </Button>
+                          </>
                         )}
                         {slot?.path && (
                           <Button size="sm" variant="danger" onClick={() => props.onClearSlot(kind)}>

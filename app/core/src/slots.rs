@@ -22,7 +22,7 @@ use crate::state::State;
 use crate::{graphics_packs, plan, process, stadiums, status as game_status, trophies, util};
 
 /// Versioned owner of the external link roots.
-pub const LINK_VERSION: &str = "2.0.0-alpha.13";
+pub const LINK_VERSION: &str = "2.0.0-alpha.14";
 
 const SLOT_MARKER: &str = "Written by Hollyman Skin Companion (manual graphics slot)";
 
@@ -103,6 +103,38 @@ pub struct GraphicsSlots {
     pub stadium_in: Option<PathBuf>,
     pub city: Option<PathBuf>,
     pub trophy: Option<PathBuf>,
+    /// Optional original config used only when no `config.xml.hollyman-backup`
+    /// exists. Never read from `links\*\restored`.
+    pub recovery: GraphicsRecovery,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GraphicsRecovery {
+    pub stadium_bg: Option<PathBuf>,
+    pub stadium_in: Option<PathBuf>,
+    pub city: Option<PathBuf>,
+    pub trophy: Option<PathBuf>,
+}
+
+impl GraphicsRecovery {
+    pub fn get(&self, kind: SlotKind) -> Option<&PathBuf> {
+        match kind {
+            SlotKind::StadiumBg => self.stadium_bg.as_ref(),
+            SlotKind::StadiumIn => self.stadium_in.as_ref(),
+            SlotKind::City => self.city.as_ref(),
+            SlotKind::Trophy => self.trophy.as_ref(),
+        }
+    }
+
+    pub fn set(&mut self, kind: SlotKind, path: Option<PathBuf>) {
+        match kind {
+            SlotKind::StadiumBg => self.stadium_bg = path,
+            SlotKind::StadiumIn => self.stadium_in = path,
+            SlotKind::City => self.city = path,
+            SlotKind::Trophy => self.trophy = path,
+        }
+    }
 }
 
 impl GraphicsSlots {
@@ -140,6 +172,7 @@ pub struct SlotStatus {
     pub path: Option<PathBuf>,
     pub pack_root: Option<PathBuf>,
     pub config_path: Option<PathBuf>,
+    pub recovery_config_path: Option<PathBuf>,
     pub link_root: Option<PathBuf>,
     pub skin_fallback_root: Option<PathBuf>,
     /// False when the output sits outside FM's graphics tree.
@@ -281,6 +314,7 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
         path: path.clone(),
         pack_root: path.clone(),
         config_path: path.as_ref().map(|p| p.join("config.xml")),
+        recovery_config_path: state.graphics_slots.recovery.get(kind).cloned(),
         link_root: external_link_root(kind),
         skin_fallback_root: skin_link_root(user_dir, kind),
         engine_readable: kind == SlotKind::Trophy,
@@ -462,6 +496,34 @@ pub fn select_config(
     sync_modes(&user_dir, state);
     state.save(&ctx.dirs)?;
     ctx.log("Remember: in FM27 use Clear Cache -> Reload Skin after changing graphics.");
+    Ok(inspect_slot(&user_dir, state, kind))
+}
+
+/// Stores the optional original config used only when no Hollyman backup
+/// exists. It is never written into `graphics` until an uninstall.
+pub fn set_recovery_config(
+    ctx: &Context<'_>,
+    state: &mut State,
+    kind: SlotKind,
+    picked: &Path,
+) -> Result<SlotStatus> {
+    let user_dir = state.user_dir.clone().ok_or(Error::NoUserDir)?;
+    if !picked.is_file()
+        || !picked
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("config.xml"))
+    {
+        return Err(Error::other(format!(
+            "Choose an existing config.xml, not {}.",
+            picked.display()
+        )));
+    }
+    let text = fs::read_to_string(picked).unwrap_or_default();
+    if !text.contains("<record") {
+        return Err(Error::other(format!("{} has no <record> entries.", picked.display())));
+    }
+    state.graphics_slots.recovery.set(kind, Some(picked.to_path_buf()));
+    state.save(&ctx.dirs)?;
     Ok(inspect_slot(&user_dir, state, kind))
 }
 
@@ -728,25 +790,53 @@ fn restore_graphics_inner(
             let _ = fs::remove_file(&bak);
             report.configs_restored += 1;
         } else {
-            let kept: Vec<(String, String)> = stadiums::parse_config_records(&text)
-                .into_iter()
-                .filter(|(_, to)| !SlotKind::ALL.iter().any(|slot| slot.owns_target(to)))
-                .collect();
-            let kept_text = render_plain_config(&kept);
-            if kept.is_empty() {
-                match fs::remove_file(&cfg) {
-                    Ok(()) => report.configs_cleaned += 1,
-                    Err(error) => report.errors.push(format!("{}: {error}", cfg.display())),
-                }
-            } else {
-                match util::write_atomic(&cfg, kept_text.as_bytes()) {
-                    Ok(()) => report.configs_cleaned += 1,
-                    Err(error) => report.errors.push(format!("{}: {error}", cfg.display())),
+            let mut handled = false;
+            if let Some(recovery) = state.graphics_slots.recovery.get(kind).cloned().filter(|p| p.is_file()) {
+                let recovery_text = fs::read_to_string(&recovery).unwrap_or_default();
+                if recovery_text.contains("<record") {
+                    match util::write_atomic(&cfg, recovery_text.as_bytes()) {
+                        Ok(()) => {
+                            let missing = missing_references(&folder, &recovery_text);
+                            if missing.is_empty() {
+                                write_recovery_report(kind, &recovery, &recovery_text);
+                                report.configs_restored += 1;
+                                let reverted = revert_renames(&folder, Some(&recovery_text), &mut report);
+                                report.renames_reverted += reverted.len();
+                            } else {
+                                let _ = util::write_atomic(&cfg, text.as_bytes());
+                                report.unresolved_after_restore.extend(missing);
+                                report.errors.push(format!(
+                                    "Recovery config for {} has missing image references; the previous config was put back.",
+                                    folder.display()
+                                ));
+                            }
+                            handled = true;
+                        }
+                        Err(error) => report.errors.push(format!("{}: {error}", cfg.display())),
+                    }
                 }
             }
-            let reverted = revert_renames(&folder, Some(&kept_text), &mut report);
-            report.renames_reverted += reverted.len();
-            report.unresolved_after_restore.extend(missing_references(&folder, &kept_text));
+            if !handled {
+                let kept: Vec<(String, String)> = stadiums::parse_config_records(&text)
+                    .into_iter()
+                    .filter(|(_, to)| !SlotKind::ALL.iter().any(|slot| slot.owns_target(to)))
+                    .collect();
+                let kept_text = render_plain_config(&kept);
+                if kept.is_empty() {
+                    match fs::remove_file(&cfg) {
+                        Ok(()) => report.configs_cleaned += 1,
+                        Err(error) => report.errors.push(format!("{}: {error}", cfg.display())),
+                    }
+                } else {
+                    match util::write_atomic(&cfg, kept_text.as_bytes()) {
+                        Ok(()) => report.configs_cleaned += 1,
+                        Err(error) => report.errors.push(format!("{}: {error}", cfg.display())),
+                    }
+                }
+                let reverted = revert_renames(&folder, Some(&kept_text), &mut report);
+                report.renames_reverted += reverted.len();
+                report.unresolved_after_restore.extend(missing_references(&folder, &kept_text));
+            }
         }
         remove_orphan_fallback(&user_dir, &folder, &mut report);
         remove_orphan_fallback(&user_dir, &folder, &mut report);
@@ -910,6 +1000,30 @@ fn remove_orphan_fallback(user_dir: &Path, folder: &Path, report: &mut GraphicsR
     }
 }
 
+/// Writes the used recovery config and its report under
+/// `%LocalAppData%\HollymanSkin\recovery\<version>\`.
+fn write_recovery_report(kind: SlotKind, source: &Path, xml: &str) {
+    let Some(base) = dirs::data_local_dir() else { return };
+    let dir = base.join("HollymanSkin").join("recovery").join(LINK_VERSION);
+    if fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    let records = stadiums::parse_config_records(xml);
+    let report = serde_json::json!({
+        "slot": kind.key(),
+        "source": source.to_string_lossy(),
+        "recovered": records.len(),
+        "missing": 0,
+        "sizeMismatch": 0,
+        "multiClub": 0,
+        "unresolved": [],
+    });
+    if let Ok(text) = serde_json::to_string_pretty(&report) {
+        let _ = fs::write(dir.join(format!("{}-recovery-report.json", kind.key())), text);
+    }
+    let _ = fs::copy(source, dir.join(format!("{}-used.recovery.xml", kind.key())));
+}
+
 fn render_config(records: &[(String, String)]) -> String {
     let mut out = format!("<!-- {SLOT_MARKER} -->\n<record>\n  <list id=\"maps\">\n");
     for (from, to) in records {
@@ -959,7 +1073,7 @@ mod tests {
         let root = external_link_root(SlotKind::StadiumBg).expect("stadium root");
         let shown = root.to_string_lossy().replace('\\', "/");
         assert!(shown.contains("HollymanSkin"), "{shown}");
-        assert!(shown.ends_with("2.0.0-alpha.13/links/stadium"), "{shown}");
+        assert!(shown.ends_with(&format!("{LINK_VERSION}/links/stadium")), "{shown}");
         assert!(!shown.contains("Sports Interactive"), "{shown}");
         assert!(external_link_root(SlotKind::Trophy).is_none());
     }

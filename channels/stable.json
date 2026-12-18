@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.12",
+    "version": "2.0.0-alpha.13",
     "date": "2026-12-18",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.12",
-    "minApp": "2.0.0-alpha.12",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.13",
+    "minApp": "2.0.0-alpha.13",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.12/hollyman-27-skin-2.0.0-alpha.12.zip",
-      "sha256": "4ac6a3bd885f4c291d3ad54ecb752d2d241a21e3e134e762ca319a4ee6d69fec",
-      "size": 47905373
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.13/hollyman-27-skin-2.0.0-alpha.13.zip",
+      "sha256": "286e2ffa4e5f4aa94d622f44881de8eaa56abd689f6f9846c9ff5212e10a6873",
+      "size": 47910803
     }
   },
   "platforms": {
@@ -28,6 +28,27 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.13",
+      "date": "2026-12-18",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**ASF-compatible stadium, city and alternative-view channels.** Stadium configs mapping `continent/<club>/logo|icon`, city configs mapping `nation/<club>/logo|flag|icon` and the alternative stadium view mapping `person/<club>/portrait` are translated into Hollyman's own `hmstadium` / `hmcity` slots. The person portrait channel is never written, so face packs cannot collide. Original config records stay untouched and are backed up.",
+            "**Safe Hollyman link cleanup.** Install/Restore/Uninstall now removes `Hollyman * Links` folders under `graphics`; junctions and symlinks are removed without following them into the source packs, and the removed counts are logged separately.",
+            "**Shared graphics roots are excluded.** `graphics/logos`, `kits`, `faces`, `players` and `portraits` are never scanned or written as stadium/city packs.",
+            "**Trophy-specific scan message.** A trophy folder routed through the shared stadium scan now reports a trophy error instead of \"No stadium image…\"."
+          ]
+        },
+        {
+          "title": "Notes",
+          "items": [
+            "The ASF stadium/city configs use the `continent` / `nation` resource channels as club-keyed photo slots; Hollyman keeps its own club-keyed slots, so FEA TV, the Overview, the trophy museum and the Calendar keep working together."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.0.0-alpha.12",
       "date": "2026-12-18",

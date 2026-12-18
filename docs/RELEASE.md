@@ -8,6 +8,14 @@ This guide covers the exact steps to publish **Hollyman Skin** and trigger autom
 > languages (`README`, `docs/UPDATE-BOOKLET.md`, `app/src/i18n/*.ts` guide
 > blocks), push and publish the GitHub Release, then report REA with full path,
 > size and SHA-256 for every changed file.
+>
+> Portable packaging is `./scripts/Package-Portables.ps1 -Version <version>`.
+> It stages the version's Windows portable EXE + `skin` folder and the macOS
+> universal `.app`, adds a version-specific `README.md`, and writes
+> `Hollyman-Skin-Windows <display> Port.zip.rar` and
+> `Hollyman-Skin-MacOs <display>.zip.rar` (e.g. `Alpha 12` for
+> `2.0.0-alpha.12`). WinRAR's `Rar.exe` is required for RAR; 7-Zip can only
+> extract it. Both archives are verified with `rar t`.
 
 ## 1. One-Time Key Setup (Before First Release)
 

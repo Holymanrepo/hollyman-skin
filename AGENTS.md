@@ -8,7 +8,15 @@ Every new version update runs the following without waiting for a separate reque
 2. **Package:** produce the portable Windows artifact and the macOS artifacts
    (the existing `.github/workflows/app-release.yml` builds the Windows
    NSIS/portable EXE and the macOS universal app/DMG; skin ZIPs come from
-   `scripts/Package-Skin.ps1`).
+   `scripts/Package-Skin.ps1`). Then run
+   `scripts/Package-Portables.ps1 -Version <version>`: it downloads that
+   version's portable EXE, macOS `.app` and skin ZIP, puts a version-specific
+   `README.md` (release notes, install, Auto-Scan & Configure All, FM27 cache
+   clear, rollback) into both stages, and produces
+   `Hollyman-Skin-Windows <display> Port.zip.rar` and
+   `Hollyman-Skin-MacOs <display>.zip.rar` (`<display>` is `Alpha 12` for
+   `2.0.0-alpha.12`). RAR creation needs WinRAR's `Rar.exe` (7-Zip cannot
+   create RAR); every archive is integrity-tested with `rar t`.
 3. **Sync all 7 languages:** `README`, `docs/UPDATE-BOOKLET.md` and the `guide`
    blocks in `app/src/i18n/{en,tr,de,es,fr,it,pt}.ts`.
 4. **Publish:** push the commit to `Holymanrepo/hollyman-skin` and create or

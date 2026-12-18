@@ -17,6 +17,17 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
 
+## [2.0.0-alpha.13] - 2026-12-18
+
+### Added
+- **ASF-compatible stadium, city and alternative-view channels.** Stadium configs mapping `continent/<club>/logo|icon`, city configs mapping `nation/<club>/logo|flag|icon` and the alternative stadium view mapping `person/<club>/portrait` are translated into Hollyman's own `hmstadium` / `hmcity` slots. The person portrait channel is never written, so face packs cannot collide. Original config records stay untouched and are backed up.
+- **Safe Hollyman link cleanup.** Install/Restore/Uninstall now removes `Hollyman * Links` folders under `graphics`; junctions and symlinks are removed without following them into the source packs, and the removed counts are logged separately.
+- **Shared graphics roots are excluded.** `graphics/logos`, `kits`, `faces`, `players` and `portraits` are never scanned or written as stadium/city packs.
+- **Trophy-specific scan message.** A trophy folder routed through the shared stadium scan now reports a trophy error instead of "No stadium image…".
+
+### Notes
+- The ASF stadium/city configs use the `continent` / `nation` resource channels as club-keyed photo slots; Hollyman keeps its own club-keyed slots, so FEA TV, the Overview, the trophy museum and the Calendar keep working together.
+
 ## [2.0.0-alpha.12] - 2026-12-18
 
 ### Added

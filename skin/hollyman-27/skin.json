@@ -1,7 +1,7 @@
 {
   "name": "Hollyman Skin",
   "Name": "Hollyman Skin",
-  "version": "2.0.0-alpha.12",
+  "version": "2.0.0-alpha.13",
   "Sheets": [
     "styles/theme.uss",
     "styles/attributes.uss",
@@ -22,6 +22,8 @@
     "portal-tv.uss",
     "museum.uss",
     "styles/hm-tv-stadium-mode.uss",
-    "styles/hm-font.uss"
+    "styles/hm-font.uss",
+    "styles/hm-prematch-lineup.uss",
+    "styles/hm-player-photo.uss"
   ]
 }

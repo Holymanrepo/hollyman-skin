@@ -266,6 +266,15 @@ fn is_face_folder_name(name: &str) -> bool {
     low.contains("face") || low.contains("yuz") || low.contains("yüz") || low.contains("cut-out")
 }
 
+/// True when `path` sits under one of the logo/kit/face roots of `graphics`.
+fn is_under_reserved_root(graphics_dir: &Path, path: &Path) -> bool {
+    path.strip_prefix(graphics_dir)
+        .ok()
+        .and_then(|rel| rel.components().next())
+        .map(|part| crate::stadiums::is_reserved_graphics_root(&part.as_os_str().to_string_lossy()))
+        .unwrap_or(false)
+}
+
 /// Discovers city photo pack directories under `<user_dir>/graphics` regardless of naming.
 fn discover_city_dirs(graphics_dir: &Path, configs: &[PathBuf]) -> Vec<PathBuf> {
     discover_city_dirs_with(graphics_dir, configs, &[])
@@ -310,7 +319,10 @@ fn discover_city_dirs_with(
         for entry in entries.flatten() {
             if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
                 let name = entry.file_name().to_string_lossy().to_string();
-                if !name.starts_with('.') && is_city_folder_name(&name) {
+                if !name.starts_with('.')
+                    && !crate::stadiums::is_reserved_graphics_root(&name)
+                    && is_city_folder_name(&name)
+                {
                     let p = entry.path();
                     if dir_has_images_recursive(&p, 0) {
                         push_unique(p);
@@ -322,6 +334,9 @@ fn discover_city_dirs_with(
 
     // 2. Any folder whose `config.xml` explicitly maps city targets
     for cfg in configs {
+        if is_under_reserved_root(graphics_dir, cfg) {
+            continue;
+        }
         let n = count_config_matches(cfg, &["/kits/hmcity", "/kits/rrcity", "pictures/city/", "pictures/cities/"]);
         if n > 0 {
             if let Some(parent) = cfg.parent() {
@@ -338,7 +353,8 @@ fn discover_city_dirs_with(
             if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
                 continue;
             }
-            if entry.file_name().to_string_lossy().starts_with('.') {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with('.') || crate::stadiums::is_reserved_graphics_root(&name) {
                 continue;
             }
             let p = entry.path();
@@ -515,7 +531,11 @@ fn parse_club_id_from_target(to: &str) -> Option<u32> {
     let lower = to.to_ascii_lowercase();
     let parts: Vec<&str> = lower.split('/').collect();
     for i in 0..parts.len().saturating_sub(1) {
-        if matches!(parts[i], "team" | "club") {
+        // `nation` is the ASF-compatible city photo channel
+        // (pictures/nation/<club>/logo|flag|icon). It is club-keyed there, so
+        // Hollyman maps it to its own hmcity slot instead of touching the
+        // nation resources.
+        if matches!(parts[i], "team" | "club" | "nation") {
             if let Ok(id) = parts[i + 1].parse::<u32>() {
                 return Some(id);
             }
@@ -2032,6 +2052,44 @@ mod tests {
     fn test_ctx(tmp: &Path) -> Context<'static> {
         static REPORTER: NullReporter = NullReporter;
         Context::new(AppDirs::at(tmp.join("app")), Platform::Win, "2.0.0", &REPORTER)
+    }
+
+    #[test]
+    fn logos_are_not_city_packs_even_with_city_named_images() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        let graphics = user_dir.join("graphics");
+        let logos = graphics.join("logos");
+        fs::create_dir_all(&logos).unwrap();
+        fs::write(logos.join("city_123.png"), b"png").unwrap();
+        fs::write(
+            logos.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"city_123\" to=\"graphics/pictures/city/123\"/></list></record>",
+        )
+        .unwrap();
+        let mut configs = Vec::new();
+        collect_configs(&graphics, 0, &mut configs);
+        assert!(configs.iter().any(|cfg| cfg.starts_with(&logos)));
+        let dirs = discover_city_dirs(&graphics, &configs);
+        assert!(!dirs.iter().any(|dir| dir.starts_with(&logos)));
+    }
+
+    #[test]
+    fn asf_nation_channel_maps_to_the_city_slot() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("cities-pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("city_1708.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"city_1708\" to=\"graphics/pictures/nation/1708/logo\"/></list></record>",
+        )
+        .unwrap();
+        let maps = plan_city_folder(&folder);
+        assert_eq!(
+            maps.get(&1708).and_then(|p| p.file_name()).and_then(|n| n.to_str()),
+            Some("city_1708.jpg")
+        );
     }
 
     #[test]

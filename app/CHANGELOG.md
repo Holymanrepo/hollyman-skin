@@ -9,6 +9,14 @@
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
 
+## [2.0.0-alpha.13] - 2026-12-18
+
+### Companion
+- **ASF-compatible stadium/city/alternative-view channels:** `continent/<club>` stadium records, `nation/<club>` city records and the alternative stadium view (`person/<club>/portrait`) now map into Hollyman's `hmstadium` / `hmcity` slots. The person portrait channel is deliberately not written, so face packs never collide. Original config records are preserved and backed up first.
+- **Safe Hollyman link cleanup:** `Hollyman * Links` folders under `graphics` are removed on install/restore/uninstall; junctions and symlinks are deleted without following them into the source packs, and the counts are logged.
+- **Reserved graphics roots:** `graphics/logos`, `kits`, `faces`, `players` and `portraits` are excluded from stadium/city discovery and config rewriting.
+- **Trophy-specific scan message:** a trophy folder that reaches the shared stadium scan reports a trophy problem, not a stadium one.
+
 ## [2.0.0-alpha.12] - 2026-12-18
 
 ### Companion

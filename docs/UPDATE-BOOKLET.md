@@ -13,7 +13,46 @@ Aynı üç bölüm `app/src/i18n/*.ts` içindeki `guide` bloklarında 7 dilde
 güncellenir. Bölüm başlıkları ve sırası değiştirilmez; eski sürüm bilgisi
 gerekiyorsa altta arşiv olarak tutulur.
 
-Son güncelleme: 2026-12-18 · Sürüm: **2.0.0-alpha.12**
+Son güncelleme: 2026-12-18 · Sürüm: **2.0.0-alpha.13**
+
+---
+
+## 2.0.0-alpha.13
+
+### 1. Yeni Güncellemeler
+
+**ASF uyumlu stadyum, şehir ve alternatif görünüm kanalları**
+- Stadyum paketlerindeki `graphics/pictures/continent/<kulüp>/logo|icon` kayıtları kulüp kimliği olarak okunur ve Hollyman'ın `kits/hmstadium` kanalına eşlenir.
+- Şehir paketlerindeki `graphics/pictures/nation/<kulüp>/logo|flag|icon` kayıtları `kits/hmcity` kanalına eşlenir.
+- Alternatif stadyum görünümü (`graphics/pictures/person/<kulüp>/portrait`) aynı stadyum fotoğrafı olarak `kits/hmstadium` kanalına eşlenir. Oyuncu portre kanalı bilinçli olarak kullanılmaz; böylece yüz/forma paketleriyle çakışma olmaz.
+- Orijinal `config.xml` kayıtları korunur; ilk değişiklikte `config.xml.hollyman-backup` alınır. Fotoğraflar taşınmaz veya yeniden adlandırılmaz.
+
+**Güvenli link temizliği**
+- Kurulum/Restore/Uninstall sırasında `graphics` altındaki `Hollyman Stadium Links`, `Hollyman City Links` ve eşleşen `Hollyman * Links` klasörleri kaldırılır. Junction/symlink'ler hedefe girilmeden silinir; kaynak stadyum/şehir klasörlerine dokunulmaz. Log sayıları ayrı raporlanır.
+
+**Kupa log düzeltmesi**
+- Kupa klasörü ortak taramaya düşerse artık stadyum değil kupa uyarısı verir.
+
+**Grafik kökleri**
+- `graphics/logos`, `kits`, `faces` ve oyuncu/portre kökleri stadyum/şehir taramasından ve `config.xml` yazımından çıkarıldı.
+
+### 2. Daha Önce Yükleyenler Nasıl Güncellemeli?
+
+1. FM27 ve Hollyman Skin Companion'ı kapatın.
+2. 2.0.0-alpha.13 Companion (setup veya portable) ve güncel skin paketini indirin.
+3. Yeni Companion'ı eskisinin üzerine kurun; eski EXE'yi `.bak` olarak saklayın.
+4. Companion'ı açın, skin eskiyse **Install** düğmesine basın.
+5. **Extras → Auto-Scan & Configure All** çalıştırın.
+6. FM27: **Tercihler → Sıfırla → Önbelleği temizle**.
+7. FM27: **Arayüz → Skini yeniden yükle** (gerekirse oyunu yeniden başlatın).
+8. Kulüp Genel Bakış, FEA TV, kupa müzesi ve takvimi kontrol edin.
+
+### 3. Yedekler ve Geri Alma
+
+- Companion EXE yedekleri: `%LOCALAPPDATA%\Hollyman Skin Companion\hollyman-companion.exe.bak-*`.
+- Oyun paketi yedekleri: `backups\<platform>\` içinde SHA-256 adlarıyla; `state.json` hangi dosyanın hangi yedeğe ait olduğunu tutar.
+- `config.xml.hollyman-backup`: Companion'ın değiştirdiği her config'in yanında orijinal metin.
+- Kısa geri alma: FM27 ve Companion'ı kapatın; ilgili `config.xml.hollyman-backup` dosyasını `config.xml` üzerine kopyalayın; eski `hollyman-companion.exe.bak-*` dosyasını geri alın; FM27'de Önbelleği temizle → Skini yeniden yükle yapın.
 
 ---
 

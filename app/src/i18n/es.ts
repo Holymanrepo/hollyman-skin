@@ -342,7 +342,7 @@ const es: Strings = {
   guide: {
     title: "Guía de actualización y uso",
     intro: "El mismo folleto que docs/UPDATE-BOOKLET.md, dentro de la app. Se mantiene sincronizado con README.md y los dos changelogs.",
-    version: "2.0.0-alpha.12",
+    version: "2.0.0-alpha.13",
     updated: "Actualizado el 18 de diciembre de 2026",
     sections: {
       updates: {
@@ -376,13 +376,17 @@ const es: Strings = {
             title: "Fondos de Braga y Vitória revertidos",
             body: "Los dos fondos de club vuelven a sus versiones alpha.11 ya publicadas después de que Football Manager dejara de responder en la pantalla de inicio. El aviso y el popup de actualización de Companion no cambian.",
           },
+          {
+            title: "Canales de estadio y ciudad compatibles con ASF",
+            body: "Los configs de estadio que mapean continent/<club> y los de ciudad que mapean nation/<club> se traducen ahora a los canales hmstadium / hmcity de Hollyman. La vista alternativa de estadio (person/<club>) también usa hmstadium, así que los packs de caras nunca se tocan. Los registros originales se conservan y se respaldan.",
+          },
         ],
       },
       updating: {
         title: "2. Cómo actualizar si ya lo tenías instalado",
         steps: [
           "Guarda la partida y cierra FM27 y Hollyman Skin Companion.",
-          "Descarga el Companion 2.0.0-alpha.12 (instalador o portable) y el paquete de skin actual.",
+          "Descarga el Companion 2.0.0-alpha.13 (instalador o portable) y el paquete de skin actual.",
           "Instala el nuevo Companion sobre el anterior; guarda el EXE antiguo como .bak si quieres volver.",
           "Abre Companion y pulsa Instalar si el skin es más antiguo que la app.",
           "Ejecuta Extras → Auto-Scan & Configure All y espera a que termine.",

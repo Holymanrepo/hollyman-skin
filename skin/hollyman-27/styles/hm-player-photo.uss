@@ -1,0 +1,103 @@
+/* ============================================================================
+   Hollyman Skin - CLEAN-ROOM player photo treatment
+   ============================================================================
+   Behaviour-level reimplementation, not a copy of ASF FM27 code or assets.
+   No asf-* class name, UXML node, texture or font file is reused.
+
+   Two sections:
+   1. ACTIVE - matches vanilla FM27 containers only. It removes the photo's
+      backing/fill and neutralises the vanilla portrait scale, scoped to the
+      player attributes block and the large player header.
+   2. PREPARED - .hm-player-bg / .hm-attr-photo-bg hooks. They only match when
+      a Hollyman UXML node carries the class (a future, separately approved
+      bundle patch). Until then they are inert and cost nothing.
+
+   Protected structures are not touched: no FEA TV rule, no global .fm-* or
+   #PersonPicture selector, no -unity-font-definition.
+   ============================================================================ */
+
+/* ---- 1. ACTIVE: transparent photo chrome, scoped to the player screens ---- */
+
+/* Attributes block: the PersonPicture and every child lose their fill. */
+.frames-player-attributes-full-block-size-max-rows #PersonPicture,
+.frames-player-attributes-full-block-size-max-rows #PersonPicture *,
+.frames-player-attributes-full-block-size-max-rows .thumbnails-alt-person-picture-player-report,
+.frames-player-attributes-full-block-size-max-rows .thumbnails-alt-person-picture-player-report * {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+/* Large player header: same reset, without touching the rest of the header. */
+.report-player-full-header-max-type-player #PersonPicture,
+.report-player-full-header-max-type-player #PersonPicture * {
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
+/* Keep the face centred without the vanilla 1.2 zoom. */
+.frames-player-attributes-full-block-size-max-rows .thumbnails-alt-person-picture-player-report #PersonImage,
+.report-player-full-header-max-type-player #PersonPicture #PersonImage {
+  margin-top: -20px;
+  scale: 1 1;
+}
+
+/* ---- 2. PREPARED: Hollyman hooks (inert until the node exists) ------------ */
+
+.hm-player-bg {
+  --hm-player-bg-opacity: 0.22;
+  --hm-attr-photo-tint: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Faded club/player photo behind the Info and Compare columns.
+   Constrained to the right column so it never covers the radar labels. */
+.hm-player-bg .hm-attr-photo-bg {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  bottom: 8px;
+  width: 420px;
+  max-width: 42%;
+  min-width: 240px;
+  overflow: hidden;
+  opacity: var(--hm-player-bg-opacity);
+  pointer-events: none;
+  /* Not published yet: the photo layer stays passive until the live test is approved. */
+  display: none;
+}
+
+.hm-player-bg .hm-attr-photo-bg .hm-attr-photo {
+  position: absolute;
+  top: 10px;
+  right: -30px;
+  width: 220px;
+  height: 260px;
+  max-width: 220px;
+  max-height: 260px;
+  flex-shrink: 0;
+  overflow: hidden;
+  transform-origin: right top;
+  scale: 1.55 1.55;
+}
+
+.hm-player-bg .hm-attr-photo-bg #PersonImage {
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  scale: 1 1;
+  -unity-background-scale-mode: scale-and-crop;
+  -unity-background-image-tint-color: var(--hm-attr-photo-tint);
+}
+
+/* A compact variant for narrow screens: smaller backdrop, same opacity. */
+.hm-compact .hm-player-bg .hm-attr-photo-bg,
+.hm-low-res .hm-player-bg .hm-attr-photo-bg {
+  width: 300px;
+  max-width: 46%;
+}
+
+.hm-compact .hm-player-bg .hm-attr-photo-bg .hm-attr-photo,
+.hm-low-res .hm-player-bg .hm-attr-photo-bg .hm-attr-photo {
+  scale: 1.15 1.15;
+}

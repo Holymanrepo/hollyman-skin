@@ -340,7 +340,7 @@ const tr: Strings = {
   guide: {
     title: "Güncelleme ve Kullanım Kitapçığı",
     intro: "docs/UPDATE-BOOKLET.md ile aynı kitapçık, uygulama içinde. README.md ve iki changelog ile senkron tutulur.",
-    version: "2.0.0-alpha.12",
+    version: "2.0.0-alpha.13",
     updated: "18 Aralık 2026 tarihinde güncellendi",
     sections: {
       updates: {
@@ -374,13 +374,17 @@ const tr: Strings = {
             title: "Braga ve Vitória duvar kâğıtları geri alındı",
             body: "Football Manager açılış ekranında yanıt vermeyi durdurduğu için iki kulüp duvar kâğıdı alpha.11'deki bilinen-iyi hâline döndürüldü. Companion bildirim ve güncelleme pop-up'ı değişmedi.",
           },
+          {
+            title: "ASF uyumlu stadyum ve şehir kanalları",
+            body: "continent/<kulüp> eşleyen stadyum ve nation/<kulüp> eşleyen şehir config'leri artık Hollyman'ın hmstadium / hmcity kanallarına çevrilir. Alternatif stadyum görünümü (person/<kulüp>) de hmstadium kullanır; yüz paketlerine dokunulmaz. Orijinal kayıtlar korunur ve yedeklenir.",
+          },
         ],
       },
       updating: {
         title: "2. Daha Önce Yükleyenler Nasıl Güncellemeli?",
         steps: [
           "Oyununuzu kaydedin, FM27 ve Hollyman Skin Companion'ı kapatın.",
-          "2.0.0-alpha.12 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
+          "2.0.0-alpha.13 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
           "Yeni Companion'ı eskisinin üzerine kurun; geri dönmek isterseniz eski EXE'yi .bak olarak saklayın.",
           "Companion'ı açın; skin uygulamadan eskiyse Kur (Install) düğmesine basın.",
           "Extras → Auto-Scan & Configure All çalıştırın ve bitmesini bekleyin.",

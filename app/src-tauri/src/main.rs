@@ -308,6 +308,16 @@ async fn remove(app: AppHandle, shared: Arc<Shared>, everything: bool) -> UiResu
         } else {
             restore::restore(&ctx, &game, manifest.as_ref())
         };
+        if !everything && result.is_ok() {
+            if let Some(user_dir) = state.user_dir.as_deref() {
+                let (removed, failed) = hollyman_core::stadiums::remove_link_farms(user_dir);
+                if removed > 0 || failed > 0 {
+                    ctx.log(format!(
+                        "Removed {removed} Hollyman link folder(s); {failed} could not be removed"
+                    ));
+                }
+            }
+        }
         if let Err(error) = &result {
             ctx.log(format!("Stopped: {error}"));
         }

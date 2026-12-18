@@ -187,6 +187,14 @@ pub fn uninstall(
     } else if let Some(installed) = &mut state.installed {
         installed.skin = None;
     }
+    if let Some(user_dir) = user_dir {
+        let (links_removed, links_failed) = crate::stadiums::remove_link_farms(user_dir);
+        if links_removed > 0 || links_failed > 0 {
+            ctx.log(format!(
+                "Removed {links_removed} Hollyman link folder(s); {links_failed} could not be removed"
+            ));
+        }
+    }
     let _ = util::remove_dir_retry(&dirs.staging());
     state.save(dirs)?;
     ctx.log("Uninstall finished");

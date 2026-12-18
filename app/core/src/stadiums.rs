@@ -287,6 +287,12 @@ fn parse_target_id(to: &str) -> Option<(&'static str, u32)> {
     for i in 0..parts.len().saturating_sub(1) {
         let kind = match parts[i] {
             "team" | "club" => "club",
+            // ASF-compatible stadium photo channels:
+            //   continent/<club>/logo|icon  (stadium pack)
+            //   person/<club>/portrait      (alternative stadium view)
+            // Both are club-keyed. Hollyman maps them to its own hmstadium
+            // slot, so the person channel never collides with face packs.
+            "continent" | "person" => "club",
             "stadium" => "stadium",
             _ => continue,
         };
@@ -661,6 +667,60 @@ pub const LINKS_DIR: &str = "Hollyman Stadium Links";
 const LINKS_MANIFEST: &str = "links.tsv";
 const LINKS_MARKER: &str = "Written by Hollyman Skin Companion (Stadium Links)";
 
+/// Removes every `Hollyman * Links` folder under `graphics`.
+///
+/// A junction or symlink is removed with `RemoveDirectory`, which deletes the
+/// link itself and never the pack folder it points at. A real folder is removed
+/// recursively only after that attempt failed and the entry is confirmed not to
+/// be a reparse point.
+///
+/// Returns `(removed, failed)`.
+pub fn remove_link_farms(user_dir: &Path) -> (usize, usize) {
+    let graphics = user_dir.join("graphics");
+    let mut removed = 0usize;
+    let mut failed = 0usize;
+    let Ok(entries) = fs::read_dir(&graphics) else {
+        return (0, 0);
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        if !(name.starts_with("hollyman") && name.ends_with("links")) {
+            continue;
+        }
+        let path = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if !meta.is_dir() && !meta.file_type().is_symlink() {
+            continue;
+        }
+        match fs::remove_dir(&path) {
+            Ok(()) => removed += 1,
+            Err(_) if is_reparse_point(&path) => failed += 1,
+            Err(_) => match util::remove_dir_retry(&path) {
+                Ok(()) => removed += 1,
+                Err(_) => failed += 1,
+            },
+        }
+    }
+    (removed, failed)
+}
+
+#[cfg(windows)]
+fn is_reparse_point(path: &Path) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    fs::symlink_metadata(path)
+        .map(|meta| meta.file_attributes() & 0x400 != 0)
+        .unwrap_or(false)
+}
+
+#[cfg(not(windows))]
+fn is_reparse_point(path: &Path) -> bool {
+    fs::symlink_metadata(path)
+        .map(|meta| meta.file_type().is_symlink())
+        .unwrap_or(false)
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LinkFarmReport {
@@ -965,6 +1025,17 @@ pub fn refresh_stadium_links(
     Ok(report)
 }
 
+/// Top-level folders under `graphics` that belong to FM's own logo, kit or
+/// face indexing. They never hold stadium or city packs, so they are excluded
+/// from discovery and from every `config.xml` rewrite.
+pub fn is_reserved_graphics_root(name: &str) -> bool {
+    let low = name.trim().to_ascii_lowercase();
+    matches!(
+        low.as_str(),
+        "logos" | "logo" | "kits" | "kit" | "faces" | "face" | "players" | "player" | "portraits" | "portrait" | "person" | "people"
+    )
+}
+
 /// Collect candidate stadium pack folders inside `<user_dir>/graphics`.
 #[allow(dead_code)] // test helper; the app always passes external folders explicitly
 fn discover_candidate_dirs(user_dir: &Path) -> Vec<(PathBuf, bool)> {
@@ -1012,6 +1083,9 @@ fn discover_candidate_dirs_with(user_dir: &Path, external_dirs: &[PathBuf]) -> V
                 continue;
             }
             let lower = entry.file_name().to_string_lossy().to_ascii_lowercase();
+            if is_reserved_graphics_root(&lower) {
+                continue;
+            }
             if lower.starts_with('.')
                 || lower.contains("city")
                 || lower.contains("cities")
@@ -1071,7 +1145,9 @@ fn collect_all_configs(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
             continue;
         };
         if meta.is_dir() {
-            if entry.file_name().to_string_lossy().starts_with('.') {
+            let name = entry.file_name();
+            let shown = name.to_string_lossy();
+            if shown.starts_with('.') || is_reserved_graphics_root(&shown) {
                 continue;
             }
             collect_all_configs(&path, depth + 1, out);
@@ -1270,6 +1346,20 @@ pub fn setup(ctx: &Context<'_>, folder: &Path) -> Result<StadiumReport> {
     ctx.progress(Step::Configuring, "Scanning stadium images", 20.0, false);
     let mut plan = plan_folder(folder);
     if plan.club_maps.is_empty() {
+        // A trophy folder can reach this shared scan through a graphics hub.
+        // Report it as a trophy problem, never as a stadium one.
+        let trophy_like = folder.components().any(|part| {
+            let name = part.as_os_str().to_string_lossy().to_ascii_lowercase();
+            name.contains("troph") || name.contains("kupa")
+        });
+        if trophy_like {
+            return Err(Error::other(format!(
+                "No trophy image in {} could be matched to an FM27 competition ({} image(s) found). \
+                 Name them `<competition id>.png`, or ship a config.xml that maps them.",
+                folder.display(),
+                plan.images
+            )));
+        }
         return Err(Error::other(format!(
             "No stadium image in {} could be matched to an FM27 club ({} image(s) found). \
              Name them `stadium_<stadium id>.jpg` or `<id>.jpg`, or ship a config.xml that maps them.",
@@ -1529,6 +1619,78 @@ pub fn auto_configure_default(ctx: &Context<'_>, user_dir: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn logos_kits_and_faces_are_never_stadium_packs() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user_dir = tmp.path().join("user");
+        for root in ["logos", "kits", "faces"] {
+            let dir = user_dir.join("graphics").join(root);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("config.xml"),
+                "<record><list id=\"maps\"><record from=\"x\" to=\"graphics/pictures/stadium/70023831/background\"/></list></record>",
+            )
+            .unwrap();
+            fs::write(dir.join("x.jpg"), b"jpg").unwrap();
+        }
+        let dirs = discover_candidate_dirs(&user_dir);
+        for (path, _) in &dirs {
+            let low = path.to_string_lossy().to_ascii_lowercase();
+            assert!(!low.contains("\\logos") && !low.contains("\\kits") && !low.contains("\\faces"), "{}", path.display());
+        }
+        let mut configs = Vec::new();
+        collect_all_configs(&user_dir.join("graphics"), 0, &mut configs);
+        assert!(configs
+            .iter()
+            .all(|cfg| !cfg.to_string_lossy().to_ascii_lowercase().contains("\\logos")));
+    }
+
+    #[test]
+    fn asf_stadium_channels_map_to_the_hollyman_slot() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("pack");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("603_stadium.jpg"), b"jpg").unwrap();
+        fs::write(folder.join("602.jpg"), b"jpg").unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"603_stadium\" to=\"graphics/pictures/continent/603/logo\"/><record from=\"602\" to=\"graphics/pictures/person/602/portrait\"/></list></record>",
+        )
+        .unwrap();
+        let plan = plan_folder(&folder);
+        assert_eq!(plan.club_maps.get(&603).map(String::as_str), Some("603_stadium"));
+        assert_eq!(plan.club_maps.get(&602).map(String::as_str), Some("602"));
+    }
+
+    #[test]
+    fn link_cleanup_removes_only_hollyman_link_folders() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let graphics = user.join("graphics");
+        fs::create_dir_all(graphics.join("Hollyman Stadium Links").join("team")).unwrap();
+        fs::write(graphics.join("Hollyman Stadium Links").join("team").join("hmstad_1.jpg"), b"x").unwrap();
+        fs::create_dir_all(graphics.join("Hollyman City Links")).unwrap();
+        fs::create_dir_all(graphics.join("Stadium")).unwrap();
+        let (removed, failed) = remove_link_farms(&user);
+        assert_eq!((removed, failed), (2, 0));
+        assert!(!graphics.join("Hollyman Stadium Links").exists());
+        assert!(!graphics.join("Hollyman City Links").exists());
+        assert!(graphics.join("Stadium").exists());
+    }
+
+    #[test]
+    fn a_trophy_folder_is_reported_as_a_trophy_problem() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("graphics").join("trophy");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("random.png"), b"png").unwrap();
+        let dirs = crate::paths::AppDirs::at(tmp.path().join("app"));
+        let ctx = crate::report::Context::new(dirs, crate::Platform::Win, "test", &crate::report::Silent);
+        let error = setup(&ctx, &folder).unwrap_err().to_string();
+        assert!(error.contains("trophy"), "{error}");
+        assert!(!error.contains("stadium image"), "{error}");
+    }
     use crate::paths::AppDirs;
     use crate::report::Reporter;
     use crate::Platform;

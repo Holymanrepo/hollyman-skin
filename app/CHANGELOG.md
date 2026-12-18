@@ -17,6 +17,8 @@
 - **Reserved graphics roots:** `graphics/logos`, `kits`, `faces`, `players` and `portraits` are excluded from stadium/city discovery and config rewriting.
 - **Trophy-specific scan message:** a trophy folder that reaches the shared stadium scan reports a trophy problem, not a stadium one.
 
+Thanks to **Lucky Luke (ASF FM27)** for the ASF Skin architecture and the lineup, stadium, city and font-token ideas studied in this clean-room work.
+
 ## [2.0.0-alpha.12] - 2026-12-18
 
 ### Companion

@@ -131,6 +131,7 @@ Project layout: `skin/hollyman-27/` (modular USS skin, club wallpapers, procedur
 
 - **Creator &amp; Design:** [Holymanrepo](https://github.com/Holymanrepo) · [X: @Holyymann3](https://x.com/Holyymann3) · [Discord Hollyman](https://discord.gg/jFnycHRdt)
 - **Companion Installer Foundation:** Built on the MIT-licensed Tauri/Rust companion architecture by Matt Wadsworth (see [LICENSE](LICENSE)).
+- **ASF FM27 reference & thanks:** Lucky Luke for the ASF Skin architecture, the lineup/stadium/city layout ideas and the font-token approach we studied and reimplemented clean-room.
 - **Recommended Optional Pack:** [Sortitoutsi Trophies Megapack](https://sortitoutsi.net/graphics/style/32/trophies-megapack) (1-click setup inside Companion → Extras).
 
 ## Disclaimer

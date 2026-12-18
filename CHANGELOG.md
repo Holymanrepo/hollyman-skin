@@ -28,6 +28,9 @@ All notable changes to **Hollyman Skin** are documented in this file.
 ### Notes
 - The ASF stadium/city configs use the `continent` / `nation` resource channels as club-keyed photo slots; Hollyman keeps its own club-keyed slots, so FEA TV, the Overview, the trophy museum and the Calendar keep working together.
 
+### Thanks
+- Thanks to **Lucky Luke (ASF FM27)** for the ASF Skin architecture and the lineup, stadium, city and font-token ideas that guided this clean-room work.
+
 ## [2.0.0-alpha.12] - 2026-12-18
 
 ### Added

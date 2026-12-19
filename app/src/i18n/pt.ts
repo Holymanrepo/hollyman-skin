@@ -365,7 +365,7 @@ const pt: Strings = {
   guide: {
     title: "Guia de atualização e uso",
     intro: "O mesmo livreto de docs/UPDATE-BOOKLET.md, dentro do app. É mantido em sincronia com README.md e os dois changelogs.",
-    version: "2.0.0-alpha.14",
+    version: "2.0.0-alpha.15",
     updated: "Atualizado em 18 de dezembro de 2026",
     sections: {
       updates: {
@@ -413,7 +413,7 @@ const pt: Strings = {
         title: "2. Como atualizar de uma versão anterior",
         steps: [
           "Grave o jogo e feche o FM27 e o Hollyman Skin Companion.",
-          "Descarregue o Companion 2.0.0-alpha.14 (instalador ou portátil) e o pacote de skin atual.",
+          "Descarregue o Companion 2.0.0-alpha.15 (instalador ou portátil) e o pacote de skin atual.",
           "Instale o novo Companion por cima do antigo; guarde o EXE antigo como .bak se quiser voltar.",
           "Abra o Companion e clique em Instalar se o skin for mais antigo que o app.",
           "Execute Extras → Auto-Scan & Configure All e aguarde o fim.",

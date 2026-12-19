@@ -87,10 +87,10 @@ Close Football Manager 27 before installing so vanilla files can be backed up cl
 
 | Platform | Download | Launch |
 |---|---|---|
-| **Windows 10/11 (Installer)** | [Windows Setup EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.14_x64-setup.exe) | Run the installer, open **Hollyman Skin Companion**, and click **Install**. |
-| **Windows 10/11 (Portable)** | [Windows Portable EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman-Skin-Companion-2.0.0-alpha.14-portable.exe) | Double-click directly with no installation required, then click **Install**. |
-| **macOS 10.15+ (Universal)** | [macOS Universal DMG](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.14_universal.dmg) | Drag to Applications (Apple Silicon &amp; Intel). If macOS warns the app is unsigned, run `xattr -cr "/Applications/Hollyman Skin Companion.app"` in Terminal once. |
-| **Manual Skin Archive** | [Skin ZIP (`files-2.0.0-alpha.14`)](https://github.com/Holymanrepo/hollyman-skin/releases/tag/files-2.0.0-alpha.14) | Extract `hollyman-27/` into your FM27 `skins/` folder (`Documents/Sports Interactive/Football Manager 27/skins/` on Windows, `~/Library/Application Support/Sports Interactive/Football Manager 27/skins/` on macOS). |
+| **Windows 10/11 (Installer)** | [Windows Setup EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.15_x64-setup.exe) | Run the installer, open **Hollyman Skin Companion**, and click **Install**. |
+| **Windows 10/11 (Portable)** | [Windows Portable EXE](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman-Skin-Companion-2.0.0-alpha.15-portable.exe) | Double-click directly with no installation required, then click **Install**. |
+| **macOS 10.15+ (Universal)** | [macOS Universal DMG](https://github.com/Holymanrepo/hollyman-skin/releases/latest/download/Hollyman.Skin.Companion_2.0.0-alpha.15_universal.dmg) | Drag to Applications (Apple Silicon &amp; Intel). If macOS warns the app is unsigned, run `xattr -cr "/Applications/Hollyman Skin Companion.app"` in Terminal once. |
+| **Manual Skin Archive** | [Skin ZIP (`files-2.0.0-alpha.15`)](https://github.com/Holymanrepo/hollyman-skin/releases/tag/files-2.0.0-alpha.15) | Extract `hollyman-27/` into your FM27 `skins/` folder (`Documents/Sports Interactive/Football Manager 27/skins/` on Windows, `~/Library/Application Support/Sports Interactive/Football Manager 27/skins/` on macOS). |
 
 After installing, open **Themes → Leagues** to pick your club or signature variant, then launch FM27 (or go to **Preferences → Reload Skin**).
 

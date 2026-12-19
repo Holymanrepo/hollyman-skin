@@ -13,7 +13,49 @@ Aynı üç bölüm `app/src/i18n/*.ts` içindeki `guide` bloklarında 7 dilde
 güncellenir. Bölüm başlıkları ve sırası değiştirilmez; eski sürüm bilgisi
 gerekiyorsa altta arşiv olarak tutulur.
 
-Son güncelleme: 2026-12-19 · Sürüm: **2.0.0-alpha.14**
+Son güncelleme: 2026-12-19 · Sürüm: **2.0.0-alpha.15**
+
+---
+
+## 2.0.0-alpha.15
+
+### 1. Yeni Güncellemeler
+
+**Geri yükleme öncesi zorunlu anlık görüntü**
+- Uninstall'da grafikleri geri yüklemeden önce `%LocalAppData%\HollymanSkin\snapshots\<tarih>\` altına Stadyum/Şehir config'leri, dosya envanteri, rename günlükleri ve `state.json` kopyalanır. Snapshot alınamazsa geri yükleme başlamaz.
+- Bu klasör hiçbir temizlik işlemi tarafından silinmez.
+
+**Rename günlüğü ve eski isimler**
+- Yeni rename günlüğü `.hollyman-renames.jsonl`; eski `.tsv` de okunur.
+- Günlük yoksa config geri gelir ama isimler geri alınmaz; arayüz "legacy renames not reverted" mesajını gösterir.
+
+**Recovery ve arşiv güvenliği**
+- Öncelik: `config.xml.hollyman-backup` → doğrulanmış recovery config → yalnızca hm* satırlarını temizleme.
+- `links\*\restored` asla orijinal kaynak sayılmaz.
+- Geri yüklenen config arşivi sonraki temizlikte silinmez.
+
+**Slot modeli**
+- 4 manuel slot: Stadyum Arka Planları, Stadyum İç Görünümü, Şehir Görselleri, Kupalar.
+- Stadyum/şehir için yalnızca `config.xml`; kupa için klasör seçimi.
+- Yüz ve forma kapsam dışı.
+
+### 2. Daha Önce Yükleyenler Nasıl Güncellemeli?
+
+1. FM27 ve Companion'ı kapatın.
+2. 2.0.0-alpha.15 Companion (setup veya portable) ve güncel skin paketini indirin.
+3. Yeni Companion'ı eskisinin üzerine kurun; eski EXE `.bak` olarak saklanır.
+4. Companion'ı açın, skin eskiyse **Install** düğmesine basın.
+5. Extras'ta her slot için **config.xml seç** (stadyum/şehir) veya **Klasör seç** (kupa).
+6. Gerekirse **Kurtarma config'i seç** ile doğrulanmış recovery dosyasını gösterin.
+7. FM27 → Tercihler → Sıfırla → **Önbelleği temizle** → Arayüz → **Skini yeniden yükle**.
+
+### 3. Yedekler ve Geri Alma
+
+- Snapshot: `%LocalAppData%\HollymanSkin\snapshots\<tarih>\`
+- Companion EXE yedeği: en yeni tek `hollyman-companion.exe.bak-*`
+- `config.xml.hollyman-backup`: değiştirilen her config'in yanında
+- Recovery arşivi: `%LocalAppData%\HollymanSkin\<sürüm>\links\<slot>\restored\`
+- Kısa geri alma: FM27 ve Companion'ı kapatın; ilgili `config.xml.hollyman-backup` dosyasını `config.xml` üzerine kopyalayın; en yeni exe yedeğini geri alın; FM27'de Önbelleği temizle → Skini yeniden yükle yapın.
 
 ---
 

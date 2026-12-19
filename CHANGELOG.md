@@ -19,6 +19,16 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
 
+## [2.0.0-alpha.15] - 2026-12-19
+
+### Added
+- **Mandatory pre-restore snapshot.** Before an uninstall restores graphics, Companion writes the Stadium/City configs, a file inventory, rename logs and `state.json` to `%LocalAppData%\HollymanSkin\snapshots\<timestamp>\`. If the snapshot cannot be written, the restore does not run. Cleanup never deletes this folder.
+- **Legacy rename reporting.** Renames use `.hollyman-renames.jsonl` (legacy `.tsv` still read). Without a log the config is restored but names stay, and the report says "legacy renames not reverted" instead of pretending a full rollback.
+- **Recovery priority and archive safety.** Restore order is `config.xml.hollyman-backup` → verified recovery config → hm*-only cleanup. `links\*\restored` is never a source, and a restored archive is kept by later cleanups.
+
+### Notes
+- External link roots now live under `%LocalAppData%\HollymanSkin\2.0.0-alpha.15\links\...`.
+
 ## [2.0.0-alpha.14] - 2026-12-19
 
 ### Added

@@ -87,6 +87,11 @@ fn cleanup_link_archives(ctx: &Context<'_>, report: &mut CleanupReport) {
             continue;
         }
         let path = entry.path();
+        // A restored config archive is a rollback source: never delete it.
+        if contains_restored(&path) {
+            ctx.log(format!("Kept {}: it holds a restored config archive", path.display()));
+            continue;
+        }
         let bytes = dir_bytes(&path);
         match util::remove_dir_retry(&path) {
             Ok(()) => {
@@ -100,6 +105,23 @@ fn cleanup_link_archives(ctx: &Context<'_>, report: &mut CleanupReport) {
             }
         }
     }
+}
+
+fn contains_restored(path: &Path) -> bool {
+    let mut stack = vec![path.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        for entry in entries.flatten() {
+            if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                continue;
+            }
+            if entry.file_name().eq_ignore_ascii_case("restored") {
+                return true;
+            }
+            stack.push(entry.path());
+        }
+    }
+    false
 }
 
 fn dir_bytes(path: &Path) -> u64 {

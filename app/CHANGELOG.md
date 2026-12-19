@@ -12,6 +12,13 @@
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
 
+## [2.0.0-alpha.15] - 2026-12-19
+
+### Companion
+- **Mandatory pre-restore snapshot:** before restoring graphics on uninstall, Stadium/City configs, a file inventory, rename logs and `state.json` are written to `%LocalAppData%\HollymanSkin\snapshots\<timestamp>\`. A failed snapshot aborts the restore, and cleanup never deletes that folder.
+- **Legacy rename reporting:** JSONL rename logs (legacy TSV still read); without a log the config is restored but names stay, reported as "legacy renames not reverted".
+- **Recovery priority and archive safety:** backup → verified recovery config → hm*-only cleanup; `links\*\restored` is never a source and is kept by later cleanups.
+
 ## [2.0.0-alpha.14] - 2026-12-19
 
 ### Companion

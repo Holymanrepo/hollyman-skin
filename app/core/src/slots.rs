@@ -22,7 +22,7 @@ use crate::state::State;
 use crate::{graphics_packs, plan, process, stadiums, status as game_status, trophies, util};
 
 /// Versioned owner of the external link roots.
-pub const LINK_VERSION: &str = "2.0.0-alpha.14";
+pub const LINK_VERSION: &str = "2.0.0-alpha.15";
 
 const SLOT_MARKER: &str = "Written by Hollyman Skin Companion (manual graphics slot)";
 
@@ -677,6 +677,7 @@ pub struct GraphicsRestoreReport {
     pub configs_left_alone: usize,
     pub renames_reverted: usize,
     pub renames_left_alone: usize,
+    pub legacy_renames_not_reverted: bool,
     pub unresolved_after_restore: Vec<String>,
     pub fallback_files_removed: usize,
     pub errors: Vec<String>,
@@ -705,6 +706,13 @@ fn restore_graphics_inner(
     if game_running(ctx, state) {
         return Err(Error::GameRunning);
     }
+    let has_slots = SlotKind::ALL.iter().any(|kind| state.graphics_slots.get(*kind).is_some());
+    if has_slots {
+        let root = snapshot_root(archive_override)
+            .ok_or_else(|| Error::other("Could not locate a snapshot folder; restore was not started."))?;
+        let dir = create_snapshot(ctx, &user_dir, state, &root)?;
+        ctx.log(format!("Snapshot written to {}", dir.display()));
+    }
     let mut report = GraphicsRestoreReport::default();
     let mut processed: Vec<PathBuf> = Vec::new();
     for kind in SlotKind::ALL {
@@ -731,6 +739,7 @@ fn restore_graphics_inner(
         let cfg = folder.join("config.xml");
         let bak = folder.join("config.xml.hollyman-backup");
         let text = fs::read_to_string(&cfg).unwrap_or_default();
+        let had_rename_log = !rename_entries(&folder).is_empty();
         let has_marker = text.contains(SLOT_MARKER)
             || stadiums::parse_config_records(&text)
                 .iter()
@@ -839,6 +848,13 @@ fn restore_graphics_inner(
             }
         }
         remove_orphan_fallback(&user_dir, &folder, &mut report);
+        if !had_rename_log && has_hm_named_files(&folder) {
+            report.legacy_renames_not_reverted = true;
+            ctx.log(format!(
+                "Config restored in {}, but legacy renames were not reverted (no rename log).",
+                folder.display()
+            ));
+        }
         remove_orphan_fallback(&user_dir, &folder, &mut report);
         if let Some(root) = skin_link_root(&user_dir, kind) {
             let _ = util::remove_dir_retry(&root);
@@ -1050,6 +1066,132 @@ fn render_plain_config(records: &[(String, String)]) -> String {
     }
     out.push_str("  </list>\n</record>\n");
     out
+}
+
+/// Writes the pre-restore snapshot. Any failure returns an error and the
+/// restore is not started.
+fn create_snapshot(ctx: &Context<'_>, _user_dir: &Path, state: &State, root: &Path) -> Result<PathBuf> {
+    let mut dir = root.join(utc_stamp());
+    let mut n = 2;
+    while dir.exists() {
+        dir = root.join(format!("{}-{n}", utc_stamp()));
+        n += 1;
+    }
+    fs::create_dir_all(&dir).map_err(|e| Error::other(format!("Could not create {}: {e}", dir.display())))?;
+
+    let state_file = ctx.dirs.state_file();
+    if state_file.is_file() {
+        fs::copy(&state_file, dir.join("state.json"))
+            .map_err(|e| Error::other(format!("Could not copy state.json: {e}")))?;
+    }
+
+    let mut inventory = String::new();
+    let mut config_hashes = String::new();
+    for kind in SlotKind::ALL {
+        let Some(folder) = state.graphics_slots.get(kind) else { continue };
+        if !folder.is_dir() {
+            continue;
+        }
+        let cfg = folder.join("config.xml");
+        if cfg.is_file() {
+            let copy = dir.join(format!("{}-config.xml", kind.key()));
+            fs::copy(&cfg, &copy).map_err(|e| Error::other(format!("Could not copy {}: {e}", cfg.display())))?;
+            let hash = util::sha256_file(&cfg, |_| {}).map_err(|e| Error::other(format!("Could not hash {}: {e}", cfg.display())))?;
+            config_hashes.push_str(&format!("{}\t{}\t{}\n", kind.key(), cfg.display(), hash));
+        }
+        for log in [folder.join(".hollyman-renames.jsonl"), folder.join(".hollyman-renames.tsv")] {
+            if log.is_file() {
+                let name = log.file_name().unwrap_or_default().to_string_lossy();
+                fs::copy(&log, dir.join(format!("{}-{name}", kind.key())))
+                    .map_err(|e| Error::other(format!("Could not copy {}: {e}", log.display())))?;
+            }
+        }
+        walk_inventory(folder, folder, 0, &mut inventory)
+            .map_err(|e| Error::other(format!("Could not inventory {}: {e}", folder.display())))?;
+    }
+    util::write_atomic(&dir.join("inventory.tsv"), inventory.as_bytes())?;
+    util::write_atomic(&dir.join("config-sha256.tsv"), config_hashes.as_bytes())?;
+    Ok(dir)
+}
+
+fn walk_inventory(root: &Path, base: &Path, depth: usize, out: &mut String) -> std::io::Result<()> {
+    if depth > 6 {
+        return Ok(());
+    }
+    for entry in fs::read_dir(base)? {
+        let entry = entry?;
+        let path = entry.path();
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            walk_inventory(root, &path, depth + 1, out)?;
+        } else if file_type.is_file() {
+            let rel = path.strip_prefix(root).unwrap_or(&path);
+            out.push_str(&format!("{}\t{}\n", rel.display(), entry.metadata()?.len()));
+        }
+    }
+    Ok(())
+}
+
+fn snapshot_root(archive_override: Option<&Path>) -> Option<PathBuf> {
+    if let Some(archive) = archive_override {
+        return Some(archive.parent().unwrap_or(archive).join("snapshots"));
+    }
+    dirs::data_local_dir()
+        .map(|base| base.join("HollymanSkin").join("snapshots"))
+}
+
+/// UTC `yyyyMMdd-HHmmss` without a date crate.
+fn utc_stamp() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let (year, month, day) = civil_from_days(days);
+    format!(
+        "{year:04}{month:02}{day:02}-{:02}{:02}{:02}",
+        rem / 3600,
+        (rem % 3600) / 60,
+        rem % 60
+    )
+}
+
+/// Howard Hinnant's civil-from-days algorithm.
+fn civil_from_days(days: i64) -> (i64, u32, u32) {
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    (y + i64::from(m <= 2), m, d)
+}
+
+fn has_hm_named_files(folder: &Path) -> bool {
+    let mut stack = vec![(folder.to_path_buf(), 0usize)];
+    while let Some((dir, depth)) = stack.pop() {
+        if depth > 2 {
+            continue;
+        }
+        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push((path, depth + 1));
+            } else if path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .is_some_and(known_hollyman_prefix)
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 #[cfg(test)]

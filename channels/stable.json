@@ -2,13 +2,13 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.16",
+    "version": "2.0.0-alpha.17",
     "date": "2026-12-19",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.16",
-    "minApp": "2.0.0-alpha.16",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.17",
+    "minApp": "2.0.0-alpha.17",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.16/hollyman-27-skin-2.0.0-alpha.16.zip",
-      "sha256": "7268730ff4ed7a47b70c78ed8635813dc7143d8b0260ae1c2f09b620d6448da2",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.17/hollyman-27-skin-2.0.0-alpha.17.zip",
+      "sha256": "58dacd73ecf17a7c7628097127d5823e7c153d280184b53c5bf8452b40c01053",
       "size": 47910672
     }
   },
@@ -28,6 +28,20 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.17",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**Duplicate stadium config blocked.** The same canonical `config.xml` cannot fill both stadium slots; the selection is refused with `duplicateStadiumConfig` and the slot never claims Ready.",
+            "**Snapshot isolation.** Snapshot inventory and recovery reports use the slot id, not the path.",
+            "**Install from ZIP.** A skin ZIP is validated in a temporary folder (Zip-Slip, symlinks, size), its root is found automatically, the previous skin is snapshotted and the swap is atomic. A broken archive leaves the live skins folder untouched."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.0.0-alpha.16",
       "date": "2026-12-19",

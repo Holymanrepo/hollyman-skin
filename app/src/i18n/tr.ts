@@ -241,7 +241,12 @@ const tr: Strings = {
     slotChooseRecovery: "Kurtarma config'i seç",
     slotRecoveryReady: "Kurtarma config'i hazır - yalnızca Hollyman yedeği yoksa kullanılır.",
     slotClear: "Kaldır",
-    slotFallbackWarning: "Link çıktısı FM'nin graphics klasörü dışında tutuluyor; FM27 bunu doğrudan okuyamaz. Oyun içi görseller için paketi graphics içinde tut.",
+    slotFallbackWarning: "Ara bağlantılar dış klasörde tutulur. Oyun içi görseller için paket graphics içinde kalmalı.",
+    slotDetails: "Ayrıntılar",
+    slotCopyPath: "Yolu kopyala",
+    slotCopied: "Kopyalandı",
+    slotUnresolvedKept: (count: number) =>
+      `${n(count)} görsel bir yarışmayla eşleştirilemedi. Dosyalar silinmedi; yalnızca raporlandı.`,
     slotReloadHint: "Değişiklikten sonra FM27'de Clear Cache → Reload Skin kullan.",
     cleanupTitle: "Eski sürüm kalıntıları",
     cleanupIntro: "Eski Companion yedeklerini, link arşivlerini ve kullanılmayan link klasörlerini temizler. Grafik paketlerin ve mevcut sürüm korunur.",
@@ -367,7 +372,7 @@ const tr: Strings = {
   guide: {
     title: "Güncelleme ve Kullanım Kitapçığı",
     intro: "docs/UPDATE-BOOKLET.md ile aynı kitapçık, uygulama içinde. README.md ve iki changelog ile senkron tutulur.",
-    version: "2.0.0-alpha.15",
+    version: "2.0.0-alpha.16",
     updated: "18 Aralık 2026 tarihinde güncellendi",
     sections: {
       updates: {
@@ -415,7 +420,7 @@ const tr: Strings = {
         title: "2. Daha Önce Yükleyenler Nasıl Güncellemeli?",
         steps: [
           "Oyununuzu kaydedin, FM27 ve Hollyman Skin Companion'ı kapatın.",
-          "2.0.0-alpha.15 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
+          "2.0.0-alpha.16 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
           "Yeni Companion'ı eskisinin üzerine kurun; geri dönmek isterseniz eski EXE'yi .bak olarak saklayın.",
           "Companion'ı açın; skin uygulamadan eskiyse Kur (Install) düğmesine basın.",
           "Extras → Auto-Scan & Configure All çalıştırın ve bitmesini bekleyin.",
@@ -586,6 +591,7 @@ const tr: Strings = {
     },
     uninstall: {
       restoreGraphics: "Grafik ayarlarını da geri yükle",
+      preserveHmChannels: "Hollyman stadyum/şehir kanallarını koru",
       title: "Hollyman Skin kaldırılsın mı?",
       body: "Özgün bundle dosyaları geri yüklenir ve bu uygulamanın kurduğu skin dosyaları kaldırılır. Kayıtlı oyunlarınıza ve diğer skinlerinize dokunulmaz.",
       switchFirst: "Hollyman Skin seçiliyse önce oyunun Tercihler bölümünden varsayılan skine geçin.",

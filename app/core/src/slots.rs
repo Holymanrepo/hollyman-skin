@@ -22,7 +22,7 @@ use crate::state::State;
 use crate::{graphics_packs, plan, process, stadiums, status as game_status, trophies, util};
 
 /// Versioned owner of the external link roots.
-pub const LINK_VERSION: &str = "2.0.0-alpha.15";
+pub const LINK_VERSION: &str = "2.0.0-alpha.16";
 
 const SLOT_MARKER: &str = "Written by Hollyman Skin Companion (manual graphics slot)";
 
@@ -357,11 +357,7 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
     }
     out.conflicting = conflicting_packs(user_dir, &path, kind);
     if kind == SlotKind::Trophy {
-        out.state = if out.mapped == 0 || out.unresolved > 0 {
-            SlotState::Warning
-        } else {
-            SlotState::Ready
-        };
+        out.state = if out.mapped == 0 { SlotState::Warning } else { SlotState::Ready };
         out.message = if out.mapped == 0 {
             Some("No trophy image was found in this folder.".to_string())
         } else if out.unresolved > 0 {
@@ -372,14 +368,19 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
         out.warnings = out.message.iter().cloned().collect();
         return out;
     }
-    // The external link root is outside FM's graphics tree: never Ready.
-    out.state = SlotState::Warning;
+    // The external link root alone is not a failure: it is a neutral note.
+    // Only a real conflict or an empty selection keeps the warning state.
+    out.state = if out.mapped == 0 || out.conflicting > 0 {
+        SlotState::Warning
+    } else {
+        SlotState::Ready
+    };
     out.message = Some(if out.mapped == 0 {
         "No FM27 id could be matched in this folder.".to_string()
     } else if out.conflicting > 0 {
         format!("conflicting pack(s): {}. Choose a single source.", out.conflicting)
     } else {
-        "Stored outside FM's graphics folder: FM27 cannot load external link roots. Keep the pack inside graphics for in-game photos.".to_string()
+        "Intermediate links are kept outside the game folder; keep the pack inside graphics for in-game photos.".to_string()
     });
     out.warnings = out.message.iter().cloned().collect();
     out
@@ -678,6 +679,9 @@ pub struct GraphicsRestoreReport {
     pub renames_reverted: usize,
     pub renames_left_alone: usize,
     pub legacy_renames_not_reverted: bool,
+    pub hm_channels_added: usize,
+    pub hm_channels_unresolved: usize,
+    pub mode_repaired: bool,
     pub unresolved_after_restore: Vec<String>,
     pub fallback_files_removed: usize,
     pub errors: Vec<String>,
@@ -694,13 +698,32 @@ pub fn restore_graphics_for_uninstall(
     ctx: &Context<'_>,
     state: &mut State,
 ) -> Result<GraphicsRestoreReport> {
-    restore_graphics_inner(ctx, state, None)
+    restore_graphics_with(ctx, state, None, true)
+}
+
+/// `preserve_hm_channels = false` is the explicit "leave no trace" mode: the
+/// recovered config is restored without adding Hollyman's hm channels back.
+pub fn restore_graphics_for_uninstall_opts(
+    ctx: &Context<'_>,
+    state: &mut State,
+    preserve_hm_channels: bool,
+) -> Result<GraphicsRestoreReport> {
+    restore_graphics_with(ctx, state, None, preserve_hm_channels)
 }
 
 fn restore_graphics_inner(
     ctx: &Context<'_>,
     state: &mut State,
     archive_override: Option<&Path>,
+) -> Result<GraphicsRestoreReport> {
+    restore_graphics_with(ctx, state, archive_override, true)
+}
+
+fn restore_graphics_with(
+    ctx: &Context<'_>,
+    state: &mut State,
+    archive_override: Option<&Path>,
+    preserve_hm_channels: bool,
 ) -> Result<GraphicsRestoreReport> {
     let user_dir = state.user_dir.clone().ok_or(Error::NoUserDir)?;
     if game_running(ctx, state) {
@@ -798,6 +821,9 @@ fn restore_graphics_inner(
             }
             let _ = fs::remove_file(&bak);
             report.configs_restored += 1;
+            if preserve_hm_channels {
+                keep_hm_channels(&folder, &mut report);
+            }
         } else {
             let mut handled = false;
             if let Some(recovery) = state.graphics_slots.recovery.get(kind).cloned().filter(|p| p.is_file()) {
@@ -811,6 +837,9 @@ fn restore_graphics_inner(
                                 report.configs_restored += 1;
                                 let reverted = revert_renames(&folder, Some(&recovery_text), &mut report);
                                 report.renames_reverted += reverted.len();
+                                if preserve_hm_channels {
+                                    keep_hm_channels(&folder, &mut report);
+                                }
                             } else {
                                 let _ = util::write_atomic(&cfg, text.as_bytes());
                                 report.unresolved_after_restore.extend(missing);
@@ -861,6 +890,10 @@ fn restore_graphics_inner(
         }
         state.graphics_slots.set(kind, None);
     }
+    let mode_path = plan::skin_dir(&user_dir).join("styles").join("hm-tv-stadium-mode.uss");
+    let mode_before = fs::read(&mode_path).ok();
+    sync_modes(&user_dir, state);
+    report.mode_repaired = mode_before.is_some() && mode_before != fs::read(&mode_path).ok();
     state.save(&ctx.dirs)?;
     ctx.log(format!(
         "Graphics restore: {} restored, {} cleaned, {} left alone, {} rename(s) reverted, {} rename(s) left alone, {} fallback file(s) removed, {} error(s)",
@@ -960,6 +993,70 @@ fn missing_references(folder: &Path, xml: &str) -> Vec<String> {
         }
     }
     out
+}
+
+/// Re-adds Hollyman's hm channels next to the restored original records,
+/// using the hm-named files already on disk. Idempotent.
+fn keep_hm_channels(folder: &Path, report: &mut GraphicsRestoreReport) {
+    let cfg = folder.join("config.xml");
+    let Ok(text) = fs::read_to_string(&cfg) else { return };
+    let mut records = stadiums::parse_config_records(&text);
+    if records.is_empty() {
+        return;
+    }
+    let index = index_files(folder);
+    let mut added = 0usize;
+    for stem in index.keys() {
+        let file = stem.rsplit('/').next().unwrap_or(stem);
+        let (channel, rest) = if let Some(rest) = file.strip_prefix("hmstad_") {
+            ("hmstadium", rest)
+        } else if let Some(rest) = file.strip_prefix("hmcity_") {
+            ("hmcity", rest)
+        } else {
+            continue;
+        };
+        let Some(club) = rest
+            .split('_')
+            .next()
+            .and_then(|s| s.parse::<u32>().ok())
+            .or_else(|| stadiums::numeric_id(rest))
+        else {
+            continue;
+        };
+        let target = format!("graphics/pictures/team/{club}/kits/{channel}");
+        if !records.iter().any(|(_, to)| to.eq_ignore_ascii_case(&target)) {
+            records.push((stem.clone(), target));
+            added += 1;
+        }
+    }
+    if added > 0 && util::write_atomic(&cfg, render_plain_config(&records).as_bytes()).is_ok() {
+        report.hm_channels_added += added;
+    }
+
+    let mut missing = 0usize;
+    for (_, to) in stadiums::parse_config_records(&text) {
+        let Some((kind, id)) = stadiums::parse_target_id(&to) else { continue };
+        let clubs = if kind == "club" {
+            vec![id]
+        } else if kind == "stadium" {
+            stadiums::clubs_for_stadium(id)
+        } else {
+            Vec::new()
+        };
+        if clubs.is_empty() {
+            continue;
+        }
+        let has = clubs.iter().any(|club| {
+            index.keys().any(|stem| {
+                let file = stem.rsplit('/').next().unwrap_or(stem);
+                file.starts_with(&format!("hmstad_{club}")) || file.starts_with(&format!("hmcity_{club}"))
+            })
+        });
+        if !has {
+            missing += 1;
+        }
+    }
+    report.hm_channels_unresolved += missing;
 }
 
 fn revert_renames(
@@ -1362,6 +1459,78 @@ mod tests {
         assert!(!pack.join("hmcity_57.jpg").exists());
         let again = restore_graphics_inner(&ctx, &mut state, Some(&tmp.path().join("archive"))).unwrap();
         assert_eq!((again.configs_restored, again.renames_reverted), (0, 0));
+    }
+
+    #[test]
+    fn recovery_keeps_the_hm_channels() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let pack = user.join("graphics").join("City");
+        fs::create_dir_all(&pack).unwrap();
+        fs::write(pack.join("hmcity_57.jpg"), b"city").unwrap();
+        fs::write(
+            pack.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"hmcity_57\" to=\"graphics/pictures/team/57/kits/hmcity\"/></list></record>",
+        )
+        .unwrap();
+        let recovery = tmp.path().join("recovery.xml");
+        fs::write(
+            &recovery,
+            "<record><list id=\"maps\"><record from=\"hmcity_57\" to=\"graphics/pictures/club/57/background\"/></list></record>",
+        )
+        .unwrap();
+        let mut state = State::default();
+        state.user_dir = Some(user);
+        state.graphics_slots.set(SlotKind::City, Some(pack.clone()));
+        state.graphics_slots.recovery.set(SlotKind::City, Some(recovery));
+        let ctx = test_ctx(tmp.path());
+        let report = restore_graphics_with(&ctx, &mut state, Some(&tmp.path().join("archive")), true).unwrap();
+        assert_eq!(report.configs_restored, 1);
+        assert_eq!(report.hm_channels_added, 1);
+        let text = fs::read_to_string(pack.join("config.xml")).unwrap();
+        assert!(text.contains("pictures/club/57/background"));
+        assert!(text.contains("kits/hmcity"));
+        let snapshot = fs::read_dir(tmp.path().join("snapshots"))
+            .unwrap()
+            .flatten()
+            .next()
+            .expect("snapshot folder")
+            .path();
+        assert!(snapshot.join("city-config.xml").is_file());
+        assert!(snapshot.join("inventory.tsv").is_file());
+        let again = restore_graphics_with(&ctx, &mut state, Some(&tmp.path().join("archive")), true).unwrap();
+        assert_eq!(again.hm_channels_added, 0);
+    }
+
+    #[test]
+    fn recovery_opt_out_leaves_no_hm_channel() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let pack = user.join("graphics").join("City");
+        fs::create_dir_all(&pack).unwrap();
+        fs::write(pack.join("hmcity_57.jpg"), b"city").unwrap();
+        fs::write(
+            pack.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"hmcity_57\" to=\"graphics/pictures/team/57/kits/hmcity\"/></list></record>",
+        )
+        .unwrap();
+        let recovery = tmp.path().join("recovery.xml");
+        fs::write(
+            &recovery,
+            "<record><list id=\"maps\"><record from=\"hmcity_57\" to=\"graphics/pictures/club/57/background\"/></list></record>",
+        )
+        .unwrap();
+        let mut state = State::default();
+        state.user_dir = Some(user);
+        state.graphics_slots.set(SlotKind::City, Some(pack.clone()));
+        state.graphics_slots.recovery.set(SlotKind::City, Some(recovery));
+        let ctx = test_ctx(tmp.path());
+        let report = restore_graphics_with(&ctx, &mut state, Some(&tmp.path().join("archive")), false).unwrap();
+        assert_eq!(report.configs_restored, 1);
+        assert_eq!(report.hm_channels_added, 0);
+        let text = fs::read_to_string(pack.join("config.xml")).unwrap();
+        assert!(text.contains("pictures/club/57/background"));
+        assert!(!text.contains("kits/hmcity"));
     }
 
     #[test]

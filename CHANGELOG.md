@@ -19,6 +19,17 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
 
+## [2.0.0-alpha.16] - 2026-12-19
+
+### Added
+- **Post-restore channel protection.** After an uninstall restores a graphics config, Companion adds `hmstadium` / `hmcity` records next to the original `background` entries, using the files already on disk. It is idempotent, and channels that cannot be resolved are reported instead of invented.
+- **Explicit opt-out.** The uninstall dialog has "Keep Hollyman stadium/city channels" (on by default). Turning it off restores a clean config with no `hm` records.
+- **Mode repair.** `hm-tv-stadium-mode.uss` is verified after a restore; both wrappers are set back to `display: flex` when a pack is configured.
+- **Safer leftovers.** 0-byte EXE backups are rejected and the newest valid backup is kept.
+
+### Changed
+- Slot cards use a neutral external-link note, keep the long path under Details with Copy path, and explain unmatched trophy images in all 7 languages.
+
 ## [2.0.0-alpha.15] - 2026-12-19
 
 ### Added

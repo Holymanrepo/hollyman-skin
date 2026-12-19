@@ -55,8 +55,27 @@ fn cleanup_exe_backups(ctx: &Context<'_>, report: &mut CleanupReport) {
         let tb = fs::metadata(b).and_then(|m| m.modified()).ok();
         tb.cmp(&ta)
     });
-    // keep the first (newest), remove the rest
-    for path in backups.into_iter().skip(1) {
+    // A 0-byte or unreadable backup is not a rollback point: drop it and keep
+    // the newest valid one only.
+    let mut valid: Vec<PathBuf> = Vec::new();
+    for path in backups {
+        let bytes = file_bytes(&path);
+        if bytes == 0 {
+            match fs::remove_file(&path) {
+                Ok(()) => {
+                    report.exe_backups_removed += 1;
+                    ctx.log(format!("Removed corrupt 0-byte Companion backup {}", path.display()));
+                }
+                Err(error) => {
+                    report.failed += 1;
+                    ctx.log(format!("Could not remove {}: {error}", path.display()));
+                }
+            }
+        } else {
+            valid.push(path);
+        }
+    }
+    for path in valid.into_iter().skip(1) {
         let bytes = file_bytes(&path);
         match fs::remove_file(&path) {
             Ok(()) => {

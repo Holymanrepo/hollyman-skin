@@ -85,6 +85,15 @@ pub fn stadium_for_club(club: u32) -> Option<u32> {
         .find_map(|(stad, clubs)| clubs.contains(&club).then_some(*stad))
 }
 
+/// Every club the bundled table places at a stadium.
+pub fn clubs_for_stadium(stadium: u32) -> Vec<u32> {
+    stadium_db()
+        .stad_to_clubs
+        .get(&stadium)
+        .cloned()
+        .unwrap_or_default()
+}
+
 pub(crate) fn fallback_jpg_bytes() -> &'static [u8] {
     FALLBACK_STADIUM_JPG
 }
@@ -289,7 +298,7 @@ pub(crate) fn numeric_id(stem: &str) -> Option<u32> {
 /// Extract numeric ID from FM graphics target paths like
 /// `graphics/pictures/team/1871/background`, `graphics/pictures/club/1871/background`,
 /// `graphics/pictures/stadium/70023831/background`.
-fn parse_target_id(to: &str) -> Option<(&'static str, u32)> {
+pub(crate) fn parse_target_id(to: &str) -> Option<(&'static str, u32)> {
     let lower = to.to_ascii_lowercase();
     let parts: Vec<&str> = lower.split('/').collect();
     for i in 0..parts.len().saturating_sub(1) {

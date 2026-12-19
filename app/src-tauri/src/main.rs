@@ -280,7 +280,7 @@ fn cancel(shared: tauri::State<'_, Arc<Shared>>) {
 
 #[tauri::command]
 async fn restore_bundles(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) -> UiResult<RestoreReport> {
-    remove(app, shared.inner().clone(), false, false).await
+    remove(app, shared.inner().clone(), false, false, true).await
 }
 
 #[tauri::command]
@@ -288,8 +288,9 @@ async fn uninstall(
     app: AppHandle,
     shared: tauri::State<'_, Arc<Shared>>,
     restore_graphics: bool,
+    preserve_hm_channels: bool,
 ) -> UiResult<RestoreReport> {
-    remove(app, shared.inner().clone(), true, restore_graphics).await
+    remove(app, shared.inner().clone(), true, restore_graphics, preserve_hm_channels).await
 }
 
 async fn remove(
@@ -297,6 +298,7 @@ async fn remove(
     shared: Arc<Shared>,
     everything: bool,
     restore_graphics: bool,
+    preserve_hm_channels: bool,
 ) -> UiResult<RestoreReport> {
     blocking(move || {
         let _busy = Busy::claim(&shared)?;
@@ -313,7 +315,9 @@ async fn remove(
         if everything && restore_graphics {
             // Order: graphics configs first, then legacy leftovers, then bundles
             // and skin files (the existing uninstall below).
-            if let Err(error) = hollyman_core::slots::restore_graphics_for_uninstall(&ctx, &mut state) {
+            if let Err(error) =
+                hollyman_core::slots::restore_graphics_for_uninstall_opts(&ctx, &mut state, preserve_hm_channels)
+            {
                 ctx.log(format!("Graphics restore stopped: {error}"));
             }
             if let Err(error) = hollyman_core::cleanup::cleanup_legacy_versions(&ctx, &mut state) {

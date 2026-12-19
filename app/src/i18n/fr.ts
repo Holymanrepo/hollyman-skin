@@ -248,7 +248,12 @@ const fr: Strings = {
     slotChooseRecovery: "Choisir le config de récupération",
     slotRecoveryReady: "Config de récupération prêt - utilisé seulement sans sauvegarde Hollyman.",
     slotClear: "Retirer",
-    slotFallbackWarning: "La sortie des liens est stockée hors du dossier graphics de FM ; FM27 ne peut donc pas la charger directement. Gardez le pack dans graphics pour les photos en jeu.",
+    slotFallbackWarning: "Les liens intermédiaires sont conservés dans un dossier externe. Pour les photos en jeu, gardez le pack dans graphics.",
+    slotDetails: "Détails",
+    slotCopyPath: "Copier le chemin",
+    slotCopied: "Copié",
+    slotUnresolvedKept: (count: number) =>
+      `${n(count)} image(s) n'ont pas pu être associées à une compétition. Les fichiers n'ont pas été supprimés, seulement signalés.`,
     slotReloadHint: "Après un changement, dans FM27 : Vider le cache → Recharger le skin.",
     cleanupTitle: "Restes d'anciennes versions",
     cleanupIntro: "Supprime les anciennes sauvegardes du Companion, les archives de liens et les dossiers de liens inutilisés. Vos packs graphiques et la version actuelle sont conservés.",
@@ -374,7 +379,7 @@ const fr: Strings = {
   guide: {
     title: "Guide de mise à jour et d'utilisation",
     intro: "Le même livret que docs/UPDATE-BOOKLET.md, dans l'application. Il est tenu à jour avec README.md et les deux journaux de versions.",
-    version: "2.0.0-alpha.15",
+    version: "2.0.0-alpha.16",
     updated: "Mis à jour le 18 décembre 2026",
     sections: {
       updates: {
@@ -422,7 +427,7 @@ const fr: Strings = {
         title: "2. Comment mettre à jour une installation existante",
         steps: [
           "Enregistrez votre partie, puis fermez FM27 et Hollyman Skin Companion.",
-          "Téléchargez le Companion 2.0.0-alpha.15 (installateur ou portable) et le pack de skin actuel.",
+          "Téléchargez le Companion 2.0.0-alpha.16 (installateur ou portable) et le pack de skin actuel.",
           "Installez le nouveau Companion par-dessus l'ancien ; gardez l'ancien EXE en .bak pour pouvoir revenir.",
           "Ouvrez Companion et cliquez sur Installer si le skin est plus ancien que l'application.",
           "Lancez Extras → Auto-Scan & Configure All et attendez la fin.",
@@ -600,6 +605,7 @@ const fr: Strings = {
     },
     uninstall: {
       restoreGraphics: "Restaurer aussi les réglages graphiques",
+      preserveHmChannels: "Conserver les canaux stade/ville de Hollyman",
       title: "Désinstaller Hollyman Skin ?",
       body: "Les bundles d’origine sont restaurés et les fichiers du skin installés par cette application sont supprimés. Vos parties sauvegardées et vos autres skins ne sont pas touchés.",
       switchFirst:

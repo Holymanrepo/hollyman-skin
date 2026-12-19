@@ -1096,7 +1096,7 @@ export function mockApi(): Api {
     installBundled: runFakeInstall,
     cancel: async () => {},
     restoreBundles: async () => ({ restored: [], leftAlone: [], missingBackup: [], skinFilesRemoved: 0, skinLeftAlone: false }),
-    uninstall: async (_restoreGraphics: boolean) => {
+    uninstall: async (_restoreGraphics: boolean, _preserveHmChannels: boolean) => {
       skinInstalled = false;
       state = "notInstalled";
       return { restored: [], leftAlone: [], missingBackup: [], skinFilesRemoved: 24, skinLeftAlone: false };

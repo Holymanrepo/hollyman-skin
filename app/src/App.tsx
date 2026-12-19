@@ -69,6 +69,7 @@ export function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [cleanupReport, setCleanupReport] = useState<CleanupReport | null>(null);
   const [restoreGraphicsOnUninstall, setRestoreGraphicsOnUninstall] = useState(true);
+  const [preserveHmChannels, setPreserveHmChannels] = useState(true);
   const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(() => dismissedUpdateVersion());
   const toastId = useRef(0);
   const requests = useRef(0);
@@ -341,7 +342,7 @@ export function App() {
     begin(kind);
     try {
       const client = await api();
-      const report = kind === "restore" ? await client.restoreBundles() : await client.uninstall(restoreGraphicsOnUninstall);
+      const report = kind === "restore" ? await client.restoreBundles() : await client.uninstall(restoreGraphicsOnUninstall, preserveHmChannels);
       await finish();
       setPrompt(describeRestore(report, kind === "uninstall"));
     } catch (failure) {
@@ -456,6 +457,15 @@ export function App() {
               onChange={(event) => setRestoreGraphicsOnUninstall(event.target.checked)}
             />
             {d.uninstall.restoreGraphics}
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-text">
+            <input
+              type="checkbox"
+              checked={preserveHmChannels}
+              disabled={!restoreGraphicsOnUninstall}
+              onChange={(event) => setPreserveHmChannels(event.target.checked)}
+            />
+            {d.uninstall.preserveHmChannels}
           </label>
         </>
       ),

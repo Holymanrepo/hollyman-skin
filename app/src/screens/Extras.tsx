@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StartupBoostCard } from "../components/StartupBoostCard";
 import { Badge, Button, Card, Notice, OpenButton } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -35,6 +36,16 @@ export function Extras(props: ExtrasProps) {
   const { snapshot, slots, fixtureArt } = props;
   const noUserDir = !!snapshot && !snapshot.userDir;
   const competitions = fixtureArt?.competitions ?? [];
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
+
+  const copyPath = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedPath(value);
+    } catch {
+      // Clipboard can be unavailable; the path stays selectable.
+    }
+  };
 
   return (
     <div className="scroll-area min-h-0 flex-1 px-5 py-6 sm:px-8 md:px-10 md:py-8">
@@ -88,20 +99,36 @@ export function Extras(props: ExtrasProps) {
                           {` · ${t.extras.slotUnresolved(slot?.unresolved ?? 0)}`}
                           {` · ${t.extras.slotConflicts(slot?.conflicting ?? 0)}`}
                         </p>
-                        {slot?.linkRoot && (
-                          <p className="selectable mt-1 truncate font-mono text-[10px] text-text-faint" title={slot.linkRoot}>
-                            {slot.linkRoot}
-                          </p>
+                        {slot?.path && slot.linkRoot && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-[11px] text-text-faint">
+                              {t.extras.slotDetails}
+                            </summary>
+                            <div className="mt-1 flex items-center gap-2">
+                              <p
+                                className="selectable min-w-0 flex-1 truncate font-mono text-[10px] text-text-faint"
+                                title={slot.linkRoot}
+                              >
+                                {slot.linkRoot}
+                              </p>
+                              <Button size="sm" variant="ghost" onClick={() => void copyPath(slot.linkRoot!)}>
+                                {copiedPath === slot.linkRoot ? t.extras.slotCopied : t.extras.slotCopyPath}
+                              </Button>
+                            </div>
+                          </details>
                         )}
                         {slot?.fallback && slot?.path && (
-                          <Notice tone="warning" className="mt-2">
-                            {t.extras.slotFallbackWarning}
-                          </Notice>
+                          <p className="mt-2 text-[12px] text-text-faint">{t.extras.slotFallbackWarning}</p>
                         )}
                         {slot?.recoveryConfigPath && (
                           <p className="mt-1 text-[12px] text-text-soft">{t.extras.slotRecoveryReady}</p>
                         )}
-                        {slot?.message && !slot.fallback && (
+                        {slot?.kind === "trophy" && (slot?.unresolved ?? 0) > 0 && (
+                          <p className="mt-1 text-[12px] text-text-faint">
+                            {t.extras.slotUnresolvedKept(slot.unresolved)}
+                          </p>
+                        )}
+                        {slot?.message && slot.state === "warning" && slot.kind !== "trophy" && (
                           <p className="mt-1 text-[12px] text-warning">{slot.message}</p>
                         )}
                       </div>

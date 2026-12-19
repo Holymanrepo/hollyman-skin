@@ -12,6 +12,15 @@
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
 
+## [2.0.0-alpha.16] - 2026-12-19
+
+### Companion
+- **Post-restore channel protection:** after an uninstall restores a graphics config, Companion adds the `hmstadium` / `hmcity` records back next to the original `background` entries, using the files already on disk. Idempotent; missing channels are reported as unresolved.
+- **Opt-out:** the uninstall dialog has a second choice, "Keep Hollyman stadium/city channels" (on by default). Turning it off restores a clean config with no `hm` records.
+- **Mode repair:** `hm-tv-stadium-mode.uss` is verified after a restore; both wrappers are set back to `display: flex` when a pack is configured.
+- **Slot cards simplified:** the external link note is neutral, the long path moved under Details with Copy path, and the trophy unmatched line is explained in all 7 languages.
+- **Safer leftovers:** 0-byte EXE backups are rejected, and the newest valid backup is kept.
+
 ## [2.0.0-alpha.15] - 2026-12-19
 
 ### Companion

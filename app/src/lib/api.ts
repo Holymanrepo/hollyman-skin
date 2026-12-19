@@ -33,7 +33,7 @@ export interface Api {
   installBundled(): Promise<InstallReport>;
   cancel(): Promise<void>;
   restoreBundles(): Promise<RestoreReport>;
-  uninstall(restoreGraphics: boolean): Promise<RestoreReport>;
+  uninstall(restoreGraphics: boolean, preserveHmChannels: boolean): Promise<RestoreReport>;
   setGameDir(path: string): Promise<void>;
   setUserDir(path: string): Promise<void>;
   listVariants(): Promise<VariantStatus>;
@@ -109,7 +109,8 @@ async function tauriApi(): Promise<Api> {
     installBundled: () => invoke<InstallReport>("install_bundled"),
     cancel: () => invoke("cancel"),
     restoreBundles: () => invoke<RestoreReport>("restore_bundles"),
-    uninstall: (restoreGraphics) => invoke<RestoreReport>("uninstall", { restoreGraphics }),
+    uninstall: (restoreGraphics, preserveHmChannels) =>
+      invoke<RestoreReport>("uninstall", { restoreGraphics, preserveHmChannels }),
     setGameDir: (path) => invoke("set_game_dir", { path }),
     setUserDir: (path) => invoke("set_user_dir", { path }),
     listVariants: () => invoke<VariantStatus>("list_variants"),

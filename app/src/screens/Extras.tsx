@@ -98,6 +98,9 @@ export function Extras(props: ExtrasProps) {
                           {t.extras.slotMapped(slot?.mapped ?? 0)}
                           {` · ${t.extras.slotUnresolved(slot?.unresolved ?? 0)}`}
                           {` · ${t.extras.slotConflicts(slot?.conflicting ?? 0)}`}
+                          {(slot?.nativeBackgrounds ?? 0) > 0
+                            ? ` · ${t.extras.slotNativeBackgrounds(slot!.nativeBackgrounds)}`
+                            : ""}
                         </p>
                         {slot?.path && slot.linkRoot && (
                           <details className="mt-1">

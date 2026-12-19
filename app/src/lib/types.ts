@@ -201,6 +201,8 @@ export interface GraphicsSlotStatus {
   mapped: number;
   unresolved: number;
   conflicting: number;
+  conflictUnresolved: number;
+  nativeBackgrounds: number;
   duplicateStadiumConfig: boolean;
   state: GraphicsSlotState;
   message: string | null;

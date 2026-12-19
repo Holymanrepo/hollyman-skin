@@ -19,6 +19,12 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
 
+## [2.0.0-alpha.18] - 2026-12-19
+
+### Added
+- **Hardened conflict detection.** The slot counter now compares normalised `(channel, club)` keys: case, separators, stadium-id→club resolution and multiple stadiums for one club are handled, unresolvable ids are counted separately, and native `background` records are information only.
+- **Bounded config scan.** Slot configs are read from the root and bounded subfolders, skipping backup, recovery, snapshot and disabled folders.
+
 ## [2.0.0-alpha.17] - 2026-12-19
 
 ### Added

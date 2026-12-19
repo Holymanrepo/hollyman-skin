@@ -234,6 +234,7 @@ const it: Strings = {
     slotMapped: (count: number) => `${n(count)} associati`,
     slotUnresolved: (count: number) => `${n(count)} non risolti`,
     slotConflicts: (count: number) => `pacchetti in conflitto: ${count}`,
+    slotNativeBackgrounds: (count: number) => `${n(count)} sfondo/i nativo/i conservati`,
     slotChooseFolder: "Scegli cartella",
     slotChooseConfig: "Scegli config.xml",
     slotChooseRecovery: "Scegli config di recupero",
@@ -370,7 +371,7 @@ const it: Strings = {
   guide: {
     title: "Guida all'aggiornamento e all'uso",
     intro: "Lo stesso opuscolo di docs/UPDATE-BOOKLET.md, dentro l'app. È tenuto sincronizzato con README.md e i due changelog.",
-    version: "2.0.0-alpha.16",
+    version: "2.0.0-alpha.18",
     updated: "Aggiornato il 18 dicembre 2026",
     sections: {
       updates: {
@@ -418,7 +419,7 @@ const it: Strings = {
         title: "2. Come aggiornare un'installazione esistente",
         steps: [
           "Salva la partita, poi chiudi FM27 e Hollyman Skin Companion.",
-          "Scarica il Companion 2.0.0-alpha.16 (installer o portable) e il pacchetto skin attuale.",
+          "Scarica il Companion 2.0.0-alpha.18 (installer o portable) e il pacchetto skin attuale.",
           "Installa il nuovo Companion sopra il vecchio; conserva il vecchio EXE come .bak se vuoi tornare indietro.",
           "Apri Companion e premi Installa se lo skin è più vecchio dell'app.",
           "Esegui Extras → Auto-Scan & Configure All e attendi la fine.",

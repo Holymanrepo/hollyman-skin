@@ -12,6 +12,14 @@
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
 
+## [2.0.0-alpha.18] - 2026-12-19
+
+### Companion
+- **Conflict detection hardened:** normalised `(channel, club)` keys are compared, so case differences, `\` vs `/`, stadium-id→club resolution and several stadiums for one club no longer create false conflicts. Unresolvable ids get their own counter.
+- **Bounded subfolder scan:** slot configs are read from the slot root and bounded subfolders, skipping `.bak`, `recovery`, `snapshot`, `disabled` and reserved graphics roots.
+- **Native backgrounds are information only:** `pictures/club|stadium/<id>/background` records no longer block Ready; they are shown as a separate info line.
+- `alpha.16` and `alpha.17` releases and tags were not touched.
+
 ## [2.0.0-alpha.17] - 2026-12-19
 
 ### Companion

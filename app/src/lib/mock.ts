@@ -961,6 +961,8 @@ function emptySlot(kind: GraphicsSlotKind): GraphicsSlotStatus {
     mapped: 0,
     unresolved: 0,
     conflicting: 0,
+    conflictUnresolved: 0,
+    nativeBackgrounds: 0,
     state: "empty",
     duplicateStadiumConfig: false,
     message: null,

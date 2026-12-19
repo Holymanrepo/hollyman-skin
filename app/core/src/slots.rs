@@ -10,7 +10,7 @@
 //! such a slot is reported with `fallback = true` and never silently `Ready`.
 //! An isolated config copy is also written to the skin's `_links` folder.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,7 @@ use crate::state::State;
 use crate::{graphics_packs, plan, process, stadiums, status as game_status, trophies, util};
 
 /// Versioned owner of the external link roots.
-pub const LINK_VERSION: &str = "2.0.0-alpha.16";
+pub const LINK_VERSION: &str = "2.0.0-alpha.18";
 
 const SLOT_MARKER: &str = "Written by Hollyman Skin Companion (manual graphics slot)";
 
@@ -182,6 +182,10 @@ pub struct SlotStatus {
     pub mapped: usize,
     pub unresolved: usize,
     pub conflicting: usize,
+    /// Stadium ids that could not be resolved to a club while counting conflicts.
+    pub conflict_unresolved: usize,
+    /// Native `pictures/club|stadium/<id>/background` records kept as information.
+    pub native_backgrounds: usize,
     pub duplicate_stadium_config: bool,
     pub state: SlotState,
     pub message: Option<String>,
@@ -371,6 +375,8 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
         mapped: 0,
         unresolved: 0,
         conflicting: 0,
+        conflict_unresolved: 0,
+        native_backgrounds: 0,
         duplicate_stadium_config: false,
         state: SlotState::Empty,
         message: None,
@@ -404,7 +410,10 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
             out.images = mapped + unresolved;
         }
     }
-    out.conflicting = conflicting_packs(user_dir, &path, kind);
+    let (conflicting, conflict_unresolved) = conflicting_packs(user_dir, &path, kind);
+    out.conflicting = conflicting;
+    out.conflict_unresolved = conflict_unresolved;
+    out.native_backgrounds = native_backgrounds(&path);
     out.duplicate_stadium_config = duplicate_stadium_config(state, kind);
     if kind == SlotKind::Trophy {
         out.state = if out.mapped == 0 { SlotState::Warning } else { SlotState::Ready };
@@ -446,24 +455,150 @@ fn sync_modes(user_dir: &Path, state: &mut State) {
     stadiums::sync_skin_media_modes(&plan::skin_dir(user_dir), stadiums_ready, cities_ready, state);
 }
 
-fn conflicting_packs(user_dir: &Path, selected: &Path, kind: SlotKind) -> usize {
-    let graphics = user_dir.join("graphics");
+/// Folder names never scanned for slot configs.
+fn is_ignored_slot_dir(name: &str) -> bool {
+    let low = name.to_ascii_lowercase();
+    low.starts_with('.')
+        || matches!(
+            low.as_str(),
+            "recovery" | "snapshot" | "snapshots" | "disabled" | "bak" | "backup" | "backups"
+        )
+        || stadiums::is_reserved_graphics_root(&low)
+}
+
+/// Every config.xml under `root`, up to a bounded depth, skipping backup,
+/// recovery, snapshot and disabled folders.
+fn collect_slot_configs(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+    if depth > 6 {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(root) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(file_type) = entry.file_type() else { continue };
+        if file_type.is_dir() {
+            if is_ignored_slot_dir(&entry.file_name().to_string_lossy()) {
+                continue;
+            }
+            collect_slot_configs(&path, depth + 1, out);
+        } else if file_type.is_file()
+            && entry.file_name().to_string_lossy().eq_ignore_ascii_case("config.xml")
+        {
+            out.push(path);
+        }
+    }
+}
+
+/// `to=` normalized for comparison: ASCII lowercase, forward slashes.
+fn normalize_target(to: &str) -> String {
+    to.to_ascii_lowercase().replace('\\', "/")
+}
+
+/// `(resolved club ids, unresolved targets)` for one Hollyman kit channel.
+/// Keys are the channel's club ids, so several stadiums for one club count once.
+fn conflict_ids(xml: &str, kind: SlotKind) -> (BTreeSet<u32>, usize) {
+    let marker = match kind {
+        SlotKind::StadiumBg => "hmstadium",
+        SlotKind::StadiumIn => "hmstadiumin",
+        SlotKind::City => "hmcity",
+        SlotKind::Trophy => return (BTreeSet::new(), 0),
+    };
+    let channel = format!("/kits/{marker}");
+    let mut ids = BTreeSet::new();
+    let mut unresolved = 0usize;
+    for (_, to) in stadiums::parse_config_records(xml) {
+        let lower = normalize_target(&to);
+        if !lower.contains(&channel) {
+            continue;
+        }
+        if marker == "hmstadium" && lower.contains("/kits/hmstadiumin") {
+            continue;
+        }
+        let parts: Vec<&str> = lower.split('/').collect();
+        let mut found = false;
+        for i in 0..parts.len().saturating_sub(1) {
+            match parts[i] {
+                "team" | "club" | "continent" | "person" | "nation" => {
+                    if let Ok(id) = parts[i + 1].parse::<u32>() {
+                        ids.insert(id);
+                        found = true;
+                        break;
+                    }
+                }
+                "stadium" => {
+                    if let Ok(id) = parts[i + 1].parse::<u32>() {
+                        let clubs = stadiums::clubs_for_stadium(id);
+                        if clubs.is_empty() {
+                            unresolved += 1;
+                        } else {
+                            ids.extend(clubs);
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        if !found {
+            unresolved += 1;
+        }
+    }
+    (ids, unresolved)
+}
+
+/// Native FM background records in the selected configs. Information only:
+/// they never block Ready.
+fn native_backgrounds(folder: &Path) -> usize {
     let mut configs = Vec::new();
-    stadiums::collect_all_configs(&graphics, 0, &mut configs);
+    collect_slot_configs(folder, 0, &mut configs);
+    configs
+        .iter()
+        .filter_map(|cfg| stadiums::read_config_text(cfg))
+        .map(|text| {
+            stadiums::parse_config_records(&text)
+                .iter()
+                .filter(|(_, to)| {
+                    let lower = normalize_target(to);
+                    (lower.contains("/pictures/club/") || lower.contains("/pictures/stadium/"))
+                        && lower.ends_with("/background")
+                })
+                .count()
+        })
+        .sum()
+}
+
+/// Counts other configs that write the same `(channel, club)` keys into this
+/// slot's hm channel. Returns `(conflicting packs, unresolved targets)`.
+fn conflicting_packs(user_dir: &Path, selected: &Path, kind: SlotKind) -> (usize, usize) {
+    let mut selected_configs = Vec::new();
+    collect_slot_configs(selected, 0, &mut selected_configs);
+    let mut selected_ids = BTreeSet::new();
+    let mut unresolved = 0usize;
+    for cfg in &selected_configs {
+        if let Some(text) = stadiums::read_config_text(cfg) {
+            let (ids, missing) = conflict_ids(&text, kind);
+            selected_ids.extend(ids);
+            unresolved += missing;
+        }
+    }
+    let mut configs = Vec::new();
+    collect_slot_configs(&user_dir.join("graphics"), 0, &mut configs);
     let mut count = 0;
     for cfg in configs {
         if cfg.starts_with(selected) {
             continue;
         }
         let Some(text) = stadiums::read_config_text(&cfg) else { continue };
-        if stadiums::parse_config_records(&text)
-            .iter()
-            .any(|(_, to)| kind.owns_target(to))
-        {
+        let (other, _) = conflict_ids(&text, kind);
+        if other.is_empty() {
+            continue;
+        }
+        if selected_ids.is_empty() || other.intersection(&selected_ids).next().is_some() {
             count += 1;
         }
     }
-    count
+    (count, unresolved)
 }
 
 pub fn slots_status(user_dir: &Path, state: &State) -> Vec<SlotStatus> {
@@ -817,9 +952,17 @@ fn restore_graphics_with(
         }
         processed.push(folder.clone());
         if kind == SlotKind::Trophy {
-            match trophies::undo(ctx, &folder) {
-                Ok(_) => report.configs_restored += 1,
-                Err(error) => report.errors.push(format!("{}: {error}", folder.display())),
+            if trophies::has_undo(&folder) {
+                match trophies::undo(ctx, &folder) {
+                    Ok(_) => report.configs_restored += 1,
+                    Err(error) => report.errors.push(format!("{}: {error}", folder.display())),
+                }
+            } else {
+                report.configs_left_alone += 1;
+                ctx.log(format!(
+                    "Nothing to undo in {} (no Hollyman trophy record).",
+                    folder.display()
+                ));
             }
             state.graphics_slots.set(kind, None);
             continue;
@@ -960,6 +1103,9 @@ fn restore_graphics_with(
     sync_modes(&user_dir, state);
     report.mode_repaired = mode_before.is_some() && mode_before != fs::read(&mode_path).ok();
     state.save(&ctx.dirs)?;
+    for error in &report.errors {
+        ctx.log(format!("Graphics restore error: {error}"));
+    }
     ctx.log(format!(
         "Graphics restore: {} restored, {} cleaned, {} left alone, {} rename(s) reverted, {} rename(s) left alone, {} fallback file(s) removed, {} error(s)",
         report.configs_restored,
@@ -1665,5 +1811,110 @@ mod tests {
         let b = canonical_config(&dir.join("CONFIG.XML")).unwrap();
         assert!(same_config(&a, &b));
         assert!(!a.to_string_lossy().starts_with("//?/"));
+    }
+
+    #[test]
+    fn conflicting_packs_only_counts_real_overlap() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let a = user.join("graphics").join("Stadium");
+        let b = user.join("graphics").join("Other Stadiums");
+        fs::create_dir_all(&a).unwrap();
+        fs::create_dir_all(&b).unwrap();
+        fs::write(
+            a.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1\" to=\"graphics/pictures/team/57/kits/hmstadium\"/></list></record>",
+        )
+        .unwrap();
+        fs::write(
+            b.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"2\" to=\"graphics/pictures/team/58/kits/hmstadium\"/></list></record>",
+        )
+        .unwrap();
+        assert_eq!(conflicting_packs(&user, &a, SlotKind::StadiumBg).0, 0);
+        fs::write(
+            b.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"2\" to=\"graphics/pictures/team/57/kits/hmstadium\"/></list></record>",
+        )
+        .unwrap();
+        assert_eq!(conflicting_packs(&user, &a, SlotKind::StadiumBg).0, 1);
+        // A city-style club background is not a competing stadium source.
+        fs::write(
+            b.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"3\" to=\"graphics/pictures/club/57/background\"/></list></record>",
+        )
+        .unwrap();
+        assert_eq!(conflicting_packs(&user, &a, SlotKind::StadiumBg).0, 0);
+    }
+
+    #[test]
+    fn conflict_ids_normalises_case_and_separators() {
+        let (ids, unresolved) = conflict_ids(
+            "<record><list id=\"maps\"><record from=\"x\" to=\"GRAPHICS\\PICTURES\\TEAM\\57\\KITS\\HMSTADIUM\"/></list></record>",
+            SlotKind::StadiumBg,
+        );
+        assert!(ids.contains(&57));
+        assert_eq!(unresolved, 0);
+    }
+
+    #[test]
+    fn conflict_ids_resolve_stadium_ids_and_count_unknowns() {
+        let (ids, unresolved) = conflict_ids(
+            "<record><list id=\"maps\"><record from=\"x\" to=\"graphics/pictures/stadium/764/kits/hmstadium\"/></list></record>",
+            SlotKind::StadiumBg,
+        );
+        assert!(!ids.is_empty());
+        assert_eq!(unresolved, 0);
+        let (ids, unresolved) = conflict_ids(
+            "<record><list id=\"maps\"><record from=\"x\" to=\"graphics/pictures/stadium/999999999/kits/hmstadium\"/></list></record>",
+            SlotKind::StadiumBg,
+        );
+        assert!(ids.is_empty());
+        assert_eq!(unresolved, 1);
+    }
+
+    #[test]
+    fn backup_folders_are_not_scanned() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let a = user.join("graphics").join("Stadium");
+        let b = user.join("graphics").join("Other Stadiums");
+        fs::create_dir_all(a.join(".bak")).unwrap();
+        fs::create_dir_all(&b).unwrap();
+        let xml = "<record><list id=\"maps\"><record from=\"1\" to=\"graphics/pictures/team/57/kits/hmstadium\"/></list></record>";
+        fs::write(a.join("config.xml"), xml).unwrap();
+        fs::write(a.join(".bak").join("config.xml"), xml).unwrap();
+        fs::write(b.join("config.xml"), xml).unwrap();
+        assert_eq!(conflicting_packs(&user, &a, SlotKind::StadiumBg).0, 1);
+    }
+
+    #[test]
+    fn native_backgrounds_are_information_only() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("Stadium");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(
+            folder.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1\" to=\"graphics/pictures/club/57/background\"/></list></record>",
+        )
+        .unwrap();
+        assert_eq!(native_backgrounds(&folder), 1);
+        let (conflicting, _) = conflicting_packs(tmp.path(), &folder, SlotKind::StadiumBg);
+        assert_eq!(conflicting, 0);
+    }
+
+    #[test]
+    fn a_trophy_slot_without_a_record_is_left_alone() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let folder = user.join("graphics").join("Trophy");
+        fs::create_dir_all(&folder).unwrap();
+        let mut state = State::default();
+        state.user_dir = Some(user);
+        state.graphics_slots.set(SlotKind::Trophy, Some(folder));
+        let ctx = test_ctx(tmp.path());
+        let report = restore_graphics_with(&ctx, &mut state, Some(&tmp.path().join("archive")), true).unwrap();
+        assert_eq!(report.configs_left_alone, 1);
+        assert!(report.errors.is_empty());
     }
 }

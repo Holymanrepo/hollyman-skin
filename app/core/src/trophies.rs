@@ -231,6 +231,14 @@ pub fn inspect_counts(path: &Path) -> (usize, usize) {
     )
 }
 
+/// True when at least one folder below `path` has a Hollyman trophy record
+/// that [`undo`] could restore.
+pub fn has_undo(path: &Path) -> bool {
+    walk_dirs(path)
+        .into_iter()
+        .any(|folder| Record::load(&folder).is_some())
+}
+
 pub fn undo(ctx: &Context<'_>, path: &Path) -> Result<TrophyUndoReport> {
     let report = undo_dir(ctx, path)?;
     let mut state = State::load(&ctx.dirs);

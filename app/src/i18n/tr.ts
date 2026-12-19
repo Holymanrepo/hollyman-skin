@@ -237,6 +237,7 @@ const tr: Strings = {
     slotMapped: (count: number) => `${n(count)} eşlendi`,
     slotUnresolved: (count: number) => `${n(count)} çözülemedi`,
     slotConflicts: (count: number) => `çakışan paket: ${count}`,
+    slotNativeBackgrounds: (count: number) => `${n(count)} yerel arka plan kaydı korundu`,
     slotChooseFolder: "Klasör seç",
     slotChooseConfig: "config.xml seç",
     slotChooseRecovery: "Kurtarma config'i seç",
@@ -374,7 +375,7 @@ const tr: Strings = {
   guide: {
     title: "Güncelleme ve Kullanım Kitapçığı",
     intro: "docs/UPDATE-BOOKLET.md ile aynı kitapçık, uygulama içinde. README.md ve iki changelog ile senkron tutulur.",
-    version: "2.0.0-alpha.16",
+    version: "2.0.0-alpha.18",
     updated: "18 Aralık 2026 tarihinde güncellendi",
     sections: {
       updates: {
@@ -422,7 +423,7 @@ const tr: Strings = {
         title: "2. Daha Önce Yükleyenler Nasıl Güncellemeli?",
         steps: [
           "Oyununuzu kaydedin, FM27 ve Hollyman Skin Companion'ı kapatın.",
-          "2.0.0-alpha.16 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
+          "2.0.0-alpha.18 Companion kurulumunu (setup veya portable) ve güncel skin paketini indirin.",
           "Yeni Companion'ı eskisinin üzerine kurun; geri dönmek isterseniz eski EXE'yi .bak olarak saklayın.",
           "Companion'ı açın; skin uygulamadan eskiyse Kur (Install) düğmesine basın.",
           "Extras → Auto-Scan & Configure All çalıştırın ve bitmesini bekleyin.",

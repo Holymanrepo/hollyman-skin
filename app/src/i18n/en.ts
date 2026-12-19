@@ -92,6 +92,7 @@ const en = {
     restartAsAdmin: "Restart as administrator",
     howToVerify: "How to verify game files",
 
+    installFromZip: "Install from ZIP",
     facts: {
       installed: "Installed",
       latest: "Latest",
@@ -249,6 +250,7 @@ const en = {
     slotDetails: "Details",
     slotCopyPath: "Copy path",
     slotCopied: "Copied",
+    slotDuplicateConfig: "This config.xml is already selected in the other stadium slot.",
     slotUnresolvedKept: (count: number) =>
       `${n(count)} image(s) could not be matched to a competition. The files were not deleted; they are only reported.`,
     slotReloadHint: "After a change, use Clear Cache → Reload Skin in FM27.",

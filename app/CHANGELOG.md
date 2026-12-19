@@ -12,6 +12,13 @@
 - **Single pack:** with exactly one stadium/city pack inside `graphics` and no external folder, that pack's `config.xml` owns the slot and no link folder is created; the merged link folder returns for several packs or an external folder.
 - **Link names:** link-folder images are `hmstad_<id>` / `hmcity_<id>`, so they no longer share a filename stem with each other or with logo/face packs (a stem clash made FM27 drop them and draw the default kit on the stadium and city cards).
 
+## [2.0.0-alpha.17] - 2026-12-19
+
+### Companion
+- **Duplicate stadium config blocked:** the same canonical config.xml cannot fill both stadium slots. The second selection is refused with `duplicateStadiumConfig`, the slot is not Ready and the card action is locked with a warning in all 7 languages.
+- **Snapshot isolation:** snapshot inventory and recovery reports are keyed by slot id, not by path.
+- **Install from ZIP:** Home can install a skin ZIP. The archive is validated in a temporary folder first (Zip-Slip, symlinks, size limits), the `hollyman-27` root is found automatically, an existing skin is snapshotted, and the swap is atomic. An invalid archive never touches the live skins folder.
+
 ## [2.0.0-alpha.16] - 2026-12-19
 
 ### Companion

@@ -131,6 +131,9 @@ export function Extras(props: ExtrasProps) {
                         {slot?.message && slot.state === "warning" && slot.kind !== "trophy" && (
                           <p className="mt-1 text-[12px] text-warning">{slot.message}</p>
                         )}
+                        {slot?.duplicateStadiumConfig && (
+                          <p className="mt-1 text-[12px] text-warning">{t.extras.slotDuplicateConfig}</p>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {slot?.path && <OpenButton label={t.extras.openFolder} onClick={() => props.onOpenSlotFolder(slot.path!)} />}
@@ -140,7 +143,11 @@ export function Extras(props: ExtrasProps) {
                           </Button>
                         ) : (
                           <>
-                            <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotConfig(kind)}>
+                            <Button
+                              size="sm"
+                              disabled={noUserDir || slot?.duplicateStadiumConfig}
+                              onClick={() => props.onChooseSlotConfig(kind)}
+                            >
                               {t.extras.slotChooseConfig}
                             </Button>
                             <Button size="sm" disabled={noUserDir} onClick={() => props.onChooseSlotRecovery(kind)}>

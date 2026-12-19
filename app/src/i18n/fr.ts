@@ -82,6 +82,7 @@ const fr: Strings = {
     restartAsAdmin: "Redémarrer en tant qu’administrateur",
     howToVerify: "Comment vérifier les fichiers du jeu",
 
+    installFromZip: "Installer depuis un ZIP",
     facts: {
       installed: "Installée",
       latest: "Dernière",
@@ -252,6 +253,7 @@ const fr: Strings = {
     slotDetails: "Détails",
     slotCopyPath: "Copier le chemin",
     slotCopied: "Copié",
+    slotDuplicateConfig: "Ce config.xml est déjà sélectionné dans l'autre emplacement de stade.",
     slotUnresolvedKept: (count: number) =>
       `${n(count)} image(s) n'ont pas pu être associées à une compétition. Les fichiers n'ont pas été supprimés, seulement signalés.`,
     slotReloadHint: "Après un changement, dans FM27 : Vider le cache → Recharger le skin.",

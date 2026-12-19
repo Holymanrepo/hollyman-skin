@@ -962,6 +962,7 @@ function emptySlot(kind: GraphicsSlotKind): GraphicsSlotStatus {
     unresolved: 0,
     conflicting: 0,
     state: "empty",
+    duplicateStadiumConfig: false,
     message: null,
     warnings: [],
   };
@@ -1094,6 +1095,7 @@ export function mockApi(): Api {
     snapshot: async () => makeSnapshot(),
     install: runFakeInstall,
     installBundled: runFakeInstall,
+    installSkinZip: async (_zipPath: string) => runFakeInstall(),
     cancel: async () => {},
     restoreBundles: async () => ({ restored: [], leftAlone: [], missingBackup: [], skinFilesRemoved: 0, skinLeftAlone: false }),
     uninstall: async (_restoreGraphics: boolean, _preserveHmChannels: boolean) => {

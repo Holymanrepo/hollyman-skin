@@ -593,6 +593,58 @@ pub fn extract_skin(zip_path: &Path, dest: &Path) -> Result<Vec<PlacedFile>> {
     Ok(placed)
 }
 
+fn skin_version(path: &Path) -> Option<String> {
+    let text = fs::read_to_string(path).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    value.get("version").and_then(|v| v.as_str()).map(str::to_string)
+}
+
+fn copy_tree(src: &Path, dst: &Path) -> Result<()> {
+    fs::create_dir_all(dst).ctx(|| format!("Could not create {}", dst.display()))?;
+    for entry in fs::read_dir(src).ctx(|| format!("Could not read {}", src.display()))?.flatten() {
+        let path = entry.path();
+        let target = dst.join(entry.file_name());
+        if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            copy_tree(&path, &target)?;
+        } else if entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
+            fs::copy(&path, &target).ctx(|| format!("Could not copy {}", path.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Installs a skin from a ZIP the user picked. The archive is fully validated
+/// in a temporary folder first; the live `skins` folder is only swapped after
+/// that, and the previous skin is snapshotted in staging.
+pub fn install_skin_zip(
+    ctx: &Context<'_>,
+    user_dir: &Path,
+    zip_path: &Path,
+    game: Option<&GameInstall>,
+) -> Result<InstallReport> {
+    if let Some(game) = game {
+        if crate::process::game_running(&game.root) {
+            return Err(Error::GameRunning);
+        }
+    }
+    let staging = ctx.dirs.staging().join(format!("skin-zip-{}", std::process::id()));
+    let _ = util::remove_dir_retry(&staging);
+    let outcome = (|| {
+        extract_skin(zip_path, &staging)?;
+        let version = skin_version(&staging.join("skin.json")).unwrap_or_else(|| ctx.app_version.clone());
+        let target = plan::skin_dir(user_dir);
+        if target.is_dir() && !plan::is_dev_copy(&target) {
+            let snapshot = ctx.dirs.staging().join(format!("skin-snapshot-{}", util::now_unix()));
+            let _ = util::remove_dir_retry(&snapshot);
+            copy_tree(&target, &snapshot)?;
+            ctx.log(format!("Previous skin snapshotted at {}", snapshot.display()));
+        }
+        install_local_skin(ctx, &staging, user_dir, game, &version)
+    })();
+    let _ = util::remove_dir_retry(&staging);
+    outcome
+}
+
 /// Installs Hollyman Skin directly from a local bundled directory, plus the
 /// minimal Club Overview object patch when a writable FM27 install is available.
 pub fn install_local_skin(
@@ -715,4 +767,88 @@ fn copy_dir_recorded(root: &Path, current: &Path, dest: &Path, placed: &mut Vec<
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::paths::AppDirs;
+    use crate::report::Silent;
+    use crate::Platform;
+    use std::io::Write;
+
+    const SKIN_JSON: &[u8] = br#"{"name":"Test","version":"9.9.9","Sheets":[]}"#;
+
+    fn make_zip(path: &Path, entries: &[(&str, &[u8])]) {
+        let file = File::create(path).unwrap();
+        let mut writer = zip::ZipWriter::new(file);
+        let options = zip::write::SimpleFileOptions::default();
+        for (name, data) in entries {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(data).unwrap();
+        }
+        writer.finish().unwrap();
+    }
+
+    fn fixture(tmp: &Path) -> (Context<'static>, PathBuf) {
+        static REPORTER: Silent = Silent;
+        let dirs = AppDirs::at(tmp.join("app"));
+        dirs.ensure().unwrap();
+        let ctx = Context::new(dirs, Platform::Win, "2.0.0", &REPORTER);
+        let user = tmp.join("user");
+        let skin = user.join("skins").join(SKIN_FOLDER);
+        fs::create_dir_all(&skin).unwrap();
+        fs::write(skin.join("skin.json"), "{\"name\":\"Old\",\"version\":\"old\"}").unwrap();
+        (ctx, user)
+    }
+
+    #[test]
+    fn a_skin_zip_installs_from_its_root() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (ctx, user) = fixture(tmp.path());
+        let zip = tmp.path().join("skin.zip");
+        make_zip(&zip, &[("skin.json", SKIN_JSON), ("styles/theme.uss", b":root {}")]);
+        let report = install_skin_zip(&ctx, &user, &zip, None).unwrap();
+        assert_eq!(report.version, "9.9.9");
+        let target = user.join("skins").join(SKIN_FOLDER);
+        assert!(fs::read_to_string(target.join("skin.json")).unwrap().contains("Test"));
+        assert!(target.join("styles").join("theme.uss").is_file());
+    }
+
+    #[test]
+    fn a_wrapped_skin_zip_does_not_nest_hollyman_27() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (ctx, user) = fixture(tmp.path());
+        let zip = tmp.path().join("skin.zip");
+        make_zip(
+            &zip,
+            &[
+                ("hollyman-27/skin.json", SKIN_JSON),
+                ("hollyman-27/styles/theme.uss", b":root {}"),
+            ],
+        );
+        install_skin_zip(&ctx, &user, &zip, None).unwrap();
+        let target = user.join("skins").join(SKIN_FOLDER);
+        assert!(target.join("skin.json").is_file());
+        assert!(!target.join(SKIN_FOLDER).exists());
+    }
+
+    #[test]
+    fn an_unsafe_or_broken_zip_leaves_the_skin_alone() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (ctx, user) = fixture(tmp.path());
+        let target = user.join("skins").join(SKIN_FOLDER);
+        let before = fs::read_to_string(target.join("skin.json")).unwrap();
+
+        let slip = tmp.path().join("slip.zip");
+        make_zip(&slip, &[("../evil.txt", b"x"), ("skin.json", SKIN_JSON)]);
+        assert!(install_skin_zip(&ctx, &user, &slip, None).is_err());
+
+        let broken = tmp.path().join("broken.zip");
+        fs::write(&broken, b"not a zip").unwrap();
+        assert!(install_skin_zip(&ctx, &user, &broken, None).is_err());
+
+        assert_eq!(fs::read_to_string(target.join("skin.json")).unwrap(), before);
+        assert!(!tmp.path().join("evil.txt").exists());
+    }
 }

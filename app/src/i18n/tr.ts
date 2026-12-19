@@ -84,6 +84,7 @@ const tr: Strings = {
     restartAsAdmin: "Yönetici olarak yeniden başlat",
     howToVerify: "Oyun dosyaları nasıl doğrulanır",
 
+    installFromZip: "ZIP'ten kur",
     facts: {
       installed: "Kurulu",
       latest: "En yeni",
@@ -245,6 +246,7 @@ const tr: Strings = {
     slotDetails: "Ayrıntılar",
     slotCopyPath: "Yolu kopyala",
     slotCopied: "Kopyalandı",
+    slotDuplicateConfig: "Bu config.xml zaten diğer stadyum slotunda seçili.",
     slotUnresolvedKept: (count: number) =>
       `${n(count)} görsel bir yarışmayla eşleştirilemedi. Dosyalar silinmedi; yalnızca raporlandı.`,
     slotReloadHint: "Değişiklikten sonra FM27'de Clear Cache → Reload Skin kullan.",

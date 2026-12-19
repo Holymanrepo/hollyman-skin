@@ -60,6 +60,9 @@ pub enum Error {
     #[error("This release is not available for {0} yet.")]
     PlatformNotReleased(String),
 
+    #[error("This config.xml is already selected in the other stadium slot: {0}")]
+    DuplicateStadiumConfig(String),
+
     #[error("{0}")]
     Other(String),
 }
@@ -83,6 +86,7 @@ impl Error {
             Error::AppTooOld { .. } => "appTooOld",
             Error::GameTooOld { .. } => "gameTooOld",
             Error::PlatformNotReleased(_) => "platformNotReleased",
+            Error::DuplicateStadiumConfig(_) => "duplicateStadiumConfig",
             Error::Other(_) => "other",
         }
     }

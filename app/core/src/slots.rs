@@ -182,6 +182,7 @@ pub struct SlotStatus {
     pub mapped: usize,
     pub unresolved: usize,
     pub conflicting: usize,
+    pub duplicate_stadium_config: bool,
     pub state: SlotState,
     pub message: Option<String>,
     pub warnings: Vec<String>,
@@ -235,6 +236,43 @@ fn validate_selection(user_dir: &Path, folder: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Canonical config path: real file, `\\?\` prefix removed, `/` separators.
+fn canonical_config(path: &Path) -> Result<PathBuf> {
+    let file = if path.is_dir() { path.join("config.xml") } else { path.to_path_buf() };
+    let canon = fs::canonicalize(&file).map_err(|source| Error::Io {
+        context: format!("Could not resolve {}", file.display()),
+        source,
+    })?;
+    let text = canon.to_string_lossy().replace('\\', "/");
+    let text = text.strip_prefix("//?/").unwrap_or(&text).to_string();
+    Ok(PathBuf::from(text))
+}
+
+/// Windows paths compare case-insensitively.
+fn same_config(a: &Path, b: &Path) -> bool {
+    a.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy())
+}
+
+fn other_stadium_kind(kind: SlotKind) -> Option<SlotKind> {
+    match kind {
+        SlotKind::StadiumBg => Some(SlotKind::StadiumIn),
+        SlotKind::StadiumIn => Some(SlotKind::StadiumBg),
+        _ => None,
+    }
+}
+
+/// True when both stadium slots point at the same canonical config.xml.
+fn duplicate_stadium_config(state: &State, kind: SlotKind) -> bool {
+    let Some(other_kind) = other_stadium_kind(kind) else { return false };
+    let (Some(a), Some(b)) = (state.graphics_slots.get(kind), state.graphics_slots.get(other_kind)) else {
+        return false;
+    };
+    match (canonical_config(&a.join("config.xml")), canonical_config(&b.join("config.xml"))) {
+        (Ok(a), Ok(b)) => same_config(&a, &b),
+        _ => false,
+    }
+}
+
 fn normalize_picked(picked: &Path) -> Result<PathBuf> {
     if picked.is_dir() {
         return Ok(picked.to_path_buf());
@@ -277,9 +315,19 @@ fn normalize_config(config_path: &Path) -> Result<PathBuf> {
 }
 
 fn game_running(ctx: &Context<'_>, state: &State) -> bool {
-    let mut probe = state.clone();
-    let (game, _, _) = game_status::resolve_folders(ctx, &mut probe);
-    game.is_some_and(|game| process::game_running(&game.root))
+    // Tests must be deterministic whatever the person is playing on the same
+    // machine; the guard itself is exercised by the app at runtime.
+    #[cfg(test)]
+    {
+        let _ = (ctx, state);
+        return false;
+    }
+    #[cfg(not(test))]
+    {
+        let mut probe = state.clone();
+        let (game, _, _) = game_status::resolve_folders(ctx, &mut probe);
+        game.is_some_and(|game| process::game_running(&game.root))
+    }
 }
 
 fn index_files(folder: &Path) -> BTreeMap<String, PathBuf> {
@@ -323,6 +371,7 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
         mapped: 0,
         unresolved: 0,
         conflicting: 0,
+        duplicate_stadium_config: false,
         state: SlotState::Empty,
         message: None,
         warnings: Vec::new(),
@@ -356,6 +405,7 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
         }
     }
     out.conflicting = conflicting_packs(user_dir, &path, kind);
+    out.duplicate_stadium_config = duplicate_stadium_config(state, kind);
     if kind == SlotKind::Trophy {
         out.state = if out.mapped == 0 { SlotState::Warning } else { SlotState::Ready };
         out.message = if out.mapped == 0 {
@@ -370,12 +420,14 @@ fn inspect_slot(user_dir: &Path, state: &State, kind: SlotKind) -> SlotStatus {
     }
     // The external link root alone is not a failure: it is a neutral note.
     // Only a real conflict or an empty selection keeps the warning state.
-    out.state = if out.mapped == 0 || out.conflicting > 0 {
+    out.state = if out.mapped == 0 || out.conflicting > 0 || out.duplicate_stadium_config {
         SlotState::Warning
     } else {
         SlotState::Ready
     };
-    out.message = Some(if out.mapped == 0 {
+    out.message = Some(if out.duplicate_stadium_config {
+        "This config.xml is already selected in the other stadium slot.".to_string()
+    } else if out.mapped == 0 {
         "No FM27 id could be matched in this folder.".to_string()
     } else if out.conflicting > 0 {
         format!("conflicting pack(s): {}. Choose a single source.", out.conflicting)
@@ -470,6 +522,19 @@ pub fn select_config(
     }
     let user_dir = state.user_dir.clone().ok_or(Error::NoUserDir)?;
     let folder = normalize_config(config_path)?;
+    let config = canonical_config(&folder.join("config.xml"))?;
+    if let Some(other_kind) = other_stadium_kind(kind) {
+        if let Some(other) = state.graphics_slots.get(other_kind) {
+            let other_config = canonical_config(&other.join("config.xml"))?;
+            if same_config(&config, &other_config) {
+                return Err(Error::DuplicateStadiumConfig(config.display().to_string()));
+            }
+        }
+    }
+    let folder = config
+        .parent()
+        .map(Path::to_path_buf)
+        .ok_or_else(|| Error::other("Config has no parent folder."))?;
     validate_selection(&user_dir, &folder)?;
     if game_running(ctx, state) {
         return Err(Error::GameRunning);
@@ -1203,8 +1268,12 @@ fn create_snapshot(ctx: &Context<'_>, _user_dir: &Path, state: &State, root: &Pa
                     .map_err(|e| Error::other(format!("Could not copy {}: {e}", log.display())))?;
             }
         }
-        walk_inventory(folder, folder, 0, &mut inventory)
+        let mut slot_inventory = String::new();
+        walk_inventory(folder, folder, 0, &mut slot_inventory)
             .map_err(|e| Error::other(format!("Could not inventory {}: {e}", folder.display())))?;
+        for line in slot_inventory.lines() {
+            inventory.push_str(&format!("{}\t{}\n", kind.key(), line));
+        }
     }
     util::write_atomic(&dir.join("inventory.tsv"), inventory.as_bytes())?;
     util::write_atomic(&dir.join("config-sha256.tsv"), config_hashes.as_bytes())?;
@@ -1564,5 +1633,37 @@ mod tests {
         assert_eq!(report.renames_reverted, 0);
         assert!(pack.join("config.xml.hollyman-backup").is_file());
         assert!(fs::read_to_string(pack.join("config.xml")).unwrap().contains("kits/hmstadium"));
+    }
+
+    #[test]
+    fn the_same_config_cannot_fill_both_stadium_slots() {
+        let tmp = tempfile::tempdir().unwrap();
+        let user = tmp.path().join("user");
+        let pack = user.join("graphics").join("Stadium");
+        fs::create_dir_all(&pack).unwrap();
+        fs::write(
+            pack.join("config.xml"),
+            "<record><list id=\"maps\"><record from=\"1\" to=\"graphics/pictures/team/1/background\"/></list></record>",
+        )
+        .unwrap();
+        let mut state = State::default();
+        state.user_dir = Some(user);
+        state.graphics_slots.set(SlotKind::StadiumBg, Some(pack.clone()));
+        let ctx = test_ctx(tmp.path());
+        let error =
+            select_config(&ctx, &mut state, SlotKind::StadiumIn, &pack.join("config.xml")).unwrap_err();
+        assert_eq!(error.code(), "duplicateStadiumConfig");
+    }
+
+    #[test]
+    fn config_paths_are_canonicalised_before_comparison() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("Pack");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("config.xml"), "<record/>").unwrap();
+        let a = canonical_config(&dir.join("config.xml")).unwrap();
+        let b = canonical_config(&dir.join("CONFIG.XML")).unwrap();
+        assert!(same_config(&a, &b));
+        assert!(!a.to_string_lossy().starts_with("//?/"));
     }
 }

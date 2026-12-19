@@ -82,6 +82,7 @@ const pt: Strings = {
     restartAsAdmin: "Reiniciar como administrador",
     howToVerify: "Como verificar os arquivos do jogo",
 
+    installFromZip: "Instalar a partir de ZIP",
     facts: {
       installed: "Instalada",
       latest: "Mais recente",
@@ -244,6 +245,7 @@ const pt: Strings = {
     slotDetails: "Detalhes",
     slotCopyPath: "Copiar caminho",
     slotCopied: "Copiado",
+    slotDuplicateConfig: "Este config.xml já está selecionado no outro slot de estádio.",
     slotUnresolvedKept: (count: number) =>
       `${n(count)} imagem(ns) não foram associadas a uma competição. Os ficheiros não foram apagados; apenas reportados.`,
     slotReloadHint: "Após uma alteração, no FM27: Limpar cache → Recarregar skin.",

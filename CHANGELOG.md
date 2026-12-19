@@ -19,6 +19,13 @@ All notable changes to **Hollyman Skin** are documented in this file.
 - With exactly one stadium or city pack inside `graphics` (and no external folder), the pack's own `config.xml` now owns the picture slot and no link folder is created; the merged link folder comes back only for several packs or an external folder.
 - Link-folder images are named `hmstad_<id>` / `hmcity_<id>` instead of a bare `<id>`, so they no longer share a filename stem with each other or with logo/face packs (FM27 indexes graphics by stem and drops the clashing ones, which left the stadium and city cards drawing the default kit).
 
+## [2.0.0-alpha.17] - 2026-12-19
+
+### Added
+- **Duplicate stadium config blocked.** The same canonical `config.xml` cannot fill both stadium slots; the selection is refused with `duplicateStadiumConfig` and the slot never claims Ready.
+- **Snapshot isolation.** Snapshot inventory and recovery reports use the slot id, not the path.
+- **Install from ZIP.** A skin ZIP is validated in a temporary folder (Zip-Slip, symlinks, size), its root is found automatically, the previous skin is snapshotted and the swap is atomic. A broken archive leaves the live skins folder untouched.
+
 ## [2.0.0-alpha.16] - 2026-12-19
 
 ### Added

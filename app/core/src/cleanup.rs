@@ -93,7 +93,9 @@ fn cleanup_exe_backups(ctx: &Context<'_>, report: &mut CleanupReport) {
 
 /// Removes link archives owned by older Hollyman versions.
 fn cleanup_link_archives(ctx: &Context<'_>, report: &mut CleanupReport) {
-    let Some(base) = dirs::data_local_dir().map(|d| d.join("HollymanSkin")) else {
+    // Sibling of AppDirs: %LOCALAPPDATA%\HollymanSkin in production, a temp
+    // folder in tests. Never the real user folder during a test.
+    let Some(base) = ctx.dirs.root().parent().map(|parent| parent.join("HollymanSkin")) else {
         return;
     };
     let Ok(entries) = fs::read_dir(&base) else { return };

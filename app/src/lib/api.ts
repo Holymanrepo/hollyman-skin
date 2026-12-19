@@ -31,6 +31,7 @@ export interface Api {
   snapshot(refresh: boolean): Promise<Snapshot>;
   install(force: boolean): Promise<InstallReport>;
   installBundled(): Promise<InstallReport>;
+  installSkinZip(zipPath: string): Promise<InstallReport>;
   cancel(): Promise<void>;
   restoreBundles(): Promise<RestoreReport>;
   uninstall(restoreGraphics: boolean, preserveHmChannels: boolean): Promise<RestoreReport>;
@@ -107,6 +108,7 @@ async function tauriApi(): Promise<Api> {
     snapshot: (refresh) => invoke<Snapshot>("snapshot", { refresh }),
     install: (force) => invoke<InstallReport>("install", { force }),
     installBundled: () => invoke<InstallReport>("install_bundled"),
+    installSkinZip: (zipPath) => invoke<InstallReport>("install_skin_zip", { zipPath }),
     cancel: () => invoke("cancel"),
     restoreBundles: () => invoke<RestoreReport>("restore_bundles"),
     uninstall: (restoreGraphics, preserveHmChannels) =>

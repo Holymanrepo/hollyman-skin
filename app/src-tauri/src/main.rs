@@ -274,6 +274,21 @@ async fn install_bundled(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) 
 }
 
 #[tauri::command]
+async fn install_skin_zip(
+    app: AppHandle,
+    shared: tauri::State<'_, Arc<Shared>>,
+    zip_path: PathBuf,
+) -> UiResult<InstallReport> {
+    trophy_task(app, shared.inner().clone(), "Skin ZIP", move |ctx| {
+        let mut state = State::load(&ctx.dirs);
+        let user_dir = status::ensure_user_dir(ctx, &mut state).ok_or(Error::NoUserDir)?;
+        let (game, _, _) = status::resolve_folders(ctx, &mut state);
+        apply::install_skin_zip(ctx, &user_dir, &zip_path, game.as_ref())
+    })
+    .await
+}
+
+#[tauri::command]
 fn cancel(shared: tauri::State<'_, Arc<Shared>>) {
     shared.cancel.store(true, Ordering::SeqCst);
 }
@@ -948,6 +963,7 @@ fn main() {
             snapshot,
             install,
             install_bundled,
+            install_skin_zip,
             cancel,
             restore_bundles,
             uninstall,

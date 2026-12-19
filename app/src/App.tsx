@@ -291,6 +291,40 @@ export function App() {
     }
   };
 
+  const runInstallZip = async () => {
+    try {
+      const client = await api();
+      const picked = await client.pickFile(t.home.installFromZip, ["zip"]);
+      if (!picked) return;
+      begin("install");
+      const report = await client.installSkinZip(picked);
+      await finish();
+      await refreshVariants();
+      setPrompt({
+        title: d.installed.title(report.version),
+        body: (
+          <>
+            <p>
+              {d.installed.noneReplaced}
+              {d.installed.skinUpdated}
+            </p>
+            <p>{d.installed.next}</p>
+            {report.warnings?.map((warning) => (
+              <p key={warning} className="text-warning">
+                {warning}
+              </p>
+            ))}
+          </>
+        ),
+      });
+    } catch (failure) {
+      await finish();
+      const engineError = toEngineError(failure);
+      if (engineError.code !== "cancelled") setError(engineError);
+      setTab("home");
+    }
+  };
+
   const applyThemeVariant = async (variant: ThemeVariant) => {
     setApplyingVariant(variant.slug);
     syncUiTheme(variant);
@@ -661,6 +695,7 @@ export function App() {
               appUpdate={appUpdate}
               onInstall={() => void runInstall(false)}
               onInstallBundled={() => void runInstallBundled()}
+              onInstallFromZip={() => void runInstallZip()}
               onInstallAnyway={askInstallAnyway}
               onRefresh={() => {
                 setError(null);

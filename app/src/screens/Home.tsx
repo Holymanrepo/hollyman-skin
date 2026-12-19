@@ -17,6 +17,7 @@ interface HomeProps {
   appUpdate: AppUpdate | null;
   onInstall: () => void;
   onInstallBundled: () => void;
+  onInstallFromZip: () => void;
   onInstallAnyway: () => void;
   onRefresh: () => void;
   onThemes: () => void;
@@ -271,6 +272,9 @@ export function Home(props: HomeProps) {
                 )}
                 <Button variant="secondary" onClick={props.onThemes}>
                   {t.themes.openThemes}
+                </Button>
+                <Button variant="secondary" onClick={props.onInstallFromZip}>
+                  {t.home.installFromZip}
                 </Button>
                 {snapshot && snapshot.changelog.length > 0 && (
                   <Button variant="ghost" onClick={props.onChangelog}>

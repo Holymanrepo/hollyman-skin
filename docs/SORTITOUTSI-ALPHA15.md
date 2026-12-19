@@ -40,7 +40,7 @@ Windows: FM27 27.2.1 on Windows 10/11. macOS: universal DMG (Intel and Apple Sil
 
 ## Links
 
-- GitHub release: _placeholder_
+- GitHub release: https://github.com/Holymanrepo/hollyman-skin/releases/tag/app-v2.0.0-alpha.15
 - sortitoutsi thread: _placeholder_
 
 ---

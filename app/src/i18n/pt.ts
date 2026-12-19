@@ -238,6 +238,7 @@ const pt: Strings = {
     slotChooseFolder: "Escolher pasta",
     slotChooseConfig: "Escolher config.xml",
     slotChooseRecovery: "Escolher config de recuperação",
+    slotRecoveryReady: "Config de recuperação pronto - usado apenas se não houver cópia Hollyman.",
     slotClear: "Remover",
     slotFallbackWarning: "A saída dos links fica fora da pasta graphics do FM, por isso o FM27 não a pode carregar diretamente. Mantém o pacote dentro de graphics para as fotos no jogo.",
     slotReloadHint: "Após uma alteração, no FM27: Limpar cache → Recarregar skin.",

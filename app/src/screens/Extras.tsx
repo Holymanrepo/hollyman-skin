@@ -93,10 +93,13 @@ export function Extras(props: ExtrasProps) {
                             {slot.linkRoot}
                           </p>
                         )}
-                        {slot?.fallback && (
+                        {slot?.fallback && slot?.path && (
                           <Notice tone="warning" className="mt-2">
                             {t.extras.slotFallbackWarning}
                           </Notice>
+                        )}
+                        {slot?.recoveryConfigPath && (
+                          <p className="mt-1 text-[12px] text-text-soft">{t.extras.slotRecoveryReady}</p>
                         )}
                         {slot?.message && !slot.fallback && (
                           <p className="mt-1 text-[12px] text-warning">{slot.message}</p>

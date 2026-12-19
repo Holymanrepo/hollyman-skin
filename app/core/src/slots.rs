@@ -510,11 +510,11 @@ pub fn set_recovery_config(
     let user_dir = state.user_dir.clone().ok_or(Error::NoUserDir)?;
     if !picked.is_file()
         || !picked
-            .file_name()
-            .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("config.xml"))
+            .extension()
+            .is_some_and(|ext| ext.to_string_lossy().eq_ignore_ascii_case("xml"))
     {
         return Err(Error::other(format!(
-            "Choose an existing config.xml, not {}.",
+            "Choose an existing XML recovery config, not {}.",
             picked.display()
         )));
     }

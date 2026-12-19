@@ -2,13 +2,13 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.17",
+    "version": "2.0.0-alpha.18",
     "date": "2026-12-19",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.17",
-    "minApp": "2.0.0-alpha.17",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.18",
+    "minApp": "2.0.0-alpha.18",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.17/hollyman-27-skin-2.0.0-alpha.17.zip",
-      "sha256": "58dacd73ecf17a7c7628097127d5823e7c153d280184b53c5bf8452b40c01053",
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.18/hollyman-27-skin-2.0.0-alpha.18.zip",
+      "sha256": "b87f7610e3260c32bc996c80fe0e4f2844de576333da4a5276fbd75c003142ab",
       "size": 47910672
     }
   },
@@ -28,6 +28,19 @@
   },
   "history": [],
   "changelog": [
+    {
+      "version": "2.0.0-alpha.18",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**Hardened conflict detection.** The slot counter now compares normalised `(channel, club)` keys: case, separators, stadium-id→club resolution and multiple stadiums for one club are handled, unresolvable ids are counted separately, and native `background` records are information only.",
+            "**Bounded config scan.** Slot configs are read from the root and bounded subfolders, skipping backup, recovery, snapshot and disabled folders."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.0.0-alpha.17",
       "date": "2026-12-19",

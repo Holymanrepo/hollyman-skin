@@ -2,14 +2,14 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "2.0.0-alpha.13",
-    "date": "2026-12-18",
-    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.13",
-    "minApp": "2.0.0-alpha.13",
+    "version": "2.0.0-alpha.15",
+    "date": "2026-12-19",
+    "notes": "https://github.com/Holymanrepo/hollyman-skin/releases/tag/v2.0.0-alpha.15",
+    "minApp": "2.0.0-alpha.15",
     "folder": {
-      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.13/hollyman-27-skin-2.0.0-alpha.13.zip",
-      "sha256": "286e2ffa4e5f4aa94d622f44881de8eaa56abd689f6f9846c9ff5212e10a6873",
-      "size": 47910803
+      "url": "https://github.com/Holymanrepo/hollyman-skin/releases/download/files-2.0.0-alpha.15/hollyman-27-skin-2.0.0-alpha.15.zip",
+      "sha256": "da7ad682f150eb50d4f2111368f536dd2f9284cc81b2f71d98109c86809e7106",
+      "size": 47910779
     }
   },
   "platforms": {
@@ -29,6 +29,46 @@
   "history": [],
   "changelog": [
     {
+      "version": "2.0.0-alpha.15",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**Mandatory pre-restore snapshot.** Before an uninstall restores graphics, Companion writes the Stadium/City configs, a file inventory, rename logs and `state.json` to `%LocalAppData%\\HollymanSkin\\snapshots\\<timestamp>\\`. If the snapshot cannot be written, the restore does not run. Cleanup never deletes this folder.",
+            "**Legacy rename reporting.** Renames use `.hollyman-renames.jsonl` (legacy `.tsv` still read). Without a log the config is restored but names stay, and the report says \"legacy renames not reverted\" instead of pretending a full rollback.",
+            "**Recovery priority and archive safety.** Restore order is `config.xml.hollyman-backup` → verified recovery config → hm*-only cleanup. `links\\*\\restored` is never a source, and a restored archive is kept by later cleanups."
+          ]
+        },
+        {
+          "title": "Notes",
+          "items": [
+            "External link roots now live under `%LocalAppData%\\HollymanSkin\\2.0.0-alpha.15\\links\\...`."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.0-alpha.14",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "**Config-only graphics slots.** Stadium Backgrounds, Stadium Insides and City Pictures now accept only a `config.xml`; the folder and ZIP pickers are gone from those cards. The trophy card keeps its own folder flow. The selected config's folder is the pack root, its original records are preserved and backed up, and the report shows mapped, unresolved, conflicting packs and the fallback warning.",
+            "**Legacy leftover cleanup.** `cleanup_legacy_versions` removes old Companion EXE backups (the newest one stays), old link archives, stale `Hollyman * Links` folders and legacy state fields. User packs, the active skin, the current bundles and their backups are never removed. It runs on launch, after an install and from the Extras button, and is idempotent.",
+            "**Graphics restore on uninstall.** Uninstall now offers \"Also restore graphics settings\" (on by default): Hollyman-written configs come back from their backups, recorded file renames are reverted, and an orphaned `hm-tv-fallback.jpg` is removed. A config the user edited afterwards is left alone."
+          ]
+        },
+        {
+          "title": "Notes",
+          "items": [
+            "External link roots under `%LocalAppData%\\HollymanSkin\\...` are outside FM's graphics tree; the UI reports `engineReadable: false` and a fallback warning instead of Ready."
+          ]
+        }
+      ]
+    },
+    {
       "version": "2.0.0-alpha.13",
       "date": "2026-12-18",
       "sections": [
@@ -45,6 +85,12 @@
           "title": "Notes",
           "items": [
             "The ASF stadium/city configs use the `continent` / `nation` resource channels as club-keyed photo slots; Hollyman keeps its own club-keyed slots, so FEA TV, the Overview, the trophy museum and the Calendar keep working together."
+          ]
+        },
+        {
+          "title": "Thanks",
+          "items": [
+            "Thanks to **Lucky Luke (ASF FM27)** for the ASF Skin architecture and the lineup, stadium, city and font-token ideas that guided this clean-room work."
           ]
         }
       ]
